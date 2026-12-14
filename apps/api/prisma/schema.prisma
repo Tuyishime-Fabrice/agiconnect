@@ -1,0 +1,1153 @@
+// AGI Connect data model (MVP). Conventions from SRS section 7:
+// UUID v7 ids, created_at and updated_at on every table, money as integer RWF, timestamps in UTC,
+// soft delete with anonymisation for people. Column names stay camelCase; table names are snake_case.
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearchPostgres"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------- identity
+
+enum UserStatus {
+  active
+  suspended
+  pending_deletion
+  deleted
+}
+
+model User {
+  id                  String     @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  email               String     @unique
+  emailVerifiedAt     DateTime?
+  phone               String?
+  phoneVerifiedAt     DateTime?
+  passwordHash        String?
+  status              UserStatus @default(active)
+  locale              String     @default("en")
+  timeZone            String     @default("Africa/Kigali")
+  totpSecret          String?
+  totpEnabledAt       DateTime?
+  recoveryCodeHashes  String[]   @default([])
+  isBreakGlass        Boolean    @default(false)
+  lastLoginAt         DateTime?
+  deletionRequestedAt DateTime?
+  anonymisedAt        DateTime?
+  mergedIntoId        String?    @db.Uuid
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  profile           MemberProfile?
+  identities        AuthIdentity[]
+  sessions          Session[]
+  roles             UserRole[]
+  memberships       Membership[]
+  payments          Payment[]
+  registrations     EventRegistration[]
+  savedItems        SavedItem[]
+  notifications     Notification[]
+  certificates      Certificate[]
+  cpdEntries        CpdEntry[]
+  points            PointsLedger[]
+  outcomes          OpportunityOutcome[]
+  circleMemberships CircleMembership[]
+  introsSent        IntroductionRequest[] @relation("introRequester")
+  introsReceived    IntroductionRequest[] @relation("introRecipient")
+  verifications     VerificationRequest[] @relation("verificationUser")
+  consents          ConsentRecord[]
+  channelConsents   ChannelConsent[]
+  preferences       NotificationPreference[]
+  seats             OrganisationSeat[]
+
+  @@map("user")
+}
+
+model AuthIdentity {
+  id             String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId         String   @db.Uuid
+  provider       String
+  providerUserId String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUserId])
+  @@map("auth_identity")
+}
+
+model Session {
+  id          String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId      String    @db.Uuid
+  tokenHash   String    @unique
+  userAgent   String?
+  ipHash      String?
+  mfaVerified Boolean   @default(false)
+  isStaff     Boolean   @default(false)
+  lastSeenAt  DateTime  @default(now())
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+enum TokenKind {
+  email_verify
+  password_reset
+  institution_verify
+  oauth_state
+}
+
+model OneTimeToken {
+  id        String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  kind      TokenKind
+  tokenHash String    @unique
+  userId    String?   @db.Uuid
+  meta      Json?
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId, kind])
+  @@map("one_time_token")
+}
+
+model PhoneOtp {
+  id        String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId    String    @db.Uuid
+  phone     String
+  codeHash  String
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("phone_otp")
+}
+
+model UserRole {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId    String   @db.Uuid
+  role      String
+  scopeType String?
+  scopeId   String?  @db.Uuid
+  reason    String?
+  grantedBy String?  @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, role, scopeId])
+  @@map("user_role")
+}
+
+// ---------------------------------------------------------------- profiles
+
+enum MentorStatus {
+  none
+  applied
+  approved
+  rejected
+}
+
+model MemberProfile {
+  userId                String       @id @db.Uuid
+  firstName             String
+  lastName              String
+  photoKey              String?
+  headline              String?
+  organisation          String?
+  jobTitle              String?
+  country               String?
+  city                  String?
+  bio                   String?
+  skills                String[]     @default([])
+  goals                 String[]     @default([])
+  pillarIds             String[]     @default([]) @db.Uuid
+  education             String?
+  linkedinUrl           String?
+  languages             String[]     @default([])
+  careerStage           String?
+  graduationYear        Int?
+  openToIntros          Boolean      @default(false)
+  introTopics           String[]     @default([])
+  introContact          String       @default("email")
+  directoryVisible      Boolean      @default(false)
+  showOrganisation      Boolean      @default(true)
+  personalisation       Boolean      @default(true)
+  lowDataMode           Boolean?
+  mentorStatus          MentorStatus @default(none)
+  mentorTopics          String[]     @default([])
+  mentorMonthlyCap      Int          @default(4)
+  onboardingCompletedAt DateTime?
+  cocAcceptedAt         DateTime?
+  studentVerifiedUntil  DateTime?
+  completeness          Int          @default(0)
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+  user                  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("member_profile")
+}
+
+enum VerificationKind {
+  student_proof
+  professional_claim
+  institution_email
+}
+
+enum DecisionStatus {
+  pending
+  approved
+  rejected
+}
+
+model VerificationRequest {
+  id            String           @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId        String           @db.Uuid
+  kind          VerificationKind
+  fileKey       String?
+  note          String?
+  status        DecisionStatus   @default(pending)
+  reviewerId    String?          @db.Uuid
+  decidedAt     DateTime?
+  reason        String?
+  fileDeletedAt DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  user          User             @relation("verificationUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("verification_request")
+}
+
+model InstitutionDomain {
+  id              String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  domain          String   @unique
+  institutionName String
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("institution_domain")
+}
+
+// ---------------------------------------------------------------- pillars
+
+model Pillar {
+  id                    String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  slug                  String    @unique
+  name                  String
+  kind                  String    @default("domain")
+  description           String    @default("")
+  colour                String
+  icon                  String
+  order                 Int       @default(0)
+  sponsorOrganisationId String?   @db.Uuid
+  archivedAt            DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  pathway               PathwayItem[]
+
+  @@map("pillar")
+}
+
+model PathwayItem {
+  id         String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  pillarId   String   @db.Uuid
+  level      String
+  resourceId String?  @db.Uuid
+  eventId    String?  @db.Uuid
+  title      String?
+  order      Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  pillar     Pillar   @relation(fields: [pillarId], references: [id], onDelete: Cascade)
+
+  @@map("pathway_item")
+}
+
+// ---------------------------------------------------------------- membership
+
+model MembershipTier {
+  id                   String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  key                  String   @unique
+  name                 String
+  description          String   @default("")
+  eligibility          String   @default("")
+  priceRwf             Int
+  durationMonths       Int      @default(12)
+  requiresVerification Boolean  @default(false)
+  benefits             String[] @default([])
+  entitlements         String[] @default([])
+  active               Boolean  @default(true)
+  selfCheckout         Boolean  @default(true)
+  isFree               Boolean  @default(false)
+  order                Int      @default(0)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@map("membership_tier")
+}
+
+enum MembershipStatus {
+  active
+  expired
+  cancelled
+  superseded
+}
+
+model Membership {
+  id             String           @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId         String           @db.Uuid
+  tierId         String           @db.Uuid
+  status         MembershipStatus @default(active)
+  source         String
+  startAt        DateTime
+  endAt          DateTime?
+  organisationId String?          @db.Uuid
+  paymentId      String?          @db.Uuid
+  grantReason    String?
+  grantedBy      String?          @db.Uuid
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([endAt])
+  @@map("membership")
+}
+
+model WaiverCode {
+  id        String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  code      String    @unique
+  kind      String
+  value     Int
+  maxUses   Int?
+  usedCount Int       @default(0)
+  validFrom DateTime?
+  validTo   DateTime?
+  tierKeys  String[]  @default([])
+  active    Boolean   @default(true)
+  createdBy String?   @db.Uuid
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("waiver_code")
+}
+
+// ---------------------------------------------------------------- payments
+
+enum PaymentStatus {
+  pending
+  successful
+  failed
+  expired
+  refunded
+  partially_refunded
+}
+
+model Payment {
+  id                   String        @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId               String?       @db.Uuid
+  organisationId       String?       @db.Uuid
+  purpose              String
+  tierId               String?       @db.Uuid
+  eventId              String?       @db.Uuid
+  registrationId       String?       @db.Uuid
+  amountRwf            Int
+  listPriceRwf         Int
+  discountRwf          Int           @default(0)
+  creditRwf            Int           @default(0)
+  waiverCodeId         String?       @db.Uuid
+  method               String
+  provider             String
+  providerRef          String?
+  idempotencyKey       String        @unique
+  status               PaymentStatus @default(pending)
+  failureCode          String?
+  failureReason        String?
+  msisdn               String?
+  checkoutUrl          String?
+  expiresAt            DateTime?
+  paidAt               DateTime?
+  refundedAmountRwf    Int           @default(0)
+  reconciledAt         DateTime?
+  reconciliationStatus String?
+  note                 String?
+  createdBy            String?       @db.Uuid
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  user                 User?         @relation(fields: [userId], references: [id])
+  events               PaymentEvent[]
+  receipt              Receipt?
+  refunds              Refund[]
+
+  @@index([status, expiresAt])
+  @@index([providerRef])
+  @@map("payment")
+}
+
+model PaymentEvent {
+  id               String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  paymentId        String?   @db.Uuid
+  provider         String
+  providerEventId  String?
+  signatureValid   Boolean
+  payload          Json
+  processedAt      DateTime?
+  processingResult String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  payment          Payment?  @relation(fields: [paymentId], references: [id])
+
+  @@map("payment_event")
+}
+
+model Refund {
+  id          String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  paymentId   String   @db.Uuid
+  amountRwf   Int
+  reason      String
+  status      String   @default("completed")
+  providerRef String?
+  createdBy   String   @db.Uuid
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  payment     Payment  @relation(fields: [paymentId], references: [id])
+
+  @@map("refund")
+}
+
+model Receipt {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  number    String   @unique
+  year      Int
+  seq       Int
+  paymentId String   @unique @db.Uuid
+  userId    String?  @db.Uuid
+  amountRwf Int
+  details   Json
+  issuedAt  DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  payment   Payment  @relation(fields: [paymentId], references: [id])
+
+  @@unique([year, seq])
+  @@map("receipt")
+}
+
+model ReconciliationRun {
+  id         String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  forDate    DateTime @db.Date
+  provider   String
+  status     String
+  matched    Int      @default(0)
+  mismatches Json     @default("[]")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("reconciliation_run")
+}
+
+// ---------------------------------------------------------------- organisations
+
+model Organisation {
+  id               String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  name             String
+  slug             String    @unique
+  types            String[]  @default([])
+  status           String    @default("prospect")
+  website          String?
+  country          String?
+  logoKey          String?
+  logoPermission   Boolean   @default(false)
+  agreementStart   DateTime? @db.Date
+  agreementEnd     DateTime? @db.Date
+  valueCashRwf     Int?
+  valueInKind      String?
+  confirmedDomains String[]  @default([])
+  seatLimit        Int?
+  seatTierKey      String?
+  notes            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  contacts         OrganisationContact[]
+  seats            OrganisationSeat[]
+
+  @@map("organisation")
+}
+
+model OrganisationContact {
+  id              String        @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  organisationId  String?       @db.Uuid
+  userId          String?       @db.Uuid
+  name            String
+  title           String?
+  email           String?
+  phone           String?
+  bio             String?
+  photoKey        String?
+  tags            String[]      @default([])
+  consentToPublish Boolean      @default(false)
+  consentAt       DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  organisation    Organisation? @relation(fields: [organisationId], references: [id])
+
+  @@map("organisation_contact")
+}
+
+model OrganisationSeat {
+  id             String       @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  organisationId String       @db.Uuid
+  userId         String       @db.Uuid
+  assignedBy     String       @db.Uuid
+  removedAt      DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organisation   Organisation @relation(fields: [organisationId], references: [id])
+  user           User         @relation(fields: [userId], references: [id])
+
+  @@map("organisation_seat")
+}
+
+// ---------------------------------------------------------------- events
+
+model Event {
+  id                    String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  slug                  String    @unique
+  title                 String
+  summary               String?
+  description           String    @default("")
+  type                  String
+  pillarIds             String[]  @default([]) @db.Uuid
+  startsAt              DateTime
+  endsAt                DateTime
+  timeZone              String    @default("Africa/Kigali")
+  venue                 String?
+  videoUrl              String?
+  linkRevealMinutes     Int       @default(30)
+  capacity              Int?
+  audience              String    @default("public")
+  audienceTierKeys      String[]  @default([])
+  priceRwf              Int       @default(0)
+  cpdMinutes            Int       @default(0)
+  coverKey              String?
+  sponsorOrganisationId String?   @db.Uuid
+  circleId              String?   @db.Uuid
+  status                String    @default("draft")
+  recordingUrl          String?
+  slidesUrl             String?
+  audioUrl              String?
+  feedbackSentAt        DateTime?
+  attendanceFinalisedAt DateTime?
+  createdBy             String?   @db.Uuid
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  speakers              EventSpeaker[]
+  registrations         EventRegistration[]
+
+  @@index([startsAt])
+  @@map("event")
+}
+
+model EventSpeaker {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  eventId   String   @db.Uuid
+  contactId String?  @db.Uuid
+  userId    String?  @db.Uuid
+  role      String   @default("speaker")
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@map("event_speaker")
+}
+
+model EventRegistration {
+  id               String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  eventId          String    @db.Uuid
+  userId           String    @db.Uuid
+  status           String
+  waitlistedAt     DateTime?
+  qrToken          String    @unique
+  checkedInAt      DateTime?
+  checkedInBy      String?   @db.Uuid
+  attendanceSource String?
+  paymentId        String?   @db.Uuid
+  feedbackRating   Int?
+  feedbackText     String?
+  feedbackAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  event            Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([eventId, status])
+  @@map("event_registration")
+}
+
+// ---------------------------------------------------------------- circles
+
+model Circle {
+  id                    String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  slug                  String    @unique
+  title                 String
+  topic                 String
+  description           String    @default("")
+  pillarId              String    @db.Uuid
+  leadUserId            String?   @db.Uuid
+  capacity              Int
+  joinMode              String
+  status                String    @default("draft")
+  startsOn              DateTime  @db.Date
+  endsOn                DateTime  @db.Date
+  schedule              String    @default("")
+  whatsappLink          String?
+  cpdMinutesPerSession  Int       @default(60)
+  completionThresholdPct Int      @default(75)
+  sponsorOrganisationId String?   @db.Uuid
+  closedAt              DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  members               CircleMembership[]
+
+  @@map("circle")
+}
+
+model CircleMembership {
+  id            String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  circleId      String    @db.Uuid
+  userId        String    @db.Uuid
+  status        String
+  motivation    String?
+  decidedBy     String?   @db.Uuid
+  decidedAt     DateTime?
+  certificateId String?   @db.Uuid
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  circle        Circle    @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([circleId, userId])
+  @@map("circle_membership")
+}
+
+// ---------------------------------------------------------------- opportunities
+
+model Opportunity {
+  id               String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  slug             String    @unique
+  title            String
+  organisationName String
+  organisationId   String?   @db.Uuid
+  type             String
+  pillarIds        String[]  @default([]) @db.Uuid
+  level            String    @default("any")
+  locationText     String?
+  remote           Boolean   @default(false)
+  country          String?
+  eligibility      String?
+  deadline         DateTime? @db.Date
+  rolling          Boolean   @default(false)
+  officialUrl      String
+  description      String
+  contact          String?
+  status           String    @default("submitted")
+  sourceTrustLevel Int       @default(3)
+  checklist        Json      @default("{}")
+  checklistBy      String?   @db.Uuid
+  checklistAt      DateTime?
+  secondCheckBy    String?   @db.Uuid
+  secondCheckAt    DateTime?
+  redFlags         Json      @default("[]")
+  verifiedBy       String?   @db.Uuid
+  verifiedAt       DateTime?
+  rejectionReason  String?
+  submittedBy      String?   @db.Uuid
+  submittedVia     String    @default("member")
+  reportCount      Int       @default(0)
+  publishedAt      DateTime?
+  archivedAt       DateTime?
+  outcomePromptAt  DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  outcomes         OpportunityOutcome[]
+
+  @@index([status, deadline])
+  @@map("opportunity")
+}
+
+model OpportunityOutcome {
+  id            String      @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId        String      @db.Uuid
+  opportunityId String      @db.Uuid
+  outcome       String
+  reportedAt    DateTime    @default(now())
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, opportunityId])
+  @@map("opportunity_outcome")
+}
+
+model RedFlagRule {
+  id          String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  kind        String
+  pattern     String
+  description String
+  active      Boolean  @default(true)
+  createdBy   String?  @db.Uuid
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([kind, pattern])
+  @@map("red_flag_rule")
+}
+
+model SavedItem {
+  id         String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId     String    @db.Uuid
+  itemType   String
+  itemId     String    @db.Uuid
+  remindAt   DateTime?
+  remindedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemType, itemId])
+  @@index([remindAt])
+  @@map("saved_item")
+}
+
+// ---------------------------------------------------------------- library
+
+model Resource {
+  id          String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  slug        String    @unique
+  title       String
+  type        String
+  summary     String    @default("")
+  authors     String[]  @default([])
+  pillarIds   String[]  @default([]) @db.Uuid
+  tags        String[]  @default([])
+  accessLevel String    @default("member")
+  licence     String
+  fileKey     String?
+  url         String?
+  audioKey    String?
+  status      String    @default("draft")
+  publishedOn DateTime? @db.Date
+  createdBy   String?   @db.Uuid
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("resource")
+}
+
+// ---------------------------------------------------------------- people
+
+model IntroductionRequest {
+  id          String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  requesterId String    @db.Uuid
+  recipientId String    @db.Uuid
+  reason      String
+  note        String
+  status      String    @default("pending")
+  decidedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  requester   User      @relation("introRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  recipient   User      @relation("introRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, status])
+  @@index([requesterId, createdAt])
+  @@map("introduction_request")
+}
+
+model UserBlock {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  blockerId String   @db.Uuid
+  blockedId String   @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([blockerId, blockedId])
+  @@map("user_block")
+}
+
+model ModerationReport {
+  id         String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  targetType String
+  targetId   String    @db.Uuid
+  reporterId String?   @db.Uuid
+  reason     String
+  details    String?
+  status     String    @default("open")
+  action     String?
+  actedBy    String?   @db.Uuid
+  actedAt    DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([status])
+  @@map("moderation_report")
+}
+
+model EnforcementAction {
+  id        String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId    String    @db.Uuid
+  action    String
+  reason    String
+  until     DateTime?
+  actedBy   String    @db.Uuid
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("enforcement_action")
+}
+
+// ---------------------------------------------------------------- recognition
+
+model Certificate {
+  id            String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  code          String    @unique
+  userId        String    @db.Uuid
+  kind          String
+  title         String
+  recipientName String
+  eventId       String?   @db.Uuid
+  circleId      String?   @db.Uuid
+  cpdMinutes    Int       @default(0)
+  issuedAt      DateTime  @default(now())
+  revokedAt     DateTime?
+  revokedReason String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventId])
+  @@unique([userId, circleId])
+  @@map("certificate")
+}
+
+model CpdEntry {
+  id          String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId      String   @db.Uuid
+  minutes     Int
+  source      String
+  sourceId    String?  @db.Uuid
+  description String
+  occurredAt  DateTime
+  reason      String?
+  createdBy   String?  @db.Uuid
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, source, sourceId])
+  @@map("cpd_entry")
+}
+
+model PointsRule {
+  id          String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  action      String   @unique
+  points      Int
+  description String
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("points_rule")
+}
+
+model PointsLedger {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId    String   @db.Uuid
+  action    String
+  points    Int
+  refType   String?
+  refId     String?  @db.Uuid
+  reason    String?
+  createdBy String?  @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, action, refId])
+  @@map("points_ledger")
+}
+
+// ---------------------------------------------------------------- notifications
+
+model Notification {
+  id        String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId    String    @db.Uuid
+  category  String
+  type      String
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notification")
+}
+
+model NotificationPreference {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId    String   @db.Uuid
+  category  String
+  channel   String
+  enabled   Boolean
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, category, channel])
+  @@map("notification_preference")
+}
+
+model ChannelConsent {
+  id            String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId        String   @db.Uuid
+  channel       String
+  granted       Boolean
+  address       String?
+  wordingVersion String
+  source        String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, channel, createdAt])
+  @@map("channel_consent")
+}
+
+model ConsentRecord {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId    String   @db.Uuid
+  purpose   String
+  version   String
+  granted   Boolean
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@map("consent_record")
+}
+
+model OutboundMessage {
+  id           String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId       String?   @db.Uuid
+  channel      String
+  template     String
+  category     String
+  toAddress    String
+  subject      String?
+  body         String
+  urgent       Boolean   @default(false)
+  status       String    @default("queued")
+  dedupeKey    String?   @unique
+  scheduledFor DateTime  @default(now())
+  sentAt       DateTime?
+  attempts     Int       @default(0)
+  error        String?
+  providerRef  String?
+  costMicroUsd Int       @default(0)
+  costRwf      Int       @default(0)
+  pricingCategory String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([status, scheduledFor])
+  @@map("outbound_message")
+}
+
+model Announcement {
+  id             String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  title          String
+  body           String
+  channels       String[]
+  segment        Json
+  status         String    @default("draft")
+  scheduledAt    DateTime?
+  sentAt         DateTime?
+  recipientCount Int       @default(0)
+  createdBy      String    @db.Uuid
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@map("announcement")
+}
+
+// ---------------------------------------------------------------- content
+
+model Page {
+  id             String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  slug           String    @unique
+  title          String
+  body           String
+  status         String    @default("draft")
+  publishAt      DateTime?
+  seoDescription String?
+  updatedBy      String?   @db.Uuid
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@map("page")
+}
+
+model NewsArticle {
+  id             String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  slug           String    @unique
+  title          String
+  summary        String    @default("")
+  body           String
+  pillarIds      String[]  @default([]) @db.Uuid
+  authorName     String?
+  status         String    @default("draft")
+  publishAt      DateTime?
+  seoDescription String?
+  updatedBy      String?   @db.Uuid
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@map("news_article")
+}
+
+model ContactMessage {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    String   @default("new")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("contact_message")
+}
+
+// ---------------------------------------------------------------- privacy, audit, operations
+
+model DataSubjectRequest {
+  id          String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId      String    @db.Uuid
+  type        String
+  status      String    @default("open")
+  dueAt       DateTime
+  completedAt DateTime?
+  outcome     String?
+  handledBy   String?   @db.Uuid
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("data_subject_request")
+}
+
+model ImportJob {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  kind      String
+  dryRun    Boolean
+  fileName  String
+  status    String
+  created   Int      @default(0)
+  updated   Int      @default(0)
+  rejected  Int      @default(0)
+  report    Json     @default("[]")
+  createdBy String   @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("import_job")
+}
+
+model AuditLog {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  actorId   String?  @db.Uuid
+  action    String
+  entity    String
+  entityId  String?
+  before    Json?
+  after     Json?
+  ipHash    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@map("audit_log")
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedBy String?  @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("setting")
+}
+
+model FileObject {
+  id          String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  key         String    @unique
+  ownerId     String?   @db.Uuid
+  purpose     String
+  contentType String
+  size        Int
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("file_object")
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId    String?  @db.Uuid
+  name      String
+  props     Json     @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@index([name, createdAt])
+  @@index([userId, createdAt])
+  @@map("analytics_event")
+}
+
+model JobFailure {
+  id        String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  queue     String
+  jobName   String
+  error     String
+  payload   Json?
+  resolvedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("job_failure")
+}

@@ -64,8 +64,25 @@ These are choices taken under ground rule 3 ("choose the safer reading"). They n
 | A-07 | Declined introductions are shown to the requester only as "not available right now" | PPL-S03 |
 | A-08 | Low-data mode switches on automatically on slow connections, and the member can switch it off | DSH-S05 |
 
-## Decided
+## Decided (provisional defaults, founder to ratify)
 
-| # | Decision | Answer | Date | Decided by |
-|---|---|---|---|---|
-| | (none yet) | | | |
+On 14 December 2026 the person running this build session asked for all phases to be completed without stopping at the gates (see [GATES.md](GATES.md)). To build, the recommended default was taken for each decision below. Each one is configurable or easy to reverse, and each needs the founder's written ratification before launch.
+
+| # | Decision | Provisional answer | Where it lives in the system | Date | Decided by |
+|---|---|---|---|---|---|
+| D-01 | MVP promise | As drafted in MVP-SCOPE section 2 | Home page copy (locale file) | 2026-12-14 | Session default, founder to ratify |
+| D-03 | Tier prices | Placeholders taken from the research report's illustration: Member RWF 10,000 a year, Professional RWF 50,000 a year. Organisation is invoiced. `[FOUNDER TO CONFIRM]` | Tier configuration (admin, seed) | 2026-12-14 | Session default |
+| D-04 | Pillar model | Four domain pillars plus two cross-cutting services | Pillar taxonomy (admin, seed) | 2026-12-14 | Session default |
+| D-05 | Tiers | Four tiers; Fellow is earned recognition | Tier configuration | 2026-12-14 | Session default |
+| D-06 | Payment aggregator | Not chosen. The mock provider is the default. A Flutterwave adapter is included because its public API is documented; it must be checked against current documentation and a sandbox account before use. An IremboPay or other adapter is added once quotes are in | `PAYMENT_PROVIDER` setting | 2026-12-14 | Session default |
+| D-09 | WhatsApp channel | In the MVP, outbound templates only, monthly cap configurable (default USD 0, which pauses marketing messages until the founder sets a cap) | Settings, `WHATSAPP_*` variables | 2026-12-14 | Session default |
+| D-10 | Explorer directory access | Explorers may opt in to be listed and receive introductions; only paid members can search the directory and send requests | Permissions and entitlements | 2026-12-14 | Session default |
+| D-16 | Metric targets | As suggested in MVP-SCOPE section 3 | Settings (editable) | 2026-12-14 | Session default |
+| D-17 | Early-career window | 2 years after graduation `[FOUNDER TO CONFIRM]` | Setting `membership.earlyCareerYears` | 2026-12-14 | Session default |
+| D-18 | Introduction limits | 5 pending, 10 a month | Settings | 2026-12-14 | Session default |
+| D-22 | WhatsApp inbound | Only STOP is processed | WhatsApp webhook | 2026-12-14 | Session default |
+| D-24 | Refund threshold | RWF 0: every refund needs the Super Administrator until a threshold is set (safest default) | Setting `payments.adminRefundLimitRwf` | 2026-12-14 | Session default |
+| D-25 | Upgrade rule | A new period starts at the new tier; unused value of the old tier is credited against the price | Membership service | 2026-12-14 | Session default |
+| D-28 | Launch languages | English only; locale files ready for French and Kinyarwanda | Locale files | 2026-12-14 | Session default |
+
+The other decisions (company registration, NCSA registration and hosting, VAT and EBM, editors, launch content, pillar leads, target organisations, budget) cannot be defaulted by software and remain open above. They block go-live, not the build.

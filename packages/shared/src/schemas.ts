@@ -1,0 +1,281 @@
+import { z } from 'zod';
+import {
+  CAREER_STAGES,
+  EVENT_TYPES,
+  INTRO_REASONS,
+  OPPORTUNITY_LEVELS,
+  OPPORTUNITY_TYPES,
+  RESOURCE_TYPES,
+  NOTIFICATION_CATEGORIES,
+  CHANNELS,
+} from './constants';
+
+const email = z.string().trim().toLowerCase().email().max(254);
+const uuid = z.string().uuid();
+const shortText = (max = 200) => z.string().trim().max(max);
+
+export const passwordSchema = z
+  .string()
+  .min(10, 'Use at least 10 characters')
+  .max(200, 'Use at most 200 characters');
+
+export const registerSchema = z.object({
+  email,
+  password: passwordSchema,
+  firstName: shortText(80).min(1),
+  lastName: shortText(80).min(1),
+  acceptTerms: z.literal(true),
+});
+export type RegisterInput = z.infer<typeof registerSchema>;
+
+export const loginSchema = z.object({
+  email,
+  password: z.string().min(1).max(200),
+  totp: z.string().regex(/^[0-9]{6}$|^[a-z0-9]{10}$/).optional(),
+});
+
+export const passwordResetRequestSchema = z.object({ email });
+export const passwordResetSchema = z.object({ token: z.string().min(20), password: passwordSchema });
+export const verifyEmailSchema = z.object({ token: z.string().min(20) });
+export const otpSendSchema = z.object({ phone: z.string().min(9).max(20) });
+export const otpVerifySchema = z.object({ phone: z.string().min(9).max(20), code: z.string().regex(/^[0-9]{6}$/) });
+export const totpEnableSchema = z.object({ code: z.string().regex(/^[0-9]{6}$/) });
+
+export const onboardingSchema = z.object({
+  pillarIds: z.array(uuid).min(1, 'Choose at least one pillar').max(2, 'Choose at most two pillars'),
+  goals: z.array(shortText(120)).max(6).default([]),
+  careerStage: z.enum(CAREER_STAGES).optional(),
+  skills: z.array(shortText(50)).max(20).default([]),
+  country: shortText(80).optional(),
+  city: shortText(80).optional(),
+  openToIntros: z.boolean().default(false),
+  introTopics: z.array(shortText(60)).max(10).default([]),
+  whatsappOptIn: z.boolean().default(false),
+  whatsappPhone: z.string().max(20).optional(),
+  directoryVisible: z.boolean().default(false),
+});
+export type OnboardingInput = z.infer<typeof onboardingSchema>;
+
+export const profileSchema = z.object({
+  firstName: shortText(80).min(1),
+  lastName: shortText(80).min(1),
+  headline: shortText(140).optional().nullable(),
+  organisation: shortText(120).optional().nullable(),
+  jobTitle: shortText(120).optional().nullable(),
+  country: shortText(80).optional().nullable(),
+  city: shortText(80).optional().nullable(),
+  bio: shortText(1200).optional().nullable(),
+  skills: z.array(shortText(50)).max(20).default([]),
+  goals: z.array(shortText(120)).max(6).default([]),
+  pillarIds: z.array(uuid).min(1).max(2),
+  education: shortText(200).optional().nullable(),
+  linkedinUrl: z
+    .string()
+    .trim()
+    .url()
+    .refine((u) => /^https:\/\/([a-z]+\.)?linkedin\.com\//.test(u), 'Use a linkedin.com link')
+    .optional()
+    .nullable()
+    .or(z.literal('')),
+  languages: z.array(shortText(40)).max(10).default([]),
+  careerStage: z.enum(CAREER_STAGES).optional().nullable(),
+  graduationYear: z.number().int().min(1950).max(2100).optional().nullable(),
+});
+
+export const privacySchema = z.object({
+  directoryVisible: z.boolean(),
+  showOrganisation: z.boolean().default(true),
+  openToIntros: z.boolean(),
+  introTopics: z.array(shortText(60)).max(10).default([]),
+  introContact: z.enum(['email', 'linkedin', 'phone']).default('email'),
+  personalisation: z.boolean().default(true),
+  lowDataMode: z.boolean().optional(),
+});
+
+export const preferencesSchema = z.object({
+  items: z.array(z.object({ category: z.enum(NOTIFICATION_CATEGORIES), channel: z.enum(CHANNELS), enabled: z.boolean() })),
+});
+
+export const checkoutSchema = z.object({
+  tierKey: z.string().min(1).max(40),
+  method: z.enum(['mtn_momo', 'airtel_money', 'card']),
+  phone: z.string().max(20).optional(),
+  waiverCode: z.string().trim().toUpperCase().max(40).optional(),
+});
+
+export const opportunitySubmitSchema = z.object({
+  title: shortText(200).min(3),
+  organisationName: shortText(160).min(2),
+  type: z.enum(OPPORTUNITY_TYPES),
+  pillarIds: z.array(uuid).max(3).default([]),
+  level: z.enum(OPPORTUNITY_LEVELS).default('any'),
+  locationText: shortText(120).optional().nullable(),
+  remote: z.boolean().default(false),
+  country: shortText(80).optional().nullable(),
+  eligibility: shortText(2000).optional().nullable(),
+  deadline: z.string().date().optional().nullable(),
+  rolling: z.boolean().default(false),
+  officialUrl: z.string().trim().url().max(500),
+  description: shortText(5000).min(10),
+  contact: shortText(200).optional().nullable(),
+});
+export type OpportunitySubmitInput = z.infer<typeof opportunitySubmitSchema>;
+
+export const outcomeSchema = z.object({ outcome: z.enum(['applied', 'shortlisted', 'won', 'not_selected']) });
+export const reportSchema = z.object({ reason: shortText(80).min(2), details: shortText(1000).optional() });
+
+export const eventSchema = z.object({
+  title: shortText(200).min(3),
+  summary: shortText(300).optional().nullable(),
+  description: shortText(8000).default(''),
+  type: z.enum(EVENT_TYPES),
+  pillarIds: z.array(uuid).max(3).default([]),
+  startsAt: z.string().datetime({ offset: true }),
+  endsAt: z.string().datetime({ offset: true }),
+  timeZone: z.string().default('Africa/Kigali'),
+  venue: shortText(200).optional().nullable(),
+  videoUrl: z.string().url().optional().nullable().or(z.literal('')),
+  linkRevealMinutes: z.number().int().min(0).max(1440).default(30),
+  capacity: z.number().int().min(1).max(100000).optional().nullable(),
+  audience: z.enum(['public', 'members', 'tiers', 'invitation']).default('public'),
+  audienceTierKeys: z.array(z.string()).default([]),
+  priceRwf: z.number().int().min(0).default(0),
+  cpdMinutes: z.number().int().min(0).max(6000).default(0),
+  sponsorOrganisationId: uuid.optional().nullable(),
+  circleId: uuid.optional().nullable(),
+  status: z.enum(['draft', 'published', 'cancelled', 'completed']).default('draft'),
+});
+
+export const feedbackSchema = z.object({ rating: z.number().int().min(1).max(5), text: shortText(1000).optional() });
+
+export const resourceSchema = z.object({
+  title: shortText(200).min(3),
+  type: z.enum(RESOURCE_TYPES),
+  summary: shortText(1000).default(''),
+  authors: z.array(shortText(100)).default([]),
+  pillarIds: z.array(uuid).max(3).default([]),
+  tags: z.array(shortText(40)).max(15).default([]),
+  accessLevel: z.enum(['public', 'explorer', 'member']).default('member'),
+  licence: shortText(120).min(2),
+  url: z.string().url().optional().nullable().or(z.literal('')),
+  publishedOn: z.string().date().optional().nullable(),
+  status: z.enum(['draft', 'published']).default('draft'),
+});
+
+export const introRequestSchema = z.object({
+  recipientId: uuid,
+  reason: z.enum(INTRO_REASONS),
+  note: shortText(300).min(10, 'Add a short note (at least 10 characters)'),
+});
+
+export const circleSchema = z.object({
+  title: shortText(160).min(3),
+  topic: shortText(200).min(3),
+  description: shortText(4000).default(''),
+  pillarId: uuid,
+  leadUserId: uuid.optional().nullable(),
+  capacity: z.number().int().min(8).max(15),
+  joinMode: z.enum(['open', 'application']),
+  startsOn: z.string().date(),
+  endsOn: z.string().date(),
+  schedule: shortText(200).default(''),
+  whatsappLink: z
+    .string()
+    .url()
+    .refine((u) => u.startsWith('https://chat.whatsapp.com/'), 'Use a chat.whatsapp.com invite link')
+    .optional()
+    .nullable()
+    .or(z.literal('')),
+  cpdMinutesPerSession: z.number().int().min(0).max(600).default(60),
+  status: z.enum(['draft', 'open', 'running', 'closed']).default('draft'),
+});
+
+export const organisationSchema = z.object({
+  name: shortText(160).min(2),
+  types: z.array(z.enum(['employer', 'partner', 'sponsor', 'university', 'corporate_member'])).min(1),
+  status: z.enum(['prospect', 'active', 'renewal', 'ended']).default('prospect'),
+  website: z.string().url().optional().nullable().or(z.literal('')),
+  country: shortText(80).optional().nullable(),
+  logoPermission: z.boolean().default(false),
+  agreementStart: z.string().date().optional().nullable(),
+  agreementEnd: z.string().date().optional().nullable(),
+  valueCashRwf: z.number().int().min(0).optional().nullable(),
+  valueInKind: shortText(500).optional().nullable(),
+  confirmedDomains: z.array(z.string().trim().toLowerCase().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/)).default([]),
+  seatLimit: z.number().int().min(0).max(10000).optional().nullable(),
+  seatTierKey: z.string().optional().nullable(),
+  notes: shortText(2000).optional().nullable(),
+});
+
+export const contactSchema = z.object({
+  name: shortText(120).min(2),
+  email,
+  subject: shortText(160).min(2),
+  message: shortText(4000).min(10),
+  website: z.string().max(0).optional(), // honeypot: must stay empty
+});
+
+export const pageSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9-]+$/).max(80),
+  title: shortText(160).min(2),
+  body: z.string().max(100000),
+  status: z.enum(['draft', 'published']),
+  publishAt: z.string().datetime({ offset: true }).optional().nullable(),
+  seoDescription: shortText(300).optional().nullable(),
+});
+
+export const newsSchema = pageSchema.extend({
+  summary: shortText(400).default(''),
+  pillarIds: z.array(uuid).default([]),
+  authorName: shortText(120).optional().nullable(),
+});
+
+export const waiverCodeSchema = z.object({
+  code: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{4,40}$/),
+  kind: z.enum(['percent', 'fixed']),
+  value: z.number().int().min(1),
+  maxUses: z.number().int().min(1).optional().nullable(),
+  validFrom: z.string().datetime({ offset: true }).optional().nullable(),
+  validTo: z.string().datetime({ offset: true }).optional().nullable(),
+  tierKeys: z.array(z.string()).default([]),
+  active: z.boolean().default(true),
+});
+
+export const announcementSchema = z.object({
+  title: shortText(160).min(2),
+  body: shortText(4000).min(2),
+  channels: z.array(z.enum(['in_app', 'email', 'whatsapp'])).min(1),
+  segment: z.object({
+    tierKeys: z.array(z.string()).default([]),
+    pillarIds: z.array(uuid).default([]),
+    countries: z.array(z.string()).default([]),
+    eventId: uuid.optional().nullable(),
+  }),
+  scheduledAt: z.string().datetime({ offset: true }).optional().nullable(),
+});
+
+export const pillarSchema = z.object({
+  name: shortText(80).min(2),
+  slug: z.string().regex(/^[a-z0-9-]+$/).max(60),
+  kind: z.enum(['domain', 'service']),
+  description: shortText(1000).default(''),
+  colour: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+  icon: z.string().max(40),
+  order: z.number().int().default(0),
+  sponsorOrganisationId: uuid.optional().nullable(),
+});
+
+export const tierSchema = z.object({
+  key: z.string().regex(/^[a-z0-9_]+$/).max(40),
+  name: shortText(80).min(2),
+  description: shortText(500).default(''),
+  eligibility: shortText(500).default(''),
+  priceRwf: z.number().int().min(0),
+  durationMonths: z.number().int().min(1).max(60),
+  requiresVerification: z.boolean(),
+  benefits: z.array(shortText(160)).default([]),
+  entitlements: z.array(z.string()).default([]),
+  active: z.boolean().default(true),
+  selfCheckout: z.boolean().default(true),
+  order: z.number().int().default(0),
+});

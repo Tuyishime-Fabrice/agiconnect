@@ -1,0 +1,728 @@
+import { z } from 'zod';
+export declare const passwordSchema: z.ZodString;
+export declare const registerSchema: z.ZodObject<{
+    email: z.ZodString;
+    password: z.ZodString;
+    firstName: z.ZodString;
+    lastName: z.ZodString;
+    acceptTerms: z.ZodLiteral<true>;
+}, "strip", z.ZodTypeAny, {
+    email: string;
+    firstName: string;
+    lastName: string;
+    password: string;
+    acceptTerms: true;
+}, {
+    email: string;
+    firstName: string;
+    lastName: string;
+    password: string;
+    acceptTerms: true;
+}>;
+export type RegisterInput = z.infer<typeof registerSchema>;
+export declare const loginSchema: z.ZodObject<{
+    email: z.ZodString;
+    password: z.ZodString;
+    totp: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    email: string;
+    password: string;
+    totp?: string | undefined;
+}, {
+    email: string;
+    password: string;
+    totp?: string | undefined;
+}>;
+export declare const passwordResetRequestSchema: z.ZodObject<{
+    email: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    email: string;
+}, {
+    email: string;
+}>;
+export declare const passwordResetSchema: z.ZodObject<{
+    token: z.ZodString;
+    password: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    password: string;
+    token: string;
+}, {
+    password: string;
+    token: string;
+}>;
+export declare const verifyEmailSchema: z.ZodObject<{
+    token: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    token: string;
+}, {
+    token: string;
+}>;
+export declare const otpSendSchema: z.ZodObject<{
+    phone: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    phone: string;
+}, {
+    phone: string;
+}>;
+export declare const otpVerifySchema: z.ZodObject<{
+    phone: z.ZodString;
+    code: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    code: string;
+    phone: string;
+}, {
+    code: string;
+    phone: string;
+}>;
+export declare const totpEnableSchema: z.ZodObject<{
+    code: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    code: string;
+}, {
+    code: string;
+}>;
+export declare const onboardingSchema: z.ZodObject<{
+    pillarIds: z.ZodArray<z.ZodString, "many">;
+    goals: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    careerStage: z.ZodOptional<z.ZodEnum<["student", "graduate", "early_career", "professional", "senior"]>>;
+    skills: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    country: z.ZodOptional<z.ZodString>;
+    city: z.ZodOptional<z.ZodString>;
+    openToIntros: z.ZodDefault<z.ZodBoolean>;
+    introTopics: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    whatsappOptIn: z.ZodDefault<z.ZodBoolean>;
+    whatsappPhone: z.ZodOptional<z.ZodString>;
+    directoryVisible: z.ZodDefault<z.ZodBoolean>;
+}, "strip", z.ZodTypeAny, {
+    pillarIds: string[];
+    skills: string[];
+    goals: string[];
+    openToIntros: boolean;
+    introTopics: string[];
+    whatsappOptIn: boolean;
+    directoryVisible: boolean;
+    country?: string | undefined;
+    city?: string | undefined;
+    careerStage?: "professional" | "student" | "graduate" | "early_career" | "senior" | undefined;
+    whatsappPhone?: string | undefined;
+}, {
+    pillarIds: string[];
+    country?: string | undefined;
+    city?: string | undefined;
+    skills?: string[] | undefined;
+    goals?: string[] | undefined;
+    careerStage?: "professional" | "student" | "graduate" | "early_career" | "senior" | undefined;
+    openToIntros?: boolean | undefined;
+    introTopics?: string[] | undefined;
+    whatsappOptIn?: boolean | undefined;
+    whatsappPhone?: string | undefined;
+    directoryVisible?: boolean | undefined;
+}>;
+export type OnboardingInput = z.infer<typeof onboardingSchema>;
+export declare const profileSchema: z.ZodObject<{
+    firstName: z.ZodString;
+    lastName: z.ZodString;
+    headline: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    organisation: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    jobTitle: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    country: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    city: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    bio: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    skills: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    goals: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    pillarIds: z.ZodArray<z.ZodString, "many">;
+    education: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    linkedinUrl: z.ZodUnion<[z.ZodNullable<z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>>, z.ZodLiteral<"">]>;
+    languages: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    careerStage: z.ZodNullable<z.ZodOptional<z.ZodEnum<["student", "graduate", "early_career", "professional", "senior"]>>>;
+    graduationYear: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+}, "strip", z.ZodTypeAny, {
+    firstName: string;
+    lastName: string;
+    pillarIds: string[];
+    skills: string[];
+    goals: string[];
+    languages: string[];
+    organisation?: string | null | undefined;
+    headline?: string | null | undefined;
+    jobTitle?: string | null | undefined;
+    country?: string | null | undefined;
+    city?: string | null | undefined;
+    education?: string | null | undefined;
+    linkedinUrl?: string | null | undefined;
+    bio?: string | null | undefined;
+    careerStage?: "professional" | "student" | "graduate" | "early_career" | "senior" | null | undefined;
+    graduationYear?: number | null | undefined;
+}, {
+    firstName: string;
+    lastName: string;
+    pillarIds: string[];
+    organisation?: string | null | undefined;
+    headline?: string | null | undefined;
+    jobTitle?: string | null | undefined;
+    country?: string | null | undefined;
+    city?: string | null | undefined;
+    skills?: string[] | undefined;
+    goals?: string[] | undefined;
+    education?: string | null | undefined;
+    linkedinUrl?: string | null | undefined;
+    bio?: string | null | undefined;
+    languages?: string[] | undefined;
+    careerStage?: "professional" | "student" | "graduate" | "early_career" | "senior" | null | undefined;
+    graduationYear?: number | null | undefined;
+}>;
+export declare const privacySchema: z.ZodObject<{
+    directoryVisible: z.ZodBoolean;
+    showOrganisation: z.ZodDefault<z.ZodBoolean>;
+    openToIntros: z.ZodBoolean;
+    introTopics: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    introContact: z.ZodDefault<z.ZodEnum<["email", "linkedin", "phone"]>>;
+    personalisation: z.ZodDefault<z.ZodBoolean>;
+    lowDataMode: z.ZodOptional<z.ZodBoolean>;
+}, "strip", z.ZodTypeAny, {
+    openToIntros: boolean;
+    introTopics: string[];
+    directoryVisible: boolean;
+    showOrganisation: boolean;
+    introContact: "email" | "phone" | "linkedin";
+    personalisation: boolean;
+    lowDataMode?: boolean | undefined;
+}, {
+    openToIntros: boolean;
+    directoryVisible: boolean;
+    introTopics?: string[] | undefined;
+    showOrganisation?: boolean | undefined;
+    introContact?: "email" | "phone" | "linkedin" | undefined;
+    personalisation?: boolean | undefined;
+    lowDataMode?: boolean | undefined;
+}>;
+export declare const preferencesSchema: z.ZodObject<{
+    items: z.ZodArray<z.ZodObject<{
+        category: z.ZodEnum<["account", "payments", "membership", "events", "event_reminders", "opportunities", "opportunity_reminders", "introductions", "circles", "digest", "announcements"]>;
+        channel: z.ZodEnum<["in_app", "email", "sms", "whatsapp"]>;
+        enabled: z.ZodBoolean;
+    }, "strip", z.ZodTypeAny, {
+        category: "account" | "payments" | "membership" | "events" | "event_reminders" | "opportunities" | "opportunity_reminders" | "introductions" | "circles" | "digest" | "announcements";
+        channel: "in_app" | "email" | "sms" | "whatsapp";
+        enabled: boolean;
+    }, {
+        category: "account" | "payments" | "membership" | "events" | "event_reminders" | "opportunities" | "opportunity_reminders" | "introductions" | "circles" | "digest" | "announcements";
+        channel: "in_app" | "email" | "sms" | "whatsapp";
+        enabled: boolean;
+    }>, "many">;
+}, "strip", z.ZodTypeAny, {
+    items: {
+        category: "account" | "payments" | "membership" | "events" | "event_reminders" | "opportunities" | "opportunity_reminders" | "introductions" | "circles" | "digest" | "announcements";
+        channel: "in_app" | "email" | "sms" | "whatsapp";
+        enabled: boolean;
+    }[];
+}, {
+    items: {
+        category: "account" | "payments" | "membership" | "events" | "event_reminders" | "opportunities" | "opportunity_reminders" | "introductions" | "circles" | "digest" | "announcements";
+        channel: "in_app" | "email" | "sms" | "whatsapp";
+        enabled: boolean;
+    }[];
+}>;
+export declare const checkoutSchema: z.ZodObject<{
+    tierKey: z.ZodString;
+    method: z.ZodEnum<["mtn_momo", "airtel_money", "card"]>;
+    phone: z.ZodOptional<z.ZodString>;
+    waiverCode: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    tierKey: string;
+    method: "mtn_momo" | "airtel_money" | "card";
+    phone?: string | undefined;
+    waiverCode?: string | undefined;
+}, {
+    tierKey: string;
+    method: "mtn_momo" | "airtel_money" | "card";
+    phone?: string | undefined;
+    waiverCode?: string | undefined;
+}>;
+export declare const opportunitySubmitSchema: z.ZodObject<{
+    title: z.ZodString;
+    organisationName: z.ZodString;
+    type: z.ZodEnum<["job", "internship", "scholarship", "fellowship", "grant", "competition", "consulting", "freelance", "certification"]>;
+    pillarIds: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    level: z.ZodDefault<z.ZodEnum<["student", "entry", "mid", "senior", "any"]>>;
+    locationText: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    remote: z.ZodDefault<z.ZodBoolean>;
+    country: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    eligibility: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    deadline: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    rolling: z.ZodDefault<z.ZodBoolean>;
+    officialUrl: z.ZodString;
+    description: z.ZodString;
+    contact: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+}, "strip", z.ZodTypeAny, {
+    pillarIds: string[];
+    type: "job" | "internship" | "scholarship" | "fellowship" | "grant" | "competition" | "consulting" | "freelance" | "certification";
+    title: string;
+    organisationName: string;
+    level: "student" | "senior" | "entry" | "mid" | "any";
+    remote: boolean;
+    rolling: boolean;
+    officialUrl: string;
+    description: string;
+    country?: string | null | undefined;
+    locationText?: string | null | undefined;
+    eligibility?: string | null | undefined;
+    deadline?: string | null | undefined;
+    contact?: string | null | undefined;
+}, {
+    type: "job" | "internship" | "scholarship" | "fellowship" | "grant" | "competition" | "consulting" | "freelance" | "certification";
+    title: string;
+    organisationName: string;
+    officialUrl: string;
+    description: string;
+    country?: string | null | undefined;
+    pillarIds?: string[] | undefined;
+    level?: "student" | "senior" | "entry" | "mid" | "any" | undefined;
+    locationText?: string | null | undefined;
+    remote?: boolean | undefined;
+    eligibility?: string | null | undefined;
+    deadline?: string | null | undefined;
+    rolling?: boolean | undefined;
+    contact?: string | null | undefined;
+}>;
+export type OpportunitySubmitInput = z.infer<typeof opportunitySubmitSchema>;
+export declare const outcomeSchema: z.ZodObject<{
+    outcome: z.ZodEnum<["applied", "shortlisted", "won", "not_selected"]>;
+}, "strip", z.ZodTypeAny, {
+    outcome: "applied" | "shortlisted" | "won" | "not_selected";
+}, {
+    outcome: "applied" | "shortlisted" | "won" | "not_selected";
+}>;
+export declare const reportSchema: z.ZodObject<{
+    reason: z.ZodString;
+    details: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    reason: string;
+    details?: string | undefined;
+}, {
+    reason: string;
+    details?: string | undefined;
+}>;
+export declare const eventSchema: z.ZodObject<{
+    title: z.ZodString;
+    summary: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    description: z.ZodDefault<z.ZodString>;
+    type: z.ZodEnum<["webinar", "physical", "hybrid", "roundtable", "circle_meeting"]>;
+    pillarIds: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    startsAt: z.ZodString;
+    endsAt: z.ZodString;
+    timeZone: z.ZodDefault<z.ZodString>;
+    venue: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    videoUrl: z.ZodUnion<[z.ZodNullable<z.ZodOptional<z.ZodString>>, z.ZodLiteral<"">]>;
+    linkRevealMinutes: z.ZodDefault<z.ZodNumber>;
+    capacity: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    audience: z.ZodDefault<z.ZodEnum<["public", "members", "tiers", "invitation"]>>;
+    audienceTierKeys: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    priceRwf: z.ZodDefault<z.ZodNumber>;
+    cpdMinutes: z.ZodDefault<z.ZodNumber>;
+    sponsorOrganisationId: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    circleId: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    status: z.ZodDefault<z.ZodEnum<["draft", "published", "cancelled", "completed"]>>;
+}, "strip", z.ZodTypeAny, {
+    pillarIds: string[];
+    status: "draft" | "published" | "cancelled" | "completed";
+    type: "webinar" | "physical" | "hybrid" | "roundtable" | "circle_meeting";
+    title: string;
+    description: string;
+    startsAt: string;
+    endsAt: string;
+    timeZone: string;
+    linkRevealMinutes: number;
+    audience: "public" | "members" | "tiers" | "invitation";
+    audienceTierKeys: string[];
+    priceRwf: number;
+    cpdMinutes: number;
+    summary?: string | null | undefined;
+    venue?: string | null | undefined;
+    videoUrl?: string | null | undefined;
+    capacity?: number | null | undefined;
+    sponsorOrganisationId?: string | null | undefined;
+    circleId?: string | null | undefined;
+}, {
+    type: "webinar" | "physical" | "hybrid" | "roundtable" | "circle_meeting";
+    title: string;
+    startsAt: string;
+    endsAt: string;
+    pillarIds?: string[] | undefined;
+    status?: "draft" | "published" | "cancelled" | "completed" | undefined;
+    description?: string | undefined;
+    summary?: string | null | undefined;
+    timeZone?: string | undefined;
+    venue?: string | null | undefined;
+    videoUrl?: string | null | undefined;
+    linkRevealMinutes?: number | undefined;
+    capacity?: number | null | undefined;
+    audience?: "public" | "members" | "tiers" | "invitation" | undefined;
+    audienceTierKeys?: string[] | undefined;
+    priceRwf?: number | undefined;
+    cpdMinutes?: number | undefined;
+    sponsorOrganisationId?: string | null | undefined;
+    circleId?: string | null | undefined;
+}>;
+export declare const feedbackSchema: z.ZodObject<{
+    rating: z.ZodNumber;
+    text: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    rating: number;
+    text?: string | undefined;
+}, {
+    rating: number;
+    text?: string | undefined;
+}>;
+export declare const resourceSchema: z.ZodObject<{
+    title: z.ZodString;
+    type: z.ZodEnum<["recording", "slide_deck", "article", "knowledge_brief", "report", "dataset_link", "template", "external_course"]>;
+    summary: z.ZodDefault<z.ZodString>;
+    authors: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    pillarIds: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    tags: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    accessLevel: z.ZodDefault<z.ZodEnum<["public", "explorer", "member"]>>;
+    licence: z.ZodString;
+    url: z.ZodUnion<[z.ZodNullable<z.ZodOptional<z.ZodString>>, z.ZodLiteral<"">]>;
+    publishedOn: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    status: z.ZodDefault<z.ZodEnum<["draft", "published"]>>;
+}, "strip", z.ZodTypeAny, {
+    pillarIds: string[];
+    status: "draft" | "published";
+    type: "recording" | "slide_deck" | "article" | "knowledge_brief" | "report" | "dataset_link" | "template" | "external_course";
+    title: string;
+    summary: string;
+    authors: string[];
+    tags: string[];
+    accessLevel: "explorer" | "member" | "public";
+    licence: string;
+    url?: string | null | undefined;
+    publishedOn?: string | null | undefined;
+}, {
+    type: "recording" | "slide_deck" | "article" | "knowledge_brief" | "report" | "dataset_link" | "template" | "external_course";
+    title: string;
+    licence: string;
+    pillarIds?: string[] | undefined;
+    status?: "draft" | "published" | undefined;
+    summary?: string | undefined;
+    authors?: string[] | undefined;
+    tags?: string[] | undefined;
+    accessLevel?: "explorer" | "member" | "public" | undefined;
+    url?: string | null | undefined;
+    publishedOn?: string | null | undefined;
+}>;
+export declare const introRequestSchema: z.ZodObject<{
+    recipientId: z.ZodString;
+    reason: z.ZodEnum<["career_advice", "mentoring", "collaboration", "hiring", "research", "learn_about_role"]>;
+    note: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    reason: "career_advice" | "mentoring" | "collaboration" | "hiring" | "research" | "learn_about_role";
+    recipientId: string;
+    note: string;
+}, {
+    reason: "career_advice" | "mentoring" | "collaboration" | "hiring" | "research" | "learn_about_role";
+    recipientId: string;
+    note: string;
+}>;
+export declare const circleSchema: z.ZodObject<{
+    title: z.ZodString;
+    topic: z.ZodString;
+    description: z.ZodDefault<z.ZodString>;
+    pillarId: z.ZodString;
+    leadUserId: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    capacity: z.ZodNumber;
+    joinMode: z.ZodEnum<["open", "application"]>;
+    startsOn: z.ZodString;
+    endsOn: z.ZodString;
+    schedule: z.ZodDefault<z.ZodString>;
+    whatsappLink: z.ZodUnion<[z.ZodNullable<z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>>, z.ZodLiteral<"">]>;
+    cpdMinutesPerSession: z.ZodDefault<z.ZodNumber>;
+    status: z.ZodDefault<z.ZodEnum<["draft", "open", "running", "closed"]>>;
+}, "strip", z.ZodTypeAny, {
+    status: "draft" | "open" | "running" | "closed";
+    title: string;
+    description: string;
+    capacity: number;
+    topic: string;
+    pillarId: string;
+    joinMode: "open" | "application";
+    startsOn: string;
+    endsOn: string;
+    schedule: string;
+    cpdMinutesPerSession: number;
+    leadUserId?: string | null | undefined;
+    whatsappLink?: string | null | undefined;
+}, {
+    title: string;
+    capacity: number;
+    topic: string;
+    pillarId: string;
+    joinMode: "open" | "application";
+    startsOn: string;
+    endsOn: string;
+    status?: "draft" | "open" | "running" | "closed" | undefined;
+    description?: string | undefined;
+    leadUserId?: string | null | undefined;
+    schedule?: string | undefined;
+    whatsappLink?: string | null | undefined;
+    cpdMinutesPerSession?: number | undefined;
+}>;
+export declare const organisationSchema: z.ZodObject<{
+    name: z.ZodString;
+    types: z.ZodArray<z.ZodEnum<["employer", "partner", "sponsor", "university", "corporate_member"]>, "many">;
+    status: z.ZodDefault<z.ZodEnum<["prospect", "active", "renewal", "ended"]>>;
+    website: z.ZodUnion<[z.ZodNullable<z.ZodOptional<z.ZodString>>, z.ZodLiteral<"">]>;
+    country: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    logoPermission: z.ZodDefault<z.ZodBoolean>;
+    agreementStart: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    agreementEnd: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    valueCashRwf: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    valueInKind: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    confirmedDomains: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    seatLimit: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    seatTierKey: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    notes: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+}, "strip", z.ZodTypeAny, {
+    status: "prospect" | "active" | "renewal" | "ended";
+    name: string;
+    types: ("employer" | "partner" | "sponsor" | "university" | "corporate_member")[];
+    logoPermission: boolean;
+    confirmedDomains: string[];
+    country?: string | null | undefined;
+    website?: string | null | undefined;
+    agreementStart?: string | null | undefined;
+    agreementEnd?: string | null | undefined;
+    valueCashRwf?: number | null | undefined;
+    valueInKind?: string | null | undefined;
+    seatLimit?: number | null | undefined;
+    seatTierKey?: string | null | undefined;
+    notes?: string | null | undefined;
+}, {
+    name: string;
+    types: ("employer" | "partner" | "sponsor" | "university" | "corporate_member")[];
+    country?: string | null | undefined;
+    status?: "prospect" | "active" | "renewal" | "ended" | undefined;
+    website?: string | null | undefined;
+    logoPermission?: boolean | undefined;
+    agreementStart?: string | null | undefined;
+    agreementEnd?: string | null | undefined;
+    valueCashRwf?: number | null | undefined;
+    valueInKind?: string | null | undefined;
+    confirmedDomains?: string[] | undefined;
+    seatLimit?: number | null | undefined;
+    seatTierKey?: string | null | undefined;
+    notes?: string | null | undefined;
+}>;
+export declare const contactSchema: z.ZodObject<{
+    name: z.ZodString;
+    email: z.ZodString;
+    subject: z.ZodString;
+    message: z.ZodString;
+    website: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    email: string;
+    message: string;
+    name: string;
+    subject: string;
+    website?: string | undefined;
+}, {
+    email: string;
+    message: string;
+    name: string;
+    subject: string;
+    website?: string | undefined;
+}>;
+export declare const pageSchema: z.ZodObject<{
+    slug: z.ZodString;
+    title: z.ZodString;
+    body: z.ZodString;
+    status: z.ZodEnum<["draft", "published"]>;
+    publishAt: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    seoDescription: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+}, "strip", z.ZodTypeAny, {
+    status: "draft" | "published";
+    title: string;
+    slug: string;
+    body: string;
+    publishAt?: string | null | undefined;
+    seoDescription?: string | null | undefined;
+}, {
+    status: "draft" | "published";
+    title: string;
+    slug: string;
+    body: string;
+    publishAt?: string | null | undefined;
+    seoDescription?: string | null | undefined;
+}>;
+export declare const newsSchema: z.ZodObject<{
+    slug: z.ZodString;
+    title: z.ZodString;
+    body: z.ZodString;
+    status: z.ZodEnum<["draft", "published"]>;
+    publishAt: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    seoDescription: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+} & {
+    summary: z.ZodDefault<z.ZodString>;
+    pillarIds: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    authorName: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+}, "strip", z.ZodTypeAny, {
+    pillarIds: string[];
+    status: "draft" | "published";
+    title: string;
+    summary: string;
+    slug: string;
+    body: string;
+    publishAt?: string | null | undefined;
+    seoDescription?: string | null | undefined;
+    authorName?: string | null | undefined;
+}, {
+    status: "draft" | "published";
+    title: string;
+    slug: string;
+    body: string;
+    pillarIds?: string[] | undefined;
+    summary?: string | undefined;
+    publishAt?: string | null | undefined;
+    seoDescription?: string | null | undefined;
+    authorName?: string | null | undefined;
+}>;
+export declare const waiverCodeSchema: z.ZodObject<{
+    code: z.ZodString;
+    kind: z.ZodEnum<["percent", "fixed"]>;
+    value: z.ZodNumber;
+    maxUses: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    validFrom: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    validTo: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    tierKeys: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    active: z.ZodDefault<z.ZodBoolean>;
+}, "strip", z.ZodTypeAny, {
+    value: number;
+    code: string;
+    active: boolean;
+    kind: "percent" | "fixed";
+    tierKeys: string[];
+    maxUses?: number | null | undefined;
+    validFrom?: string | null | undefined;
+    validTo?: string | null | undefined;
+}, {
+    value: number;
+    code: string;
+    kind: "percent" | "fixed";
+    active?: boolean | undefined;
+    maxUses?: number | null | undefined;
+    validFrom?: string | null | undefined;
+    validTo?: string | null | undefined;
+    tierKeys?: string[] | undefined;
+}>;
+export declare const announcementSchema: z.ZodObject<{
+    title: z.ZodString;
+    body: z.ZodString;
+    channels: z.ZodArray<z.ZodEnum<["in_app", "email", "whatsapp"]>, "many">;
+    segment: z.ZodObject<{
+        tierKeys: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        pillarIds: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        countries: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        eventId: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    }, "strip", z.ZodTypeAny, {
+        pillarIds: string[];
+        tierKeys: string[];
+        countries: string[];
+        eventId?: string | null | undefined;
+    }, {
+        pillarIds?: string[] | undefined;
+        tierKeys?: string[] | undefined;
+        countries?: string[] | undefined;
+        eventId?: string | null | undefined;
+    }>;
+    scheduledAt: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+}, "strip", z.ZodTypeAny, {
+    title: string;
+    body: string;
+    channels: ("in_app" | "email" | "whatsapp")[];
+    segment: {
+        pillarIds: string[];
+        tierKeys: string[];
+        countries: string[];
+        eventId?: string | null | undefined;
+    };
+    scheduledAt?: string | null | undefined;
+}, {
+    title: string;
+    body: string;
+    channels: ("in_app" | "email" | "whatsapp")[];
+    segment: {
+        pillarIds?: string[] | undefined;
+        tierKeys?: string[] | undefined;
+        countries?: string[] | undefined;
+        eventId?: string | null | undefined;
+    };
+    scheduledAt?: string | null | undefined;
+}>;
+export declare const pillarSchema: z.ZodObject<{
+    name: z.ZodString;
+    slug: z.ZodString;
+    kind: z.ZodEnum<["domain", "service"]>;
+    description: z.ZodDefault<z.ZodString>;
+    colour: z.ZodString;
+    icon: z.ZodString;
+    order: z.ZodDefault<z.ZodNumber>;
+    sponsorOrganisationId: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+}, "strip", z.ZodTypeAny, {
+    description: string;
+    name: string;
+    slug: string;
+    kind: "domain" | "service";
+    colour: string;
+    icon: string;
+    order: number;
+    sponsorOrganisationId?: string | null | undefined;
+}, {
+    name: string;
+    slug: string;
+    kind: "domain" | "service";
+    colour: string;
+    icon: string;
+    description?: string | undefined;
+    sponsorOrganisationId?: string | null | undefined;
+    order?: number | undefined;
+}>;
+export declare const tierSchema: z.ZodObject<{
+    key: z.ZodString;
+    name: z.ZodString;
+    description: z.ZodDefault<z.ZodString>;
+    eligibility: z.ZodDefault<z.ZodString>;
+    priceRwf: z.ZodNumber;
+    durationMonths: z.ZodNumber;
+    requiresVerification: z.ZodBoolean;
+    benefits: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    entitlements: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    active: z.ZodDefault<z.ZodBoolean>;
+    selfCheckout: z.ZodDefault<z.ZodBoolean>;
+    order: z.ZodDefault<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    key: string;
+    eligibility: string;
+    description: string;
+    priceRwf: number;
+    name: string;
+    active: boolean;
+    order: number;
+    durationMonths: number;
+    requiresVerification: boolean;
+    benefits: string[];
+    entitlements: string[];
+    selfCheckout: boolean;
+}, {
+    key: string;
+    priceRwf: number;
+    name: string;
+    durationMonths: number;
+    requiresVerification: boolean;
+    eligibility?: string | undefined;
+    description?: string | undefined;
+    active?: boolean | undefined;
+    order?: number | undefined;
+    benefits?: string[] | undefined;
+    entitlements?: string[] | undefined;
+    selfCheckout?: boolean | undefined;
+}>;
