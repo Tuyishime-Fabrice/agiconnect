@@ -27,7 +27,8 @@ SRS 12.2 plus the build prompt's additions (Part 7). Every line needs a name and
 ## Technical checks (from this build)
 
 - [ ] `NODE_ENV=production`, `COOKIE_SECURE=true`, a fresh `SESSION_SECRET`, `ENABLE_DEV_TOOLS=false` (the API refuses to start otherwise).
-- [ ] `Strict-Transport-Security` and a `Content-Security-Policy` set for the web app (see `architecture/THREAT-MODEL.md`, gaps).
+- [ ] HTTPS on the production domain (the site already sends HSTS and a Content-Security-Policy); `CSP_EXTRA_SOURCES` set to the object storage host, and uploaded images checked on a phone.
+- [ ] Decide D-29 (HSTS for subdomains and preload) once every AGI subdomain serves HTTPS.
 - [ ] The seed's demo accounts are **not** loaded in production.
 - [ ] Usability test with 8 people repeated on staging; onboarding and join pass NFR-10.
 - [ ] Accessibility audit (automated and manual) on a sample of public, member and admin screens.

@@ -42,6 +42,16 @@ Scope: the three areas the build prompt names (payments, sign-in and uploads), p
 | Reading someone else's verification document | All files are private; access is through short-lived signed links issued only to the owner or to staff with the right permission. Verification files are deleted 90 days after the decision. | In place |
 | Filling the disk | Size limits per purpose; uploads need a signed-in user. | In place |
 
+## The website itself
+
+| Threat | Control in the code | Status |
+|---|---|---|
+| Injected script runs in a member's browser (XSS) | A `Content-Security-Policy` with a fresh nonce on every page (`apps/web/src/middleware.ts`): only scripts the app sent with that nonce run, plus the code chunks they load (`'strict-dynamic'`). No `unsafe-inline` or `unsafe-eval` for scripts in production; `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`. Checked by `packages/e2e/tests/security-headers.spec.ts`. | In place |
+| Data sent to another site by injected code | `connect-src 'self'`: the browser can only call this site. Images and media from other hosts only if listed in `CSP_EXTRA_SOURCES` (the object storage host in production). | In place |
+| Clickjacking | `frame-ancestors 'none'` and `X-Frame-Options: DENY`. | In place |
+| Downgrade to plain HTTP | `Strict-Transport-Security: max-age=31536000` (one year). Subdomains and the browser preload list wait on DECISIONS-OPEN D-29. | In place |
+| Styles | `style-src` allows inline styles, which components use for sizes; styles cannot run script. | Accepted |
+
 ## Admin area
 
 | Threat | Control | Status |
@@ -52,8 +62,7 @@ Scope: the three areas the build prompt names (payments, sign-in and uploads), p
 
 ## Gaps to close before go-live
 
-1. Add `Strict-Transport-Security` and a `Content-Security-Policy` for the web app at the reverse proxy or in `next.config.mjs` (only `X-Frame-Options`, `nosniff`, `Referrer-Policy` and `Permissions-Policy` are set today).
-2. Penetration test by an independent tester (SRS 11.2), after the real payment adapter is in.
-3. Decide on virus scanning for uploads.
-4. Use a separate encryption key for stored secrets. Today the AES-256-GCM key for staff authenticator secrets is derived from `SESSION_SECRET` (`apps/api/src/common/crypto.ts`), so rotating the session secret also breaks two-factor for every staff member.
-5. Confirm with counsel the breach notification steps in `docs/INCIDENT-RUNBOOK.md`.
+1. Penetration test by an independent tester (SRS 11.2), after the real payment adapter is in.
+2. Decide on virus scanning for uploads.
+3. Use a separate encryption key for stored secrets. Today the AES-256-GCM key for staff authenticator secrets is derived from `SESSION_SECRET` (`apps/api/src/common/crypto.ts`), so rotating the session secret also breaks two-factor for every staff member.
+4. Confirm with counsel the breach notification steps in `docs/INCIDENT-RUNBOOK.md`.

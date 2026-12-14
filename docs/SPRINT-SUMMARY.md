@@ -33,6 +33,7 @@ The session user asked for every phase to be completed without stopping at the a
 ## Fixes made while documenting and testing (this sprint)
 
 - **Security**: staff authenticator codes now work only once (replay protection), with a test.
+- **Security**: the website sends a nonce-based Content-Security-Policy on every page and `Strict-Transport-Security`; three browser tests guard them. The offline page now also works without a connection (the service worker caches its scripts).
 - **Security**: SVG logos are refused and every served upload carries a sandboxing Content-Security-Policy, because uploads are served from the app's own origin.
 - **Accessibility**: admin forms that share a page no longer reuse the same field ids, which had left some inputs without a working label.
 - **Reliability**: the opportunity checklist uses functional state updates, so quick successive ticks are never lost.
@@ -47,11 +48,10 @@ Email confirmed before signed-in features; second reviewer for trust level 3 opp
 
 1. Real payment, SMS and WhatsApp providers: waiting on the founder's choice and sandbox keys (D-06).
 2. Hosting in Rwanda and NCSA registration: open (D-07, ADR 0003).
-3. `Strict-Transport-Security` and a Content-Security-Policy for the web app (THREAT-MODEL gaps).
-4. A separate encryption key for stored secrets; today it is derived from `SESSION_SECRET`.
-5. Attendance aggregation after 5 years (not needed until 2031) and moving certificate rendering to the worker for large events (CHANGELOG-SCOPE).
-6. An admin "check with provider" button for stuck payments (the member's payment page already re-checks).
-7. Usability testing with 8 people, an accessibility audit, a penetration test, a load test and UAT.
+3. A separate encryption key for stored secrets; today it is derived from `SESSION_SECRET`.
+4. Attendance aggregation after 5 years (not needed until 2031) and moving certificate rendering to the worker for large events (CHANGELOG-SCOPE).
+5. An admin "check with provider" button for stuck payments (the member's payment page already re-checks).
+6. Usability testing with 8 people, an accessibility audit, a penetration test, a load test and UAT.
 
 ## Next steps for the founder
 

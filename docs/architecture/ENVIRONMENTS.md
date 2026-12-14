@@ -20,7 +20,11 @@
 
 ## Configuration
 
-Every variable is listed with a placeholder in `.env.example` and validated in `apps/api/src/config.ts`. The web app needs `API_INTERNAL_URL` at build time, because the `/api/*` rewrite is fixed when the app is built.
+Every variable is listed with a placeholder in `.env.example` and validated in `apps/api/src/config.ts`. The web app needs `API_INTERNAL_URL` at build time, because the `/api/*` rewrite is fixed when the app is built. `CSP_EXTRA_SOURCES` is read when the web server starts: in production set it to the object storage host, or uploaded images will not show.
+
+## Security headers
+
+The web app sends `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy` from `apps/web/next.config.mjs`, and a Content-Security-Policy with a fresh nonce on every page from `apps/web/src/middleware.ts`. In development the policy also allows `eval`, which React's development tools need; production never does. A reverse proxy in front of the app must pass these headers through and must not add a second, looser Content-Security-Policy.
 
 ## Development tools
 

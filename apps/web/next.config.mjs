@@ -9,6 +9,10 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=()' },
+  // Browsers only honour this over HTTPS. One year, this host only: includeSubDomains and preload wait until
+  // the founder confirms every AGI subdomain serves HTTPS (DECISIONS-OPEN). The Content-Security-Policy is
+  // set per request in src/middleware.ts, because it carries a fresh nonce.
+  { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
 ];
 
 export default {

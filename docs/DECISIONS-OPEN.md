@@ -48,6 +48,7 @@ Every `[FOUNDER TO CONFIRM]` in the project documents points to a row here. Deci
 | D-13 | Phase A tools in use and the data to migrate | Drives the CSV import templates and the test migration | List tools, record counts and consent status | Sprint 8 | Founder |
 | D-23 | Who prepares launch content (30 verified opportunities, 4 events, 2 Circles, 20 library items) | No new member should meet an empty platform | Name an owner and a content freeze date | Sprint 8 | Founder |
 | D-12 | Volunteer pillar leads for the first two pillars | Pillars only feel real with a named lead | Name two people | Before launch | Founder |
+| D-29 | Whether HTTPS is enforced for every AGI subdomain (HSTS `includeSubDomains`) and whether to join the browser preload list | Both are hard to undo: a subdomain without HTTPS (for example an old site or mail web page) would stop opening for a year. Today the site enforces HTTPS for its own host only | List every AGI subdomain first; add both once each one serves HTTPS | Before go-live | Founder and technical lead |
 
 ## Assumptions we made (please correct if wrong)
 
