@@ -30,6 +30,7 @@ Scope: the three areas the build prompt names (payments, sign-in and uploads), p
 | Stolen session cookie | `HttpOnly`, `SameSite=Lax`, `Secure` required in production; sessions are stored hashed on the server and can be revoked; idle timeouts of 30 days for members and 12 hours for staff (IAM-08). | In place |
 | Cross-site request forgery | Double submit token (`agi_csrf` cookie and `x-csrf-token` header) on every state-changing request. | In place |
 | Staff account takeover | Staff must use an authenticator app (TOTP); each code works only once; recovery codes are stored hashed; two-factor attempts are rate limited. Admin pages check two-factor, not only the role. | In place |
+| Database copy or backup leaks staff authenticator seeds | Seeds are encrypted with AES-256-GCM under `ENCRYPTION_KEY`, a key kept apart from the database and from `SESSION_SECRET` (ADR 0009). Production refuses to start without it. Keys can be rotated without locking staff out. | In place |
 | OAuth login CSRF or account linking by an unverified email | Single-use state value stored hashed with a 10 minute expiry; only verified provider emails are accepted. | In place. A nonce check is not implemented; add it if the provider returns ID tokens directly. |
 | Phone OTP abuse (SMS cost) | 3 codes per user per hour, 5 per phone number per day. | In place |
 
@@ -64,5 +65,4 @@ Scope: the three areas the build prompt names (payments, sign-in and uploads), p
 
 1. Penetration test by an independent tester (SRS 11.2), after the real payment adapter is in.
 2. Decide on virus scanning for uploads.
-3. Use a separate encryption key for stored secrets. Today the AES-256-GCM key for staff authenticator secrets is derived from `SESSION_SECRET` (`apps/api/src/common/crypto.ts`), so rotating the session secret also breaks two-factor for every staff member.
-4. Confirm with counsel the breach notification steps in `docs/INCIDENT-RUNBOOK.md`.
+3. Confirm with counsel the breach notification steps in `docs/INCIDENT-RUNBOOK.md`.

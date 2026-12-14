@@ -13,6 +13,10 @@ const schema = z.object({
   API_PUBLIC_URL: z.string().url().default('http://localhost:3000'),
   SESSION_SECRET: z.string().min(32).default('dev-only-session-secret-change-me-0000000000'),
   COOKIE_SECURE: bool.default(false),
+  // 32 random bytes, base64 (openssl rand -base64 32). Encrypts secrets at rest; separate from SESSION_SECRET.
+  ENCRYPTION_KEY: z.string().optional(),
+  // Older keys, comma separated, still accepted for reading during a rotation.
+  ENCRYPTION_KEY_PREVIOUS: z.string().optional(),
 
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
@@ -67,6 +71,8 @@ export function config(): Config {
     // Safety rails from build prompt Part 6.3 and F-14: production must never run with mocks or dev secrets.
     if (c.PAYMENT_PROVIDER === 'mock') throw new Error('The mock payment provider cannot run in production');
     if (c.SESSION_SECRET.startsWith('dev-only')) throw new Error('SESSION_SECRET must be set in production');
+    if (Buffer.from(c.ENCRYPTION_KEY?.trim() ?? '', 'base64').length !== 32) throw new Error('ENCRYPTION_KEY must be 32 random bytes in base64 in production (openssl rand -base64 32)');
+    if (c.ENCRYPTION_KEY?.trim() === c.SESSION_SECRET.trim()) throw new Error('ENCRYPTION_KEY must differ from SESSION_SECRET');
     if (!c.COOKIE_SECURE) throw new Error('COOKIE_SECURE must be true in production');
     if (c.ENABLE_DEV_TOOLS) throw new Error('ENABLE_DEV_TOOLS must be false in production');
   }

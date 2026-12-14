@@ -64,6 +64,12 @@ python3 tools/erd.py                   # docs/architecture/ERD.md
 pnpm --filter @agi/api openapi         # docs/architecture/openapi.json (after a build)
 ```
 
+After setting or rotating `ENCRYPTION_KEY` (ADR 0009, steps in `docs/INCIDENT-RUNBOOK.md`):
+
+```bash
+pnpm --filter @agi/api secrets:reencrypt   # moves stored secrets to the current key; safe to repeat
+```
+
 Demo sign-ins after seeding (development only): `admin@demo.agi.example`, `editor@demo.agi.example`, `student@demo.agi.example`, `pro@demo.agi.example`, password `demo-password-2026`. Staff two-factor secret `JBSWY3DPEHPK3PXP`. Mock payments: the last digit of the phone number picks the outcome (1 insufficient funds, 2 timeout, 3 wrong PIN, 4 duplicate, anything else succeeds). Messages land in `/api/dev/outbox`.
 
 Database resets (`pnpm --filter @agi/api db:reset`) delete all data: ask before running one.

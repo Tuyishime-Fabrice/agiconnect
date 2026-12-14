@@ -11,7 +11,7 @@ import { AuditService } from '../../common/audit.service';
 import { NotificationService } from '../../infra/notifications.service';
 import { SettingsService } from '../../common/settings.service';
 import { AnalyticsService } from '../../infra/analytics.service';
-import { decrypt, encrypt, randomToken, sha256, sixDigitCode } from '../../common/crypto';
+import { decrypt, encrypt, isStale, randomToken, sha256, sixDigitCode } from '../../common/crypto';
 import type { AuthContext } from '../../common/auth.types';
 import { StorageService } from '../../infra/storage.service';
 import { config } from '../../config';
@@ -142,18 +142,21 @@ export class AuthService {
   }
 
   private async checkSecondFactor(userId: string, secretEnc: string, recovery: string[], code: string): Promise<boolean> {
+    let ok = false;
     if (/^[0-9]{6}$/.test(code)) {
-      if (!authenticator.check(code, decrypt(secretEnc))) return false;
       // Each code works once: a code seen in the last two minutes is refused (replay protection).
-      return this.rl.hit(`totp-used:${userId}:${code}`, 1, 120);
+      ok = authenticator.check(code, decrypt(secretEnc)) && (await this.rl.hit(`totp-used:${userId}:${code}`, 1, 120));
+    } else {
+      const h = sha256(code.toLowerCase());
+      if (recovery.includes(h)) {
+        await this.prisma.user.update({ where: { id: userId }, data: { recoveryCodeHashes: recovery.filter((r) => r !== h) } });
+        await this.audit.log({ actorId: userId, action: 'mfa.recovery_code_used', entity: 'user', entityId: userId });
+        ok = true;
+      }
     }
-    const h = sha256(code.toLowerCase());
-    if (recovery.includes(h)) {
-      await this.prisma.user.update({ where: { id: userId }, data: { recoveryCodeHashes: recovery.filter((r) => r !== h) } });
-      await this.audit.log({ actorId: userId, action: 'mfa.recovery_code_used', entity: 'user', entityId: userId });
-      return true;
-    }
-    return false;
+    // A secret stored under an older key is moved to the current ENCRYPTION_KEY once its owner proves it works.
+    if (ok && isStale(secretEnc)) await this.prisma.user.update({ where: { id: userId }, data: { totpSecret: encrypt(decrypt(secretEnc)) } });
+    return ok;
   }
 
   async logout(auth: AuthContext | undefined, res: Response) {

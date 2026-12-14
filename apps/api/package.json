@@ -13,7 +13,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:reset": "prisma migrate reset --force --skip-seed",
     "db:seed": "node dist/seed/seed.js",
-    "openapi": "node dist/openapi.js"
+    "openapi": "node dist/openapi.js",
+    "secrets:reencrypt": "node dist/tools/reencrypt-secrets.js"
   },
   "prisma": {
     "schema": "prisma/schema.prisma"

@@ -32,11 +32,23 @@ For outages, payment problems and personal data breaches. Keep a printed copy wi
 Law N° 058/2021 (Article 43) requires AGI, as controller, to notify NCSA **within 48 hours of becoming aware** of a personal data breach, and the NCSA guidance asks for a full report within 72 hours (Article 44). Processors (for example the hosting provider) must tell AGI within 48 hours. The exact notification steps and form must be confirmed with counsel `[FOUNDER TO CONFIRM]`.
 
 1. Note the time AGI became aware. The 48 hour clock starts then.
-2. Contain: suspend affected accounts (suspending at `/admin/members/[id]` ends all of that person's sessions) and rotate any provider keys that may be exposed. Rotating `SESSION_SECRET` signs everyone out and invalidates file links, **but it also makes stored staff authenticator secrets unreadable**, because the encryption key is derived from it today: staff would need to set up two-factor again. Do it only if the secret itself may have leaked.
+2. Contain: suspend affected accounts (suspending at `/admin/members/[id]` ends all of that person's sessions) and rotate any provider keys that may be exposed. Rotating `SESSION_SECRET` signs everyone out and invalidates file links; do it if the secret itself may have leaked. Before the first rotation, run `pnpm --filter @agi/api secrets:reencrypt` once, so no stored secret still depends on the session secret (secrets from the first build did).
+   If `ENCRYPTION_KEY` may have leaked together with the database, the staff authenticator seeds must be treated as known: rotate the key (below) **and** ask every staff member to set up two-factor again.
 3. Find out what data, how many people and since when. The audit log (`/admin/audit`) shows staff actions; server logs show requests.
 4. Notify NCSA within 48 hours with what is known, then the full report.
 5. Tell affected members in plain words when there is a high risk to them: what happened, what data, what AGI is doing and what they should do.
 6. Record everything in the incident note and, afterwards, in a short review.
+
+## Rotating the encryption key
+
+`ENCRYPTION_KEY` encrypts secrets stored in the database (staff authenticator seeds). To change it:
+
+1. Generate a new key: `openssl rand -base64 32`.
+2. Set `ENCRYPTION_KEY_PREVIOUS` to the old key and `ENCRYPTION_KEY` to the new one, then restart the API and the worker.
+3. Run `pnpm --filter @agi/api secrets:reencrypt` (in Docker: `node dist/tools/reencrypt-secrets.js`). It prints how many secrets it moved and never prints a secret. Run it again until it reports 0 re-encrypted and no failures.
+4. Remove `ENCRYPTION_KEY_PREVIOUS` and restart.
+
+Losing the key without a copy means every staff member must set up two-factor again, so keep a copy outside the server (`[FOUNDER TO CONFIRM]` where).
 
 ## Payments
 

@@ -7,7 +7,9 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/bootstrap';
 import { PrismaService } from '../src/common/prisma.service';
 import { RateLimitService } from '../src/common/rate-limit.service';
+import { createCipheriv, createHash, randomBytes } from 'node:crypto';
 import { encrypt } from '../src/common/crypto';
+import { config } from '../src/config';
 
 export const PASSWORD = 'correct-horse-battery-9';
 export const TOTP_SECRET = 'JBSWY3DPEHPK3PXP';
@@ -126,4 +128,13 @@ export async function until<T>(fn: () => Promise<T>, ok: (v: T) => boolean, ms =
     v = await fn();
   }
   return v;
+}
+
+/** How the first build encrypted secrets (key derived from SESSION_SECRET), to prove old rows still open. */
+export function legacyEncrypt(plain: string): string {
+  const key = createHash('sha256').update('enc:' + config().SESSION_SECRET).digest();
+  const iv = randomBytes(12);
+  const c = createCipheriv('aes-256-gcm', key, iv);
+  const body = Buffer.concat([c.update(plain, 'utf8'), c.final()]);
+  return ['v1', iv.toString('base64url'), c.getAuthTag().toString('base64url'), body.toString('base64url')].join('.');
 }

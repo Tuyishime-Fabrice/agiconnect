@@ -5,7 +5,7 @@ This folder describes how AGI Connect is built and why. Start here, then read th
 | File | Contents |
 |---|---|
 | `README.md` | System context and containers (C4 levels 1 and 2), module map, request flow |
-| `adr/` | Architecture decision records 0001 to 0008 |
+| `adr/` | Architecture decision records 0001 to 0009 |
 | `ERD.md` | Entity relationship diagram, generated from the Prisma schema (`python3 tools/erd.py`) |
 | `openapi.json` | OpenAPI 3.1 description of the API, generated (`pnpm --filter @agi/api openapi`) |
 | `THREAT-MODEL.md` | Threats and controls for payments, sign-in and uploads |

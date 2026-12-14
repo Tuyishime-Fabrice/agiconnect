@@ -1,6 +1,8 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { authenticator } from 'otplib';
-import { Client, createApp, login, makeUser, PASSWORD, seedReference, TOTP_SECRET } from './helpers';
+import { Client, createApp, legacyEncrypt, login, makeUser, PASSWORD, seedReference, TOTP_SECRET } from './helpers';
+import { decrypt } from '../src/common/crypto';
+import { reencryptSecrets } from '../src/tools/reencrypt-secrets';
 import type { PrismaService } from '../src/common/prisma.service';
 
 describe('Accounts and security (IAM)', () => {
@@ -115,6 +117,25 @@ describe('Accounts and security (IAM)', () => {
     const r = await again.post('/auth/login', { email: staff.email, password: PASSWORD, totp: code });
     expect(r.status).toBe(401);
     expect(r.body.code).toBe('totp_invalid');
+  });
+
+  it('moves an authenticator secret from the first build to ENCRYPTION_KEY at sign-in', async () => {
+    const staff = await makeUser(prisma, { roles: ['administrator'], totp: true });
+    await prisma.user.update({ where: { id: staff.id }, data: { totpSecret: legacyEncrypt(TOTP_SECRET) } });
+    await login(app, staff.email, true); // the old secret still works
+    const after = await prisma.user.findUniqueOrThrow({ where: { id: staff.id } });
+    expect(after.totpSecret?.startsWith('v2.')).toBe(true);
+    expect(decrypt(after.totpSecret!)).toBe(TOTP_SECRET);
+  });
+
+  it('re-encrypts every stale secret with the bulk command, and is safe to repeat', async () => {
+    const a = await makeUser(prisma, { roles: ['administrator'], totp: true });
+    await prisma.user.update({ where: { id: a.id }, data: { totpSecret: legacyEncrypt(TOTP_SECRET) } });
+    const first = await reencryptSecrets(prisma);
+    expect(first.updated).toBeGreaterThanOrEqual(1);
+    expect(first.failed).toEqual([]);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: a.id } })).totpSecret?.startsWith('v2.')).toBe(true);
+    expect((await reencryptSecrets(prisma)).updated).toBe(0);
   });
 
   it('limits repeated failed sign-ins', async () => {

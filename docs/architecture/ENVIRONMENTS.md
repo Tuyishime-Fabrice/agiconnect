@@ -9,13 +9,14 @@
 | `ENABLE_DEV_TOOLS` | `true` | `false` | `false` (the API refuses to start if it is `true`) |
 | `NODE_ENV` | `development` | `production` | `production` |
 | Secrets | `.env` from `.env.example`, never committed | Secret store on the host | Secret store on the host |
+| `ENCRYPTION_KEY` | Empty (fixed development key) or your own | Its own key | Its own key, with a copy kept outside the server |
 | Who has access | Developers | Developers and the founder | Named staff only, with two-factor |
 
 ## Rules
 
 - Real member data never leaves production. Bug reports use synthetic examples.
 - Production payment, SMS and WhatsApp endpoints are never called from development or staging.
-- The API checks its own configuration at start in production: it refuses the mock payment provider, a development `SESSION_SECRET`, insecure cookies and development tools (`apps/api/src/config.ts`).
+- The API checks its own configuration at start in production: it refuses the mock payment provider, a development `SESSION_SECRET`, a missing or short `ENCRYPTION_KEY` (or one equal to the session secret), insecure cookies and development tools (`apps/api/src/config.ts`).
 - Database changes go through Prisma migrations only (`prisma migrate deploy`). Nobody edits a production schema by hand.
 
 ## Configuration
