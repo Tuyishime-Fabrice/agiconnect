@@ -1,5 +1,6 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { Client, createApp, login, makeUser, PASSWORD, seedReference } from './helpers';
+import { authenticator } from 'otplib';
+import { Client, createApp, login, makeUser, PASSWORD, seedReference, TOTP_SECRET } from './helpers';
 import type { PrismaService } from '../src/common/prisma.service';
 
 describe('Accounts and security (IAM)', () => {
@@ -103,6 +104,17 @@ describe('Accounts and security (IAM)', () => {
     expect((await ok.get('/admin/tiers')).status).toBe(200);
     // Administrators cannot change tiers: that is Super Administrator only (SRS 3.1).
     expect((await ok.post('/admin/tiers', { key: 'x', name: 'Xx', priceRwf: 1, durationMonths: 12, requiresVerification: false })).status).toBe(403);
+  });
+
+  it('accepts each authenticator code only once (replay protection)', async () => {
+    const staff = await makeUser(prisma, { roles: ['administrator'], totp: true });
+    const code = authenticator.generate(TOTP_SECRET);
+    const first = await new Client(app).init();
+    expect((await first.post('/auth/login', { email: staff.email, password: PASSWORD, totp: code })).status).toBe(200);
+    const again = await new Client(app).init();
+    const r = await again.post('/auth/login', { email: staff.email, password: PASSWORD, totp: code });
+    expect(r.status).toBe(401);
+    expect(r.body.code).toBe('totp_invalid');
   });
 
   it('limits repeated failed sign-ins', async () => {

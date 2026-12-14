@@ -142,7 +142,11 @@ export class AuthService {
   }
 
   private async checkSecondFactor(userId: string, secretEnc: string, recovery: string[], code: string): Promise<boolean> {
-    if (/^[0-9]{6}$/.test(code)) return authenticator.check(code, decrypt(secretEnc));
+    if (/^[0-9]{6}$/.test(code)) {
+      if (!authenticator.check(code, decrypt(secretEnc))) return false;
+      // Each code works once: a code seen in the last two minutes is refused (replay protection).
+      return this.rl.hit(`totp-used:${userId}:${code}`, 1, 120);
+    }
     const h = sha256(code.toLowerCase());
     if (recovery.includes(h)) {
       await this.prisma.user.update({ where: { id: userId }, data: { recoveryCodeHashes: recovery.filter((r) => r !== h) } });

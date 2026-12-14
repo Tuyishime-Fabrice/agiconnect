@@ -1,5 +1,5 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { t } from '@/i18n';
 import { Alert, Button, Check, Input, Select, TextArea, cx } from '../ui';
 import { call, useApi, useSubmit } from '@/lib/client-api';
@@ -46,6 +46,9 @@ export function SpecForm({ fields, initial, keep = [], submitLabel, onSubmit, on
   const [vals, setVals] = useState<Record<string, string | boolean | string[]>>(() => Object.fromEntries(fields.map((f) => [f.name, initialValue(f, initial?.[f.name])])));
   const { busy, error, fields: errs, run } = useSubmit();
   const set = (k: string, v: string | boolean | string[]) => setVals((x) => ({ ...x, [k]: v }));
+  // Several forms can share a page (for example an edit form and a contact form), so ids are unique per form.
+  const uid = useId();
+  const fid = (name: string) => `${uid}-${name}`;
   return (
     <form
       onSubmit={(e) => {
@@ -67,9 +70,9 @@ export function SpecForm({ fields, initial, keep = [], submitLabel, onSubmit, on
       )}
       <div className="grid gap-x-4 md:grid-cols-2">
         {fields.map((f) => {
-          const common = { name: f.name, label: f.label, hint: f.hint, error: errs[f.name], required: f.required };
+          const common = { id: fid(f.name), name: f.name, label: f.label, hint: f.hint, error: errs[f.name], required: f.required };
           const wide = ['textarea', 'lines', 'multi'].includes(f.type ?? '') ? 'md:col-span-2' : '';
-          if (f.type === 'checkbox') return <div key={f.name} className="md:col-span-2"><Check name={f.name} label={f.label} hint={f.hint} checked={!!vals[f.name]} onChange={(e) => set(f.name, e.target.checked)} /></div>;
+          if (f.type === 'checkbox') return <div key={f.name} className="md:col-span-2"><Check id={fid(f.name)} name={f.name} label={f.label} hint={f.hint} checked={!!vals[f.name]} onChange={(e) => set(f.name, e.target.checked)} /></div>;
           if (f.type === 'textarea' || f.type === 'lines') return <div key={f.name} className={wide}><TextArea {...common} rows={f.type === 'lines' ? 4 : 6} value={String(vals[f.name])} onChange={(e) => set(f.name, e.target.value)} /></div>;
           if (f.type === 'select') return <div key={f.name}><Select {...common} value={String(vals[f.name])} onChange={(e) => set(f.name, e.target.value)} options={f.options ?? []} /></div>;
           if (f.type === 'multi')

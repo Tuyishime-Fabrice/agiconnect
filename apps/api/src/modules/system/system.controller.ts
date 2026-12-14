@@ -1,16 +1,18 @@
-import { Controller, Get, NotFoundException, Param, Query, Res } from '@nestjs/common';
+import { Controller, Get, HttpCode, NotFoundException, Param, Post, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { Public } from '../../common/decorators';
 import { PrismaService } from '../../common/prisma.service';
 import { StorageService } from '../../infra/storage.service';
 import { devOutbox } from '../../infra/channels';
 import { isDevTools } from '../../config';
+import { RateLimitService } from '../../common/rate-limit.service';
 
 @Controller()
 export class SystemController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
+    private readonly rl: RateLimitService,
   ) {}
 
   @Public()
@@ -31,15 +33,37 @@ export class SystemController {
     res.setHeader('Content-Type', f.contentType);
     res.setHeader('Cache-Control', 'private, max-age=600');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    // Uploaded files never run script, even if one slips past the type checks.
+    res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
     if (dl || !f.contentType.startsWith('image/')) res.setHeader('Content-Disposition', `${dl ? 'attachment' : 'inline'}; filename="${k.split('/').pop()}"`);
     res.send(f.body);
   }
 
-  /** Messages captured by the mock email, SMS and WhatsApp adapters. Never available in production. */
+  /**
+   * Messages captured by the mock email, SMS and WhatsApp adapters. Never available in production.
+   * Reads the message log as well as this process's memory, because the worker usually does the sending.
+   */
   @Public()
   @Get('dev/outbox')
-  outbox(@Query('to') to?: string) {
+  async outbox(@Query('to') to?: string) {
     if (!isDevTools()) throw new NotFoundException();
-    return devOutbox.filter((m) => !to || m.to === to).slice(0, 50);
+    const rows = await this.prisma.outboundMessage.findMany({
+      where: { status: { in: ['sent', 'queued', 'sending'] }, ...(to ? { toAddress: to } : {}) },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+      select: { channel: true, toAddress: true, subject: true, body: true, createdAt: true },
+    });
+    const stored = rows.map((r) => ({ channel: r.channel, to: r.toAddress, subject: r.subject ?? undefined, body: r.body, at: r.createdAt.toISOString() }));
+    const memory = devOutbox.filter((m) => !to || m.to === to);
+    return [...memory, ...stored].slice(0, 50);
+  }
+
+  /** Clears rate-limit counters so automated end-to-end runs can repeat. Development tools only. */
+  @Public()
+  @Post('dev/rate-limits/reset')
+  @HttpCode(204)
+  async resetRateLimits() {
+    if (!isDevTools()) throw new NotFoundException();
+    await this.rl.reset();
   }
 }

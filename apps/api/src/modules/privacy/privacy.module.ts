@@ -132,7 +132,7 @@ export class PrivacyService {
         anonymised++;
       }
     }
-    const oldFiles = await this.prisma.verificationRequest.findMany({ where: { status: { not: 'pending' }, decidedAt: { lt: new Date(now - 30 * DAY) }, fileKey: { not: null }, fileDeletedAt: null } });
+    const oldFiles = await this.prisma.verificationRequest.findMany({ where: { status: { not: 'pending' }, decidedAt: { lt: new Date(now - 90 * DAY) }, fileKey: { not: null }, fileDeletedAt: null } });
     for (const f of oldFiles) {
       await this.storage.remove(f.fileKey!);
       await this.prisma.verificationRequest.update({ where: { id: f.id }, data: { fileDeletedAt: new Date() } });

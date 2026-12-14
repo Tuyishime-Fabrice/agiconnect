@@ -11,3 +11,7 @@ coverage/
 var/
 *.tsbuildinfo
 dump.rdb
+
+# Playwright output
+test-results/
+playwright-report/

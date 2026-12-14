@@ -22,7 +22,8 @@ export const ALLOWED_UPLOADS: Record<string, { types: string[]; maxBytes: number
     maxBytes: 50 * 1024 * 1024,
   },
   cover: { types: ['image/jpeg', 'image/png', 'image/webp'], maxBytes: 3 * 1024 * 1024 },
-  logo: { types: ['image/png', 'image/svg+xml', 'image/jpeg', 'image/webp'], maxBytes: 1024 * 1024 },
+  // SVG is refused: it can carry script, and files are served from the app's own origin.
+  logo: { types: ['image/png', 'image/jpeg', 'image/webp'], maxBytes: 1024 * 1024 },
   import: { types: ['text/csv', 'application/vnd.ms-excel', 'text/plain'], maxBytes: 5 * 1024 * 1024 },
 };
 

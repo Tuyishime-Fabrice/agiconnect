@@ -82,3 +82,85 @@ jobs:
         run: |
           docker build -f infra/docker/api.Dockerfile -t agi-api .
           docker build -f infra/docker/web.Dockerfile -t agi-web .
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build-test
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: agi
+          POSTGRES_PASSWORD: agi
+          POSTGRES_DB: agi
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U agi"
+          --health-interval 5s
+          --health-retries 20
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    env:
+      # Synthetic development settings only: mock providers, seed data, developer tools on.
+      NODE_ENV: development
+      DATABASE_URL: postgresql://agi:agi@localhost:5432/agi
+      REDIS_URL: redis://localhost:6379
+      APP_URL: http://localhost:3000
+      API_PUBLIC_URL: http://localhost:3000
+      API_INTERNAL_URL: http://localhost:4000
+      PORT: "4000"
+      ENABLE_DEV_TOOLS: "true"
+      PAYMENT_PROVIDER: mock
+      MOCK_PAYMENT_DELAY_MS: "3000"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: |
+          pnpm --filter @agi/shared build
+          pnpm --filter @agi/api build
+          pnpm --filter @agi/web build
+
+      - name: Browser for tests and PDFs
+        working-directory: packages/e2e
+        run: |
+          npx playwright install --with-deps chromium
+          echo "CHROMIUM_PATH=$(node -e "console.log(require('@playwright/test').chromium.executablePath())")" >> "$GITHUB_ENV"
+
+      - name: Migrate and seed
+        working-directory: apps/api
+        run: |
+          npx prisma migrate deploy
+          node dist/seed/seed.js
+
+      - name: Start API, worker and web
+        run: |
+          (cd apps/api && nohup node dist/main.js > ../../api.log 2>&1 &)
+          (cd apps/api && nohup node dist/worker.js > ../../worker.log 2>&1 &)
+          (cd apps/web && nohup npx next start -p 3000 > ../../web.log 2>&1 &)
+          npx --yes wait-on@8 --timeout 120000 http://localhost:4000/api/health http://localhost:3000/
+
+      - name: Journeys J1 to J10 at 360 px
+        working-directory: packages/e2e
+        run: npx playwright test --reporter=line --trace off
+
+      - name: Logs and screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: |
+            api.log
+            worker.log
+            web.log
+            packages/e2e/test-results
+          retention-days: 7

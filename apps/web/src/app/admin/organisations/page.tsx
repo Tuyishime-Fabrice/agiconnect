@@ -13,7 +13,7 @@ function Contacts({ org }: { org: Org }) {
   if (!data) return <Loading error={error} />;
   return (
     <div className="grid gap-4">
-      <UploadButton path={`/admin/organisations/${org.id}/logo`} label={s.logo} accept="image/png,image/svg+xml,image/jpeg,image/webp" />
+      <UploadButton path={`/admin/organisations/${org.id}/logo`} label={s.logo} accept="image/png,image/jpeg,image/webp" />
       <h2 className="font-semibold">{s.contacts}</h2>
       <Table rows={data.contacts ?? []} rowKey={(r) => r.id} columns={[{ label: t.admin.f.name, render: (r) => r.name }, { label: t.admin.f.title, render: (r) => r.title }, { label: t.admin.f.email, render: (r) => r.email }, { label: t.admin.f.consentToPublish, render: (r) => (r.consentToPublish ? t.common.yes : t.common.no) }]} />
       <SpecForm fields={contactFields} submitLabel={s.addContact} onSubmit={(b) => call('POST', `/admin/organisations/${org.id}/contacts`, b).then(reload)} />

@@ -52,7 +52,7 @@ function Checklist({ o, reload }: { o: Detail; reload: () => void }) {
         {o.checklistItems.map((c) => (
           <li key={c.key}>
             <label className="flex min-h-11 items-center gap-3">
-              <input type="checkbox" className="size-5 shrink-0 accent-green-600" checked={!!items[c.key]} onChange={(e) => setItems({ ...items, [c.key]: e.target.checked })} />
+              <input type="checkbox" className="size-5 shrink-0 accent-green-600" checked={!!items[c.key]} onChange={(e) => { const v = e.target.checked; setItems((x) => ({ ...x, [c.key]: v })); }} />
               {s.checklistLabels[c.key] ?? c.label}
             </label>
           </li>

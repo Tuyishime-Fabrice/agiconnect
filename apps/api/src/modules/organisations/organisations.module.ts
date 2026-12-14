@@ -134,7 +134,7 @@ export class OrganisationsController {
     if (!file) throw new BadRequestException({ title: 'Choose a file to upload.' });
     const err = this.storage.validate('logo', file.mimetype, file.buffer);
     if (err) throw new BadRequestException({ title: err });
-    const key = await this.storage.put('logo', null, file.mimetype, file.buffer, file.mimetype.includes('svg') ? 'svg' : file.mimetype.split('/')[1]);
+    const key = await this.storage.put('logo', null, file.mimetype, file.buffer, file.mimetype.split('/')[1]);
     return this.prisma.organisation.update({ where: { id }, data: { logoKey: key } });
   }
 

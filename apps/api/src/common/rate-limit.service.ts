@@ -44,7 +44,19 @@ export class RateLimitService implements OnModuleDestroy {
     }
   }
 
-  reset() {
+  /** Clears every counter. Development and test tooling only; never exposed in production. */
+  async reset() {
     this.mem.clear();
+    if (!this.redis) return;
+    try {
+      let cursor = '0';
+      do {
+        const [next, keys] = await this.redis.scan(cursor, 'MATCH', 'rl:*', 'COUNT', 500);
+        if (keys.length) await this.redis.del(...keys);
+        cursor = next;
+      } while (cursor !== '0');
+    } catch {
+      // nothing to clear if Redis is unavailable
+    }
   }
 }
