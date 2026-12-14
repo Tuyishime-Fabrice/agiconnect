@@ -104,7 +104,7 @@ jobs:
         ports: ["6379:6379"]
     env:
       # Synthetic development settings only: mock providers, seed data, developer tools on.
-      NODE_ENV: development
+      # NODE_ENV is left unset: the API defaults to development, and Next.js must build in production mode.
       DATABASE_URL: postgresql://agi:agi@localhost:5432/agi
       REDIS_URL: redis://localhost:6379
       APP_URL: http://localhost:3000
