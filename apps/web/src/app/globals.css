@@ -99,3 +99,7 @@
 /* Low-data mode hides decorative imagery. Logos stay, at small size. */
 .low-data .decorative { display: none !important; }
 .low-data img:not(.keep) { display: none !important; }
+
+/* The admin area has its own navigation, so it drops the member rail spacing and uses a wider column. */
+body:has([data-admin]) { padding-left: 0; padding-bottom: 0; }
+main:has([data-admin]) { max-width: 84rem; }

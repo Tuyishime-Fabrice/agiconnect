@@ -1,0 +1,134 @@
+import { t } from '@/i18n';
+import type { FieldSpec } from './kit';
+
+const f = t.admin.f;
+const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label]) => ({ value, label }));
+const statusOpts = (keys: string[]) => keys.map((k) => ({ value: k, label: t.labels.contentStatus[k] ?? k }));
+type P = { id: string; name: string }[];
+
+export const eventFields = (pillars: P): FieldSpec[] => [
+  { name: 'title', label: f.title, required: true },
+  { name: 'type', label: f.type, type: 'select', options: opts(t.labels.eventType) },
+  { name: 'startsAt', label: f.startsAt, type: 'datetime', required: true },
+  { name: 'endsAt', label: f.endsAt, type: 'datetime', required: true },
+  { name: 'venue', label: f.venue, nullable: true },
+  { name: 'videoUrl', label: f.videoUrl, type: 'url', nullable: true },
+  { name: 'capacity', label: f.capacity, type: 'number', nullable: true },
+  { name: 'priceRwf', label: f.price, type: 'number' },
+  { name: 'cpdMinutes', label: f.cpd, type: 'number' },
+  { name: 'audience', label: f.audience, type: 'select', options: opts(t.admin.misc.audience) },
+  { name: 'status', label: f.status, type: 'select', options: statusOpts(['draft', 'published']) },
+  { name: 'summary', label: f.summary, nullable: true },
+  { name: 'pillarIds', label: f.pillars, type: 'multi', options: pillars.map((p) => ({ value: p.id, label: p.name })) },
+  { name: 'description', label: f.description, type: 'textarea' },
+];
+
+export const circleFields = (pillars: P): FieldSpec[] => [
+  { name: 'title', label: f.title, required: true },
+  { name: 'topic', label: f.topic, required: true },
+  { name: 'pillarId', label: f.pillar, type: 'select', options: pillars.map((p) => ({ value: p.id, label: p.name })) },
+  { name: 'capacity', label: f.capacity, type: 'number', required: true, hint: '8 to 15' },
+  { name: 'joinMode', label: f.joinMode, type: 'select', options: opts(t.admin.misc.joinMode) },
+  { name: 'status', label: f.status, type: 'select', options: statusOpts(['draft', 'open', 'running', 'closed']) },
+  { name: 'startsOn', label: f.startsOn, type: 'date', required: true },
+  { name: 'endsOn', label: f.endsOn, type: 'date', required: true },
+  { name: 'schedule', label: f.schedule },
+  { name: 'cpdMinutesPerSession', label: f.cpdPerSession, type: 'number' },
+  { name: 'whatsappLink', label: f.whatsappLink, type: 'url', nullable: true },
+  { name: 'leadUserId', label: t.admin.misc.leadId, nullable: true },
+  { name: 'description', label: f.description, type: 'textarea' },
+];
+
+export const resourceFields = (pillars: P): FieldSpec[] => [
+  { name: 'title', label: f.title, required: true },
+  { name: 'type', label: f.type, type: 'select', options: opts(t.labels.resourceType) },
+  { name: 'accessLevel', label: f.access, type: 'select', options: opts(t.admin.misc.access) },
+  { name: 'status', label: f.status, type: 'select', options: statusOpts(['draft', 'published']) },
+  { name: 'licence', label: f.licence, required: true },
+  { name: 'url', label: f.url, type: 'url', nullable: true },
+  { name: 'publishedOn', label: f.publishedOn, type: 'date' },
+  { name: 'authors', label: f.authors, type: 'list' },
+  { name: 'tags', label: f.tags, type: 'list' },
+  { name: 'pillarIds', label: f.pillars, type: 'multi', options: pillars.map((p) => ({ value: p.id, label: p.name })) },
+  { name: 'summary', label: f.summary, type: 'textarea' },
+];
+
+export const orgFields: FieldSpec[] = [
+  { name: 'name', label: f.name, required: true },
+  { name: 'status', label: f.status, type: 'select', options: statusOpts(['prospect', 'active', 'renewal', 'ended']) },
+  { name: 'website', label: f.website, type: 'url', nullable: true },
+  { name: 'country', label: f.country, nullable: true },
+  { name: 'agreementStart', label: f.agreementStart, type: 'date' },
+  { name: 'agreementEnd', label: f.agreementEnd, type: 'date' },
+  { name: 'valueCashRwf', label: f.valueCash, type: 'number', nullable: true },
+  { name: 'valueInKind', label: f.valueInKind, nullable: true },
+  { name: 'seatLimit', label: f.seatLimit, type: 'number', nullable: true },
+  { name: 'seatTierKey', label: f.seatTier, nullable: true },
+  { name: 'confirmedDomains', label: f.domains, type: 'list' },
+  { name: 'logoPermission', label: f.logoPermission, type: 'checkbox' },
+  { name: 'types', label: f.types, type: 'multi', options: opts(t.admin.misc.orgType) },
+  { name: 'notes', label: f.notes, type: 'textarea', nullable: true },
+];
+
+export const contactFields: FieldSpec[] = [
+  { name: 'name', label: f.name, required: true },
+  { name: 'title', label: f.title, nullable: true },
+  { name: 'email', label: f.email, type: 'email', nullable: true },
+  { name: 'phone', label: f.phone, nullable: true },
+  { name: 'tags', label: f.tags, type: 'list' },
+  { name: 'consentToPublish', label: f.consentToPublish, type: 'checkbox' },
+  { name: 'bio', label: f.bio, type: 'textarea', nullable: true },
+];
+
+export const tierFields: FieldSpec[] = [
+  { name: 'key', label: f.key, required: true },
+  { name: 'name', label: f.name, required: true },
+  { name: 'priceRwf', label: f.price, type: 'number', required: true },
+  { name: 'durationMonths', label: f.duration, type: 'number', required: true },
+  { name: 'order', label: f.order, type: 'number' },
+  { name: 'eligibility', label: f.eligibility },
+  { name: 'requiresVerification', label: f.requiresVerification, type: 'checkbox' },
+  { name: 'selfCheckout', label: f.selfCheckout, type: 'checkbox' },
+  { name: 'active', label: f.active, type: 'checkbox' },
+  { name: 'entitlements', label: f.entitlements, type: 'list' },
+  { name: 'description', label: f.description, type: 'textarea' },
+  { name: 'benefits', label: f.benefits, type: 'lines' },
+];
+
+export const waiverFields = (tiers: { key: string; name: string }[]): FieldSpec[] => [
+  { name: 'code', label: t.admin.payments.code, required: true },
+  { name: 'kind', label: t.admin.payments.kind, type: 'select', options: [{ value: 'percent', label: t.admin.payments.percentOff }, { value: 'fixed', label: t.admin.payments.fixedOff }] },
+  { name: 'value', label: t.admin.payments.value, type: 'number', required: true },
+  { name: 'maxUses', label: t.admin.payments.maxUses, type: 'number', nullable: true },
+  { name: 'validFrom', label: t.admin.f.startsAt, type: 'datetime' },
+  { name: 'validTo', label: t.admin.payments.validTo, type: 'datetime' },
+  { name: 'active', label: f.active, type: 'checkbox' },
+  { name: 'tierKeys', label: t.admin.members.tier, type: 'multi', options: tiers.map((x) => ({ value: x.key, label: x.name })) },
+];
+
+export const pageFields: FieldSpec[] = [
+  { name: 'title', label: f.title, required: true },
+  { name: 'slug', label: f.slug, required: true },
+  { name: 'status', label: f.status, type: 'select', options: statusOpts(['draft', 'published']) },
+  { name: 'publishAt', label: f.publishAt, type: 'datetime' },
+  { name: 'seoDescription', label: t.admin.misc.searchDescription, nullable: true },
+  { name: 'body', label: f.body, type: 'textarea', hint: t.admin.content.bodyHint },
+];
+
+export const newsFields = (pillars: P): FieldSpec[] => [
+  ...pageFields.slice(0, 5),
+  { name: 'authorName', label: f.author, nullable: true },
+  { name: 'summary', label: f.summary, type: 'textarea' },
+  { name: 'pillarIds', label: f.pillars, type: 'multi', options: pillars.map((p) => ({ value: p.id, label: p.name })) },
+  pageFields[5],
+];
+
+export const pillarFields: FieldSpec[] = [
+  { name: 'name', label: t.admin.pillars.name, required: true },
+  { name: 'slug', label: t.admin.pillars.slug, required: true },
+  { name: 'kind', label: t.admin.pillars.kind, type: 'select', options: opts(t.admin.misc.pillarKind) },
+  { name: 'colour', label: t.admin.pillars.colour, type: 'colour' },
+  { name: 'icon', label: t.admin.pillars.icon },
+  { name: 'order', label: t.admin.pillars.order, type: 'number' },
+  { name: 'description', label: f.description, type: 'textarea' },
+];

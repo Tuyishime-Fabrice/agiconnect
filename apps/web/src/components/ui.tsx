@@ -64,13 +64,15 @@ export function Section({ title, action, children, className }: { title: string;
   );
 }
 
-type Tone = 'neutral' | 'blue' | 'green' | 'teal' | 'warn' | 'navy';
+type Tone = 'neutral' | 'blue' | 'green' | 'teal' | 'warn' | 'bad' | 'gold' | 'navy';
 const tones: Record<Tone, string> = {
   neutral: 'bg-slate-50 text-slate-600 border-slate-200',
   blue: 'bg-blue-50 text-blue-700 border-blue-100',
   green: 'bg-green-50 text-green-700 border-green-100',
   teal: 'bg-teal-50 text-teal-700 border-teal-100',
   warn: 'bg-terracotta-50 text-terracotta-800 border-terracotta-100',
+  bad: 'bg-terracotta-700 text-white border-terracotta-700',
+  gold: 'bg-gold-50 text-navy-500 border-gold-200',
   navy: 'bg-navy-500 text-white border-navy-500',
 };
 export function Badge({ children, tone = 'neutral', icon }: { children: ReactNode; tone?: Tone; icon?: string }) {

@@ -1,0 +1,62 @@
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { t } from '@/i18n';
+import { cx } from '../ui';
+
+const n = t.nav.admin;
+/** Each entry shows only when the role holds the permission the API checks for that screen. */
+export const ADMIN_NAV: { href: string; label: string; perm: string }[] = [
+  { href: '/admin', label: n.today, perm: 'admin.access' },
+  { href: '/admin/members', label: n.members, perm: 'members.read' },
+  { href: '/admin/verifications', label: n.verifications, perm: 'verification.review' },
+  { href: '/admin/opportunities', label: n.opportunities, perm: 'opportunities.review' },
+  { href: '/admin/events', label: n.events, perm: 'events.checkin' },
+  { href: '/admin/circles', label: n.circles, perm: 'circles.manage' },
+  { href: '/admin/library', label: n.library, perm: 'library.manage' },
+  { href: '/admin/organisations', label: n.organisations, perm: 'organisations.manage' },
+  { href: '/admin/payments', label: n.payments, perm: 'payments.read' },
+  { href: '/admin/tiers', label: n.tiers, perm: 'members.manage' },
+  { href: '/admin/announcements', label: n.announcements, perm: 'announcements.send' },
+  { href: '/admin/reports', label: n.reports, perm: 'reports.read' },
+  { href: '/admin/content', label: n.pages, perm: 'pages.manage' },
+  { href: '/admin/imports', label: n.imports, perm: 'imports.run' },
+  { href: '/admin/pillars', label: n.pillars, perm: 'pillars.manage' },
+  { href: '/admin/moderation', label: n.moderation, perm: 'moderation.act' },
+  { href: '/admin/inbox', label: n.inbox, perm: 'admin.access' },
+  { href: '/admin/privacy', label: n.privacy, perm: 'privacy.requests' },
+  { href: '/admin/messages', label: n.messages, perm: 'settings.manage' },
+  { href: '/admin/system', label: n.system, perm: 'settings.manage' },
+  { href: '/admin/settings', label: n.settings, perm: 'settings.manage' },
+  { href: '/admin/audit', label: n.audit, perm: 'audit.read' },
+  { href: '/admin/design', label: n.design, perm: 'admin.access' },
+];
+
+/** Scrolling chip row on phones, sidebar on wide screens. */
+export function AdminNav({ permissions }: { permissions: string[] }) {
+  const path = usePathname();
+  const items = ADMIN_NAV.filter((i) => permissions.includes(i.perm));
+  return (
+    <nav aria-label={n.title} className="-mx-4 mb-4 overflow-x-auto px-4 lg:mx-0 lg:mb-0 lg:overflow-visible lg:px-0">
+      <ul className="flex gap-2 whitespace-nowrap lg:flex-col lg:gap-0.5">
+        {items.map((i) => {
+          const active = i.href === '/admin' ? path === '/admin' : path.startsWith(i.href);
+          return (
+            <li key={i.href}>
+              <Link
+                href={i.href}
+                aria-current={active ? 'page' : undefined}
+                className={cx(
+                  'block rounded-lg px-3 py-2 text-sm font-semibold no-underline hover:no-underline',
+                  active ? 'bg-navy-500 text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 lg:border-transparent lg:bg-transparent',
+                )}
+              >
+                {i.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
