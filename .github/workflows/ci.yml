@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: agi
+          POSTGRES_PASSWORD: agi
+          POSTGRES_DB: agi_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U agi"
+          --health-interval 5s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql://agi:agi@localhost:5432/agi_test
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No em or en dashes
+        run: node scripts/check-dashes.mjs
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Shared package (build and unit tests)
+        run: |
+          pnpm --filter @agi/shared build
+          pnpm --filter @agi/shared test
+
+      - name: API (generate, typecheck, build)
+        working-directory: apps/api
+        run: |
+          npx prisma generate
+          pnpm typecheck
+          pnpm build
+
+      - name: API integration tests (mock providers only)
+        working-directory: apps/api
+        run: pnpm test
+
+      - name: Web (typecheck and production build)
+        working-directory: apps/web
+        run: |
+          pnpm typecheck
+          pnpm build
+
+      - name: First-load JavaScript budget (170 KB)
+        working-directory: apps/web
+        run: node ../../scripts/check-bundle.mjs
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: build-test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API and web images
+        run: |
+          docker build -f infra/docker/api.Dockerfile -t agi-api .
+          docker build -f infra/docker/web.Dockerfile -t agi-web .
