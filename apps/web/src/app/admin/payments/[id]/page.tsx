@@ -1,10 +1,10 @@
 'use client';
-import { use } from 'react';
+import { use, useState } from 'react';
 import Link from 'next/link';
 import { t } from '@/i18n';
 import { call, useApi } from '@/lib/client-api';
-import { AdminHeader, Loading, SpecForm, Table } from '@/components/admin/kit';
-import { Badge, Card, Section } from '@/components/ui';
+import { ActionButton, AdminHeader, Loading, SpecForm, Table } from '@/components/admin/kit';
+import { Alert, Badge, Card, Section } from '@/components/ui';
 import { dateTime, rwf } from '@/lib/format';
 
 const s = t.admin.payments;
@@ -14,6 +14,7 @@ type Detail = {
   refundedAmountRwf: number;
   status: string;
   method: string;
+  provider: string;
   purpose: string;
   providerRef: string | null;
   phone: string | null;
@@ -26,6 +27,36 @@ type Detail = {
   events: { id: string; provider: string; providerEventId: string | null; signatureValid: boolean; processingResult: string | null; createdAt: string }[];
   refunds: { id: string; amountRwf: number; reason: string; status: string; createdAt: string }[];
 };
+
+type CheckResult = { outcome: string; providerStatus: string; status: string };
+const tone = (o: string) => (o === 'completed' || o === 'matches' ? 'success' : o === 'mismatch' || o === 'amount_mismatch' ? 'error' : o === 'still_pending' ? 'info' : 'warn');
+
+/** "Check with provider": asks the provider for the real status (runbook: "I paid but nothing happened"). */
+function ProviderCheck({ id, reload }: { id: string; reload: () => void }) {
+  const [result, setResult] = useState<CheckResult | null>(null);
+  return (
+    <Card>
+      <p className="mb-3 text-sm text-slate-600">{s.checkIntro}</p>
+      <ActionButton
+        label={s.check}
+        onClick={() =>
+          call<CheckResult>('POST', `/admin/payments/${id}/check`).then((r) => {
+            setResult(r);
+            reload();
+          })
+        }
+      />
+      {/* Always rendered, so screen readers announce the result when it appears. */}
+      <div className="mt-3 empty:hidden" aria-live="polite">
+        {result && (
+          <Alert tone={tone(result.outcome)} title={`${s.providerSays}: ${t.labels.paymentStatus[result.providerStatus] ?? result.providerStatus}`}>
+            {s.checkResult[result.outcome] ?? result.outcome}
+          </Alert>
+        )}
+      </div>
+    </Card>
+  );
+}
 
 export default function PaymentDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -61,6 +92,11 @@ export default function PaymentDetail({ params }: { params: Promise<{ id: string
             )}
           </dl>
         </Card>
+        {p.provider !== 'none' && (
+          <Section title={s.check}>
+            <ProviderCheck id={id} reload={reload} />
+          </Section>
+        )}
         {refundable > 0 && (
           <Section title={s.refund}>
             <Card>

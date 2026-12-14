@@ -773,6 +773,29 @@
         ]
       }
     },
+    "/api/admin/payments/{id}/check": {
+      "post": {
+        "operationId": "PaymentsController_check",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
     "/api/admin/payments/{id}/refund": {
       "post": {
         "operationId": "PaymentsController_refund",

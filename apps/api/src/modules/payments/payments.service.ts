@@ -158,13 +158,52 @@ export class PaymentsService {
     if (!p || p.userId !== auth.userId) throw new NotFoundException({ title: M.payments.notFound });
     if (p.status === 'pending' && p.provider !== 'none') {
       // Re-query while the member waits, so a lost webhook does not leave them stuck.
-      const q = await this.provider.query(p.id);
-      if (q.status === 'successful' && (q.amountRwf == null || q.amountRwf === p.amountRwf)) await this.complete(p.id, { providerRef: q.providerRef });
-      else if (q.status === 'failed') await this.fail(p.id, q.failureCode ?? 'declined');
-      else if (p.expiresAt && p.expiresAt < new Date()) await this.expire(p.id);
+      await this.applyProviderStatus(p, await this.provider.query(p.id));
       return this.publicView(await this.prisma.payment.findUniqueOrThrow({ where: { id } }));
     }
     return this.publicView(p);
+  }
+
+  /**
+   * Moves a pending payment to what the provider reports. Never completes a payment whose amount differs.
+   * Used by the member's payment page and by the admin "check with provider" button.
+   */
+  private async applyProviderStatus(p: { id: string; amountRwf: number; expiresAt: Date | null }, q: Awaited<ReturnType<PaymentProvider['query']>>) {
+    if (q.status === 'successful') {
+      if (q.amountRwf != null && q.amountRwf !== p.amountRwf) {
+        this.log.error(`amount mismatch on payment ${p.id}`);
+        return 'amount_mismatch' as const;
+      }
+      return (await this.complete(p.id, { providerRef: q.providerRef })) ? ('completed' as const) : ('no_change' as const);
+    }
+    if (q.status === 'failed') return (await this.fail(p.id, q.failureCode ?? 'declined')) ? ('failed' as const) : ('no_change' as const);
+    if (p.expiresAt && p.expiresAt < new Date()) return (await this.expire(p.id)) ? ('expired' as const) : ('no_change' as const);
+    return 'still_pending' as const;
+  }
+
+  /**
+   * Admin "check with provider" (runbook: "I paid but nothing happened"). A pending payment is moved to the
+   * provider's answer. A closed payment is never changed here: if the provider disagrees with it (for example
+   * money taken after the payment expired), it is flagged for reconciliation so staff follow it up by hand.
+   */
+  async checkWithProvider(auth: AuthContext, id: string, ip?: string) {
+    const p = await this.prisma.payment.findUnique({ where: { id } });
+    if (!p) throw new NotFoundException({ title: M.payments.notFound });
+    if (p.provider === 'none' || p.provider !== this.provider.name) throw new BadRequestException({ title: M.payments.noProviderToCheck, code: 'no_provider' });
+    const q = await this.provider.query(p.id);
+    let outcome: 'completed' | 'failed' | 'expired' | 'still_pending' | 'amount_mismatch' | 'no_change' | 'matches' | 'mismatch';
+    if (p.status === 'pending') {
+      outcome = await this.applyProviderStatus(p, q);
+    } else {
+      const ours = p.status === 'refunded' || p.status === 'partially_refunded' ? 'successful' : p.status === 'expired' ? 'pending' : p.status;
+      outcome = q.status === ours || (ours === 'failed' && q.status === 'pending') ? 'matches' : 'mismatch';
+      await this.prisma.payment.update({ where: { id }, data: { reconciledAt: new Date(), reconciliationStatus: outcome === 'matches' ? 'matched' : 'mismatch' } });
+      if (outcome === 'mismatch') this.log.error(`provider disagrees with closed payment ${p.id}: ours ${p.status}, theirs ${q.status}`);
+    }
+    if (outcome === 'amount_mismatch') await this.prisma.payment.update({ where: { id }, data: { reconciledAt: new Date(), reconciliationStatus: 'mismatch' } });
+    const after = await this.prisma.payment.findUniqueOrThrow({ where: { id } });
+    await this.audit.log({ actorId: auth.userId, action: 'payment.provider_check', entity: 'payment', entityId: id, before: { status: p.status }, after: { status: after.status, provider: q.status, outcome }, ip });
+    return { outcome, providerStatus: q.status, status: after.status };
   }
 
   async handleWebhook(providerName: string, req: Request) {

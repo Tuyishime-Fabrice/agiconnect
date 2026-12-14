@@ -8,6 +8,7 @@ export const payments = {
   waiverInvalid: 'This code is not valid or has expired.',
   waiverNotForTier: 'This code does not apply to this tier.',
   notFound: 'Payment not found.',
+  noProviderToCheck: 'This payment did not go through the payment provider, so there is nothing to check.',
   refundTooLarge: 'The refund is more than what is left on this payment.',
   refundOverLimit: 'Refunds above your limit need a Super Administrator.',
   refundNotAllowed: 'Only successful payments can be refunded.',

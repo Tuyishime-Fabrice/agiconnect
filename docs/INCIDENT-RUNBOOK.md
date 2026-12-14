@@ -52,7 +52,7 @@ Losing the key without a copy means every staff member must set up two-factor ag
 
 ## Payments
 
-- **Member says "I paid but nothing happened"**: ask the member to open the payment page again (`/pay/[id]`, linked from `/me/membership`). While a payment is pending, that page asks the provider for its status and completes the payment if the provider confirms it. If it is still pending, find it in `/admin/payments` and ask the member for the provider's SMS reference. An admin "check with provider" button is not built yet (backlog).
+- **Member says "I paid but nothing happened"**: ask the member to open the payment page again (`/pay/[id]`, linked from `/me/membership`). While a payment is pending, that page asks the provider for its status and completes the payment if the provider confirms it. If it is still pending, open it in `/admin/payments` and press **Check with provider** (needs `payments.read`, audited as `payment.provider_check`). A pending payment is completed, failed or expired to match the provider; a closed payment is never changed by the button, but a disagreement is flagged as a mismatch on the reconciliation page. If the provider reports a different amount, nothing is completed: settle it with the aggregator and the member by hand, using the provider's SMS reference.
 - **Webhooks failing**: `/admin/payments/[id]` lists every callback with its signature result. The daily reconciliation (`/admin/payments/reconciliation`) catches anything missed.
 - **Amount mismatch**: the payment is held, not completed. Check with the aggregator before any manual change. Every manual change needs a reason and is audited.
 

@@ -119,6 +119,14 @@ export class PaymentsController {
     return p;
   }
 
+  /** Asks the provider for the payment's real status (lost webhooks, "I paid but nothing happened"). Audited. */
+  @Perm('payments.read')
+  @Post('admin/payments/:id/check')
+  @HttpCode(200)
+  check(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @ClientIp() ip?: string) {
+    return this.payments.checkWithProvider(auth, id, ip);
+  }
+
   @Perm('payments.refund')
   @Post('admin/payments/:id/refund')
   @HttpCode(200)

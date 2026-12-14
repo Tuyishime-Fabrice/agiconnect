@@ -3,6 +3,7 @@ import request from 'supertest';
 import { createApp, login, makeUser, seedReference, until } from './helpers';
 import type { PrismaService } from '../src/common/prisma.service';
 import { MockPaymentProvider } from '../src/modules/payments/mock.provider';
+import { PAYMENT_PROVIDER } from '../src/modules/payments/provider';
 
 describe('Membership payments (PAY)', () => {
   let app: NestExpressApplication;
@@ -139,5 +140,66 @@ describe('Membership payments (PAY)', () => {
     expect(ok.body.status).toBe('refunded');
     expect((await c.get('/auth/me')).body.user.isPaid).toBe(false);
     expect(await prisma.auditLog.count({ where: { action: 'payment.refund', entityId: r.body.id } })).toBe(1);
+  });
+
+  describe('admin check with provider', () => {
+    const staff = async () => login(app, (await makeUser(prisma, { roles: ['administrator'], totp: true })).email, true);
+
+    it('completes a paid payment whose webhook was lost, once, with an audit entry', async () => {
+      const mock = app.get<MockPaymentProvider>(PAYMENT_PROVIDER);
+      const handler = mock.handler;
+      mock.handler = null; // the provider takes the money but its webhook never arrives
+      try {
+        const u = await makeUser(prisma);
+        const c = await login(app, u.email);
+        const r = await pay(c, '0788000010');
+        await until(() => mock.query(r.body.id), (q) => q.status === 'successful');
+        expect((await prisma.payment.findUniqueOrThrow({ where: { id: r.body.id } })).status).toBe('pending');
+
+        const admin = await staff();
+        const res = await admin.post(`/admin/payments/${r.body.id}/check`, {});
+        expect(res.status).toBe(200);
+        expect(res.body).toEqual({ outcome: 'completed', providerStatus: 'successful', status: 'successful' });
+        expect(await prisma.receipt.count({ where: { paymentId: r.body.id } })).toBe(1);
+        expect((await c.get('/auth/me')).body.user.tierKey).toBe('professional');
+
+        const again = await admin.post(`/admin/payments/${r.body.id}/check`, {});
+        expect(again.body.outcome).toBe('matches');
+        expect(await prisma.receipt.count({ where: { paymentId: r.body.id } })).toBe(1);
+        expect(await prisma.auditLog.count({ where: { action: 'payment.provider_check', entityId: r.body.id } })).toBe(2);
+      } finally {
+        mock.handler = handler;
+      }
+    });
+
+    it('never reopens a closed payment, but flags money taken after it expired', async () => {
+      const mock = app.get<MockPaymentProvider>(PAYMENT_PROVIDER);
+      const handler = mock.handler;
+      mock.handler = null;
+      try {
+        const u = await makeUser(prisma);
+        const c = await login(app, u.email);
+        const r = await pay(c, '0788000020');
+        await until(() => mock.query(r.body.id), (q) => q.status === 'successful');
+        await prisma.payment.update({ where: { id: r.body.id }, data: { status: 'expired' } });
+        const res = await (await staff()).post(`/admin/payments/${r.body.id}/check`, {});
+        expect(res.body).toEqual({ outcome: 'mismatch', providerStatus: 'successful', status: 'expired' });
+        const p = await prisma.payment.findUniqueOrThrow({ where: { id: r.body.id } });
+        expect(p.reconciliationStatus).toBe('mismatch');
+        expect(await prisma.receipt.count({ where: { paymentId: r.body.id } })).toBe(0);
+      } finally {
+        mock.handler = handler;
+      }
+    });
+
+    it('refuses payments that did not go through the provider, and members without permission', async () => {
+      const u = await makeUser(prisma);
+      const offline = await prisma.payment.create({ data: { userId: u.id, purpose: 'membership', method: 'offline', provider: 'none', amountRwf: 1000, listPriceRwf: 1000, status: 'successful', idempotencyKey: `t-${Date.now()}` } });
+      const res = await (await staff()).post(`/admin/payments/${offline.id}/check`, {});
+      expect(res.status).toBe(400);
+      expect(res.body.code).toBe('no_provider');
+      const member = await login(app, u.email);
+      expect((await member.post(`/admin/payments/${offline.id}/check`, {})).status).toBe(403);
+    });
   });
 });
