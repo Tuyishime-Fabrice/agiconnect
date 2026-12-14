@@ -1,0 +1,55 @@
+# Incident runbook
+
+For outages, payment problems and personal data breaches. Keep a printed copy with the on-call contact list. Test it in a tabletop exercise before go-live.
+
+## Who
+
+| Role | Person | Contact |
+|---|---|---|
+| Incident lead (decides, communicates) | `[FOUNDER TO CONFIRM]` | `[FOUNDER TO CONFIRM]` |
+| Technical lead (fixes) | `[FOUNDER TO CONFIRM]` | `[FOUNDER TO CONFIRM]` |
+| Data protection contact (DPO duties) | `[FOUNDER TO CONFIRM]` | `[FOUNDER TO CONFIRM]` |
+| Hosting provider support | `[FOUNDER TO CONFIRM]` | `[FOUNDER TO CONFIRM]` |
+| Payment aggregator support | `[FOUNDER TO CONFIRM]` | `[FOUNDER TO CONFIRM]` |
+
+## Severity
+
+| Level | Examples | Response |
+|---|---|---|
+| 1 Critical | Personal data exposed; payments taken but not recorded; site down | Start now, any hour |
+| 2 High | Payments failing for one network; emails not sending; admin locked out | Within 2 hours, working hours |
+| 3 Normal | One page broken; a report wrong | Next working day |
+
+## First 30 minutes (any incident)
+
+1. Open an incident note (time, who noticed, what they saw). Write in it as you go.
+2. Check `/api/health`, the server, the database and Redis. Check `/admin/system` for failed jobs and `/admin/messages` for failed messages.
+3. Contain: if needed, put the site in maintenance at the reverse proxy, or turn off the affected feature in `/admin/settings`.
+4. Tell the incident lead. Decide the severity.
+
+## Personal data breach
+
+Law N° 058/2021 (Article 43) requires AGI, as controller, to notify NCSA **within 48 hours of becoming aware** of a personal data breach, and the NCSA guidance asks for a full report within 72 hours (Article 44). Processors (for example the hosting provider) must tell AGI within 48 hours. The exact notification steps and form must be confirmed with counsel `[FOUNDER TO CONFIRM]`.
+
+1. Note the time AGI became aware. The 48 hour clock starts then.
+2. Contain: suspend affected accounts (suspending at `/admin/members/[id]` ends all of that person's sessions) and rotate any provider keys that may be exposed. Rotating `SESSION_SECRET` signs everyone out and invalidates file links, **but it also makes stored staff authenticator secrets unreadable**, because the encryption key is derived from it today: staff would need to set up two-factor again. Do it only if the secret itself may have leaked.
+3. Find out what data, how many people and since when. The audit log (`/admin/audit`) shows staff actions; server logs show requests.
+4. Notify NCSA within 48 hours with what is known, then the full report.
+5. Tell affected members in plain words when there is a high risk to them: what happened, what data, what AGI is doing and what they should do.
+6. Record everything in the incident note and, afterwards, in a short review.
+
+## Payments
+
+- **Member says "I paid but nothing happened"**: ask the member to open the payment page again (`/pay/[id]`, linked from `/me/membership`). While a payment is pending, that page asks the provider for its status and completes the payment if the provider confirms it. If it is still pending, find it in `/admin/payments` and ask the member for the provider's SMS reference. An admin "check with provider" button is not built yet (backlog).
+- **Webhooks failing**: `/admin/payments/[id]` lists every callback with its signature result. The daily reconciliation (`/admin/payments/reconciliation`) catches anything missed.
+- **Amount mismatch**: the payment is held, not completed. Check with the aggregator before any manual change. Every manual change needs a reason and is audited.
+
+## Outage
+
+1. Restart the containers (`docker compose restart api worker web` or the provider's equivalent).
+2. If the database is the problem, restore from the latest backup to a new instance, then switch over. Record how much data was lost.
+3. Post a short notice on AGI's social channels if the outage lasts more than 1 hour.
+
+## After every severity 1 or 2 incident
+
+Within 5 working days, write a short review: timeline, cause, what worked, what to change. No blame. Add fixes to the backlog.

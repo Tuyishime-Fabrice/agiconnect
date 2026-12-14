@@ -63,6 +63,13 @@ These are choices taken under ground rule 3 ("choose the safer reading"). They n
 | A-06 | Offline payments are limited to organisation invoices unless the Super Administrator allows otherwise | PAY-S07 |
 | A-07 | Declined introductions are shown to the requester only as "not available right now" | PPL-S03 |
 | A-08 | Low-data mode switches on automatically on slow connections, and the member can switch it off | DSH-S05 |
+| A-09 | A member must confirm their email before using any signed-in feature except onboarding basics (enforced in the API guard) | J1, J2 |
+| A-10 | Opportunities from unknown sources (trust level 3) need a second reviewer, who cannot be the person who completed the checklist | J5, OPP checklist |
+| A-11 | Red flags (fees, requests for mobile money or bank details, personal contact only) block publishing until a reviewer clears them | J5 |
+| A-12 | The Organisation tier is invoiced by staff, never bought through self-checkout | MEM-S06, J10 |
+| A-13 | Google and LinkedIn sign-in are switched on per deployment (`AUTH_PROVIDERS`) and only accept verified provider emails | IAM-02 |
+| A-14 | No virus scanning of uploads in the MVP; type, size and file signature checks only. Founder to decide whether to add scanning before launch | Uploads, THREAT-MODEL.md |
+| A-15 | Running cost prices, incident contacts, logo on navy, usability incentive and tax retention period are unknown and marked `[FOUNDER TO CONFIRM]` in COST-SHEET.md, INCIDENT-RUNBOOK.md, DESIGN-SYSTEM.md, USABILITY-TEST-PLAN.md and RETENTION.md | Phase 4 to 8 documents |
 
 ## Decided (provisional defaults, founder to ratify)
 

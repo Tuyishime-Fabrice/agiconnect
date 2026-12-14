@@ -141,6 +141,13 @@ Super Administrator safeguards (SRS section 3.1) are unchanged.
 | Search: PostgreSQL full-text (MVP), Meilisearch later | Unchanged; Meilisearch explicitly out of the MVP | No search server to run |
 | Authentication: cookies or JWT, vendor to justify | Recommended: server-side sessions with HTTP-only cookies and CSRF protection; to be confirmed in an ADR at Gate 3 | Single first-party web app; easier revocation for IAM-05 and IAM-08 |
 | Repository | One TypeScript monorepo (pnpm workspaces) | Shared types and validation for a small team |
+| Repository layout (build prompt 5.1: `packages/ui`, `packages/config`, `packages/types`) | One `packages/shared` (types, Zod schemas, money and phone helpers, rules); UI components live in `apps/web/src/components`; end-to-end tests in `packages/e2e` | Only one web app uses the components; fewer packages to version. Split again if a second app appears |
+| Style guide route `/design` (build prompt 4.4) | At `/admin/design`, staff only | Keeps it out of the public sitemap and behind the admin layout |
+| Verification document retention (SRS 10.2) | Deletion after 90 days, as the SRS states; an earlier build used 30 days | Aligned to the SRS. Release: MVP |
+| Organisation logos | PNG, JPEG or WebP only; SVG refused | SVG can carry script and files are served from the app's own origin (THREAT-MODEL.md). Release: MVP |
+| Staff two-factor (SEC-03) | Each authenticator code is accepted once | Replay protection; strengthens the SRS, does not weaken it. Release: MVP |
+| Attendance aggregation after 5 years (SRS 10.2) | Not built in the MVP | Not needed before 2031; tracked in RETENTION.md. Release: R2 |
+| Bulk certificate rendering in the worker | Certificates render inside the finalise request in the MVP | Fine at launch event sizes; move to the worker before events above a few hundred attendees. Release: R2 |
 
 ## 7. Non-functional requirements
 

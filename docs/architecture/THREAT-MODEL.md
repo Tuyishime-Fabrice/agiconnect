@@ -1,0 +1,59 @@
+# Threat model
+
+Scope: the three areas the build prompt names (payments, sign-in and uploads), plus the admin area. Method: list the assets, walk each flow, name what could go wrong (STRIDE), and record the control in the code or the gap still open. Review this file whenever a flow changes and before go-live.
+
+## Assets
+
+- Member personal data: names, emails, phone numbers, career details, verification documents (student cards, IDs).
+- Money: membership and event payments, refunds.
+- Trust: certificates and verified opportunities. A fake certificate or a scam opportunity hurts members and AGI's reputation.
+- Staff accounts, which can read personal data and move money.
+
+## Payments
+
+| Threat | Control in the code | Status |
+|---|---|---|
+| Forged "payment successful" webhook (spoofing) | Webhooks must carry a valid HMAC signature; every webhook, valid or not, is stored in `payment_event`. On a valid webhook the API also **queries the provider** for the payment's real status before completing it. | In place (mock provider). Repeat for the real provider when keys arrive. |
+| Paying less than the price (tampering) | The amount is set on the server from the tier or event price. A successful status with a different amount is recorded as `amount_mismatch` and does not complete the payment. | In place |
+| Double charge from a double tap or a retried request | Idempotency key on payment creation; the state machine only moves forward once (`complete` returns false if already successful). | In place |
+| Webhook lost or delayed | Members see a "check your phone" page that polls; a daily reconciliation job compares records with the provider; staff can query a payment by hand. | In place |
+| Refund abuse by staff (elevation, repudiation) | Refunds need the `payments.refund` permission and a written reason; every refund is in the audit log. | In place |
+| Calling a live payment endpoint from development | The API refuses to start in production with the mock provider, and development uses the mock only. Live keys are never in the repository. | In place |
+| Phone number in logs | Payment logs record ids and statuses, not phone numbers. | Check again when the real adapter is written |
+
+## Sign-in and sessions
+
+| Threat | Control in the code | Status |
+|---|---|---|
+| Password guessing | Argon2id hashes; at least 10 characters; common passwords and passwords containing the email name are refused; rate limits per email (8 per 15 minutes) and per IP (30 per 15 minutes). | In place |
+| Account enumeration | Unknown emails take the same time as known ones; forgot-password always answers the same way. | In place |
+| Stolen session cookie | `HttpOnly`, `SameSite=Lax`, `Secure` required in production; sessions are stored hashed on the server and can be revoked; idle timeouts of 30 days for members and 12 hours for staff (IAM-08). | In place |
+| Cross-site request forgery | Double submit token (`agi_csrf` cookie and `x-csrf-token` header) on every state-changing request. | In place |
+| Staff account takeover | Staff must use an authenticator app (TOTP); each code works only once; recovery codes are stored hashed; two-factor attempts are rate limited. Admin pages check two-factor, not only the role. | In place |
+| OAuth login CSRF or account linking by an unverified email | Single-use state value stored hashed with a 10 minute expiry; only verified provider emails are accepted. | In place. A nonce check is not implemented; add it if the provider returns ID tokens directly. |
+| Phone OTP abuse (SMS cost) | 3 codes per user per hour, 5 per phone number per day. | In place |
+
+## Uploads
+
+| Threat | Control in the code | Status |
+|---|---|---|
+| Malware or a disguised file | Allow list of types per purpose, size limits, and magic-byte checks for JPEG, PNG, WebP and PDF. | In place. Virus scanning is not in the MVP; see DECISIONS-OPEN. |
+| Script inside an uploaded file (stored XSS) | SVG is refused. Served files carry `X-Content-Type-Options: nosniff` and a sandboxing `Content-Security-Policy`; non-images are served with `Content-Disposition`. | In place |
+| Reading someone else's verification document | All files are private; access is through short-lived signed links issued only to the owner or to staff with the right permission. Verification files are deleted 90 days after the decision. | In place |
+| Filling the disk | Size limits per purpose; uploads need a signed-in user. | In place |
+
+## Admin area
+
+| Threat | Control | Status |
+|---|---|---|
+| Staff seeing more than they need | Role permissions per action (`apps/api/src/common/auth.guard.ts`); the admin navigation only shows what the role allows. | In place |
+| Untraceable changes | Audit log of staff actions with the reason where one is required; kept 730 days. | In place |
+| Bulk export of member data | Exports need the reports permission and are audited. | In place |
+
+## Gaps to close before go-live
+
+1. Add `Strict-Transport-Security` and a `Content-Security-Policy` for the web app at the reverse proxy or in `next.config.mjs` (only `X-Frame-Options`, `nosniff`, `Referrer-Policy` and `Permissions-Policy` are set today).
+2. Penetration test by an independent tester (SRS 11.2), after the real payment adapter is in.
+3. Decide on virus scanning for uploads.
+4. Use a separate encryption key for stored secrets. Today the AES-256-GCM key for staff authenticator secrets is derived from `SESSION_SECRET` (`apps/api/src/common/crypto.ts`), so rotating the session secret also breaks two-factor for every staff member.
+5. Confirm with counsel the breach notification steps in `docs/INCIDENT-RUNBOOK.md`.
