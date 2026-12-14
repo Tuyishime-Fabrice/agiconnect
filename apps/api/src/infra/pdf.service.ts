@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import type { Browser } from 'playwright-core';
 import { config } from '../config';
 
@@ -16,18 +16,14 @@ export class PdfService implements OnModuleDestroy {
   private executable(): string | undefined {
     const candidates = [config().CHROMIUM_PATH, '/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
     for (const c of candidates) {
-      if (!c) continue;
-      if (existsSync(c) && !c.endsWith('pw-browsers/chromium')) return c;
-      if (c.endsWith('pw-browsers/chromium') && existsSync(c)) {
-        // Playwright's browser folder: find the chrome binary inside.
-        const { readdirSync } = require('node:fs') as typeof import('node:fs');
-        for (const d of readdirSync(c)) {
-          for (const sub of ['chrome-linux/chrome', 'chrome-linux64/chrome']) {
-            const p = `${c}/${d}/${sub}`;
-            if (existsSync(p)) return p;
-          }
+      if (!c || !existsSync(c)) continue;
+      if (statSync(c).isFile()) return c;
+      // A Playwright browsers folder: look for the chrome binary inside.
+      for (const d of readdirSync(c)) {
+        for (const sub of ['chrome-linux/chrome', 'chrome-linux64/chrome', 'chrome']) {
+          const p = `${c}/${d}/${sub}`;
+          if (existsSync(p) && statSync(p).isFile()) return p;
         }
-        if (existsSync(`${c}/chrome`)) return `${c}/chrome`;
       }
     }
     return undefined;
@@ -36,7 +32,7 @@ export class PdfService implements OnModuleDestroy {
   private async getBrowser(): Promise<Browser> {
     if (!this.browser) {
       const { chromium } = await import('playwright-core');
-      this.browser = chromium.launch({ executablePath: this.executable(), args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+      this.browser = chromium.launch({ executablePath: this.executable(), args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-component-update', '--no-first-run', '--disable-background-networking'] });
       this.browser.catch((e) => {
         this.log.error(`Chromium failed to start: ${e.message}`);
         this.browser = null;
