@@ -126,7 +126,11 @@ export class PaymentsService {
   }
 
   async publicView(p: Payment) {
-    const receipt = await this.prisma.receipt.findUnique({ where: { paymentId: p.id } });
+    const [receipt, event, tier] = await Promise.all([
+      this.prisma.receipt.findUnique({ where: { paymentId: p.id } }),
+      p.eventId ? this.prisma.event.findUnique({ where: { id: p.eventId }, select: { slug: true } }) : null,
+      p.tierId ? this.prisma.membershipTier.findUnique({ where: { id: p.tierId }, select: { key: true } }) : null,
+    ]);
     return {
       id: p.id,
       status: p.status,
@@ -144,6 +148,8 @@ export class PaymentsService {
       receiptNumber: receipt?.number ?? null,
       eventId: p.eventId,
       tierId: p.tierId,
+      eventSlug: event?.slug ?? null,
+      tierKey: tier?.key ?? null,
     };
   }
 

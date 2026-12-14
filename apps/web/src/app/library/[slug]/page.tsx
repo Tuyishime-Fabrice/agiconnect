@@ -1,0 +1,33 @@
+import { t } from '@/i18n';
+import { apiPage, getPillars } from '@/lib/server-api';
+import { Badge, Card, PageHeader, PillarChips } from '@/components/ui';
+import { date } from '@/lib/format';
+import { OpenResource } from './open';
+import type { ResourceCard } from '@/lib/types';
+
+export default async function Resource({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const [r, pillars] = await Promise.all([apiPage<ResourceCard>(`/resources/${slug}`), getPillars()]);
+  const l = t.pub.library;
+  return (
+    <div className="max-w-3xl">
+      <Badge tone="teal">{t.labels.resourceType[r.type] ?? r.type}</Badge>
+      <div className="mt-2">
+        <PageHeader title={r.title} intro={r.summary} />
+      </div>
+      <PillarChips ids={r.pillarIds} pillars={pillars} />
+      <dl className="mt-4 grid gap-1 text-sm text-slate-600">
+        {r.authors.length > 0 && <dd>{r.authors.join(', ')}</dd>}
+        {r.publishedOn && <dd>{date(r.publishedOn)}</dd>}
+        {r.licence && (
+          <dd>
+            {l.licence}: {r.licence}
+          </dd>
+        )}
+      </dl>
+      <Card className="mt-6">
+        <OpenResource id={r.id} slug={r.slug} access={r.access} hasAudio={r.hasAudio} />
+      </Card>
+    </div>
+  );
+}

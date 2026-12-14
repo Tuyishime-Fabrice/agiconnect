@@ -1,0 +1,72 @@
+import { cookies } from 'next/headers';
+import { redirect, notFound } from 'next/navigation';
+import type { Me } from './types';
+
+const BASE = process.env.API_INTERNAL_URL || 'http://localhost:4000';
+
+export class ApiError extends Error {
+  constructor(public status: number, public body: unknown) {
+    super(`API ${status}`);
+  }
+}
+
+/** Server-side GET against the API, forwarding the visitor's cookies so the answer is personalised. */
+export async function api<T>(path: string): Promise<T> {
+  const jar = await cookies();
+  const res = await fetch(`${BASE}/api${path}`, {
+    headers: { cookie: jar.toString(), accept: 'application/json' },
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => null));
+  return (await res.json()) as T;
+}
+
+/** Like api(), but a 404 shows the not-found page and 401/403 return null. */
+export async function apiPage<T>(path: string): Promise<T> {
+  try {
+    return await api<T>(path);
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) notFound();
+    throw e;
+  }
+}
+
+export async function apiOrNull<T>(path: string): Promise<T | null> {
+  try {
+    return await api<T>(path);
+  } catch (e) {
+    if (e instanceof ApiError && [401, 403, 404].includes(e.status)) return null;
+    throw e;
+  }
+}
+
+export async function getMe(): Promise<Me | null> {
+  const jar = await cookies();
+  if (!jar.get('agi_session')) return null;
+  const r = await apiOrNull<{ user: Me | null }>('/auth/me');
+  return r?.user ?? null;
+}
+
+/** Member area guard: signed in, email verified and onboarded. */
+export async function requireMember(next: string): Promise<Me> {
+  const me = await getMe();
+  if (!me) redirect(`/login?next=${encodeURIComponent(next)}`);
+  if (!me.emailVerified) redirect('/check-email');
+  if (!me.onboarded && !next.startsWith('/onboarding')) redirect('/onboarding');
+  return me;
+}
+
+/** Staff area guard: staff role and a session verified with the authenticator app (SEC-03). */
+export async function requireStaff(next: string): Promise<Me> {
+  const me = await getMe();
+  if (!me) redirect(`/login?next=${encodeURIComponent(next)}`);
+  if (!me.isStaff) redirect('/home');
+  if (!me.totpEnabled) redirect('/me/settings/security?mfa=setup');
+  if (!me.mfaVerified) redirect(`/login?next=${encodeURIComponent(next)}&mfa=1`);
+  return me;
+}
+
+export async function getPillars(): Promise<import('./types').Pillar[]> {
+  const res = await fetch(`${BASE}/api/pillars`, { next: { revalidate: 300 } });
+  return res.ok ? res.json() : [];
+}

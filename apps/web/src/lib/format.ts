@@ -1,0 +1,29 @@
+import { formatRwf } from '@agi/shared';
+
+const TZ = 'Africa/Kigali';
+
+export const rwf = (n: number) => formatRwf(n);
+
+export function date(d: string | Date | null | undefined): string {
+  if (!d) return '';
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: TZ }).format(new Date(d));
+}
+
+export function dateTime(d: string | Date | null | undefined): string {
+  if (!d) return '';
+  return new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: TZ }).format(new Date(d));
+}
+
+export function time(d: string | Date): string {
+  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: TZ }).format(new Date(d));
+}
+
+/** Whole days from now until the date (negative when past). */
+export function daysUntil(d: string | Date): number {
+  return Math.ceil((new Date(d).getTime() - Date.now()) / 86_400_000);
+}
+
+export function hours(minutes: number): string {
+  const h = Math.round((minutes / 60) * 10) / 10;
+  return `${h} h`;
+}

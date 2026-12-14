@@ -1,0 +1,157 @@
+import Link from 'next/link';
+import { t } from '@/i18n';
+import { api, requireMember } from '@/lib/server-api';
+import { Alert, Badge, Card, Deadline, Empty, LinkButton, Section } from '@/components/ui';
+import { Reason } from '@/components/cards';
+import { Icon } from '@/components/icons';
+import { dateTime, rwf } from '@/lib/format';
+
+export const metadata = { title: 'Home' };
+
+interface HomeData {
+  firstName: string;
+  tierKey: string;
+  isPaid: boolean;
+  completeness: number;
+  renewal: { daysLeft: number; endAt: string } | null;
+  counts: { introsWaiting: number; unread: number; deadlinesThisWeek: number };
+  opportunities: { id: string; slug: string; title: string; organisationName: string; type: string; deadline: string | null; rolling: boolean; remote: boolean; reason: string }[];
+  events: { id: string; slug: string; title: string; startsAt: string; type: string; venue: string | null; priceRwf: number; reason: string }[];
+  resources: { slug: string; title: string; type: string; access: string }[];
+  circles: { slug: string; title: string; startsOn: string | null; reason?: string }[];
+  personalisation: boolean;
+  steps?: { key: string; done: boolean; link: string }[];
+}
+
+export default async function Home() {
+  const me = await requireMember('/home');
+  const d = await api<HomeData>('/home');
+  const h = t.member.home;
+  const steps = [
+    { key: 'profile', done: d.completeness >= 70, link: '/me/profile' },
+    { key: 'event', done: false, link: '/events' },
+    { key: 'save', done: d.counts.deadlinesThisWeek > 0, link: '/opportunities' },
+  ];
+  return (
+    <>
+      <h1 className="text-2xl font-bold sm:text-3xl">{h.greeting(d.firstName)}</h1>
+      <div className="mt-4 space-y-3">
+        {!d.isPaid && (
+          <Alert tone="info">
+            {h.explorer} <Link href="/membership">{h.upgrade}</Link>
+          </Alert>
+        )}
+        {d.renewal && (
+          <Alert tone="warn">
+            {h.renewal(d.renewal.daysLeft)} <Link href={`/checkout?tier=${me.tierKey}`}>{h.renew}</Link>
+          </Alert>
+        )}
+        {d.counts.introsWaiting > 0 && (
+          <Alert tone="info">
+            <Link href="/me/introductions">{h.introsWaiting(d.counts.introsWaiting)}</Link>
+          </Alert>
+        )}
+        {d.counts.deadlinesThisWeek > 0 && (
+          <Alert tone="warn">
+            <Link href="/me/saved">{h.deadlines(d.counts.deadlinesThisWeek)}</Link>
+          </Alert>
+        )}
+        {!d.personalisation && <Alert tone="info">{h.personalisationOff}</Alert>}
+      </div>
+
+      {d.completeness < 70 && (
+        <Section title={h.firstSteps} className="mt-6">
+          <Card>
+            <p className="mb-2 text-sm font-semibold">{h.completeness(d.completeness)}</p>
+            <div className="mb-4 h-2 rounded-full bg-slate-100" role="progressbar" aria-valuenow={d.completeness} aria-valuemin={0} aria-valuemax={100}>
+              <div className="h-2 rounded-full bg-green-500" style={{ width: `${d.completeness}%` }} />
+            </div>
+            <ol className="space-y-2">
+              {steps.map((s, i) => (
+                <li key={s.key}>
+                  <Link href={s.link} className="flex min-h-11 items-center gap-3 rounded-lg border border-slate-100 px-3 font-semibold text-navy-500 no-underline hover:bg-slate-50">
+                    <span className="inline-flex size-7 items-center justify-center rounded-full bg-navy-500 text-sm text-gold-500">{s.done ? <Icon name="check" size={16} /> : i + 1}</span>
+                    {h.steps[s.key]}
+                    <Icon name="chevron" size={18} className="ml-auto text-slate-400" />
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </Card>
+        </Section>
+      )}
+
+      <Section title={h.oppsTitle} className="mt-6" action={<Link href="/opportunities">{t.common.seeAll}</Link>}>
+        {d.opportunities.length ? (
+          <ul className="grid gap-3 md:grid-cols-3">
+            {d.opportunities.map((o) => (
+              <Card as="li" key={o.id} className="flex flex-col gap-2">
+                <Badge tone="blue">{t.labels.opportunityType[o.type] ?? o.type}</Badge>
+                <Link href={`/opportunities/${o.slug}`} className="font-bold text-navy-500">
+                  {o.title}
+                </Link>
+                <p className="text-sm text-slate-600">{o.organisationName}</p>
+                <Deadline deadline={o.deadline} rolling={o.rolling} />
+                <Reason text={o.reason} />
+              </Card>
+            ))}
+          </ul>
+        ) : (
+          <Empty title={h.empty} action={<LinkButton href="/pillars" variant="secondary">{t.nav.public.pillars}</LinkButton>} />
+        )}
+      </Section>
+
+      <Section title={h.eventsTitle} action={<Link href="/events">{t.common.seeAll}</Link>}>
+        {d.events.length ? (
+          <ul className="grid gap-3 md:grid-cols-3">
+            {d.events.map((e) => (
+              <Card as="li" key={e.id} className="flex flex-col gap-2">
+                <Badge tone="teal">{t.labels.eventType[e.type] ?? e.type}</Badge>
+                <Link href={`/events/${e.slug}`} className="font-bold text-navy-500">
+                  {e.title}
+                </Link>
+                <p className="text-sm">
+                  {dateTime(e.startsAt)} · <span className="tabular">{e.priceRwf ? rwf(e.priceRwf) : t.common.free}</span>
+                </p>
+                <Reason text={e.reason} />
+              </Card>
+            ))}
+          </ul>
+        ) : (
+          <Empty icon="calendar" title={t.pub.events.empty} />
+        )}
+      </Section>
+
+      {d.circles.length > 0 && (
+        <Section title={h.circlesTitle} action={<Link href="/circles">{t.common.seeAll}</Link>}>
+          <ul className="grid gap-3 md:grid-cols-3">
+            {d.circles.map((c) => (
+              <Card as="li" key={c.slug}>
+                <Link href={`/circles/${c.slug}`} className="font-bold text-navy-500">
+                  {c.title}
+                </Link>
+                {c.reason && <Reason text={c.reason} />}
+              </Card>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {d.resources.length > 0 && (
+        <Section title={h.resourcesTitle} action={<Link href="/library">{t.common.seeAll}</Link>}>
+          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100 bg-white">
+            {d.resources.map((r) => (
+              <li key={r.slug} className="flex items-center gap-3 p-3">
+                <Icon name="book" className="text-teal-600" />
+                <Link href={`/library/${r.slug}`} className="font-semibold">
+                  {r.title}
+                </Link>
+                <span className="ml-auto text-xs text-slate-500">{t.labels.resourceType[r.type]}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+    </>
+  );
+}

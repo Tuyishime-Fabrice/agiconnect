@@ -1,0 +1,101 @@
+@import 'tailwindcss';
+
+/* Design tokens. Ramps are generated from the logo colours (build prompt 4.2); see src/design/tokens.json. */
+@theme {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Ubuntu, sans-serif;
+  --color-surface: #F8FAFC;
+  --color-navy-50: #F1F2F3;
+  --color-navy-100: #DEE0E4;
+  --color-navy-200: #BEC1C9;
+  --color-navy-300: #969BA8;
+  --color-navy-400: #5C6478;
+  --color-navy-500: #16213E;
+  --color-navy-600: #131C35;
+  --color-navy-700: #0F162A;
+  --color-navy-800: #0B111F;
+  --color-navy-900: #070B15;
+  --color-blue-50: #F0F6FB;
+  --color-blue-100: #DDEBF6;
+  --color-blue-200: #BAD6ED;
+  --color-blue-300: #91BEE1;
+  --color-blue-400: #549AD1;
+  --color-blue-500: #0A6EBD;
+  --color-blue-600: #095EA1;
+  --color-blue-700: #074B81;
+  --color-blue-800: #05375F;
+  --color-blue-900: #032540;
+  --color-teal-50: #F1F7F8;
+  --color-teal-100: #DEEDEF;
+  --color-teal-200: #BDDADE;
+  --color-teal-300: #94C4CA;
+  --color-teal-400: #59A3AD;
+  --color-teal-500: #127C8A;
+  --color-teal-600: #0F6975;
+  --color-teal-700: #0C545E;
+  --color-teal-800: #093E45;
+  --color-teal-900: #062A2F;
+  --color-green-50: #F2F7F5;
+  --color-green-100: #E0EDE8;
+  --color-green-200: #C0DBD1;
+  --color-green-300: #9AC5B6;
+  --color-green-400: #62A58D;
+  --color-green-500: #1E7F5C;
+  --color-green-600: #1A6C4E;
+  --color-green-700: #14563F;
+  --color-green-800: #0F402E;
+  --color-green-900: #0A2B1F;
+  --color-gold-50: #FEF9F1;
+  --color-gold-100: #FCF2DF;
+  --color-gold-200: #F9E5BE;
+  --color-gold-300: #F5D697;
+  --color-gold-400: #EFBF5D;
+  --color-gold-500: #E8A317;
+  --color-gold-600: #C58B14;
+  --color-gold-700: #9E6F10;
+  --color-gold-800: #74520C;
+  --color-gold-900: #4F3708;
+  --color-slate-50: #F4F5F6;
+  --color-slate-100: #E6E7EA;
+  --color-slate-200: #CCCFD5;
+  --color-slate-300: #AEB3BB;
+  --color-slate-400: #808895;
+  --color-slate-500: #4A5568;
+  --color-slate-600: #3F4858;
+  --color-slate-700: #323A47;
+  --color-slate-800: #252B34;
+  --color-slate-900: #191D23;
+  --color-terracotta-50: #FCF5F3;
+  --color-terracotta-100: #F7E7E4;
+  --color-terracotta-200: #F0CFC9;
+  --color-terracotta-300: #E6B3A8;
+  --color-terracotta-400: #D98877;
+  --color-terracotta-500: #C8553D;
+  --color-terracotta-600: #AA4834;
+  --color-terracotta-700: #883A29;
+  --color-terracotta-800: #642B1F;
+  --color-terracotta-900: #441D15;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-surface text-navy-500 antialiased; line-height: 1.5; }
+  a { @apply text-blue-600 underline-offset-2; }
+  a:hover { @apply underline; }
+  :focus-visible { outline: 3px solid var(--color-blue-500); outline-offset: 2px; }
+  h1, h2, h3 { @apply text-navy-500; line-height: 1.25; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+}
+
+/* Low-data mode hides decorative imagery. Logos stay, at small size. */
+.low-data .decorative { display: none !important; }
+.low-data img:not(.keep) { display: none !important; }

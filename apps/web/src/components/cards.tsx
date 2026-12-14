@@ -1,0 +1,82 @@
+import Link from 'next/link';
+import { Badge, Card, Deadline, PillarChips, TrustBadge } from './ui';
+import { Icon } from './icons';
+import { t } from '@/i18n';
+import { dateTime, hours, rwf } from '@/lib/format';
+import type { EventCard, OpportunityCard, Pillar } from '@/lib/types';
+
+export function OpportunityItem({ o, pillars }: { o: OpportunityCard; pillars: Pillar[] }) {
+  return (
+    <Card as="li" className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone="blue">{t.labels.opportunityType[o.type] ?? o.type}</Badge>
+        {o.remote && <Badge tone="teal">{t.common.remote}</Badge>}
+        {o.saved && <Badge tone="green" icon="bookmark">{t.common.saved}</Badge>}
+      </div>
+      <h3 className="text-lg font-bold leading-snug">
+        <Link href={`/opportunities/${o.slug}`} className="text-navy-500">
+          {o.title}
+        </Link>
+      </h3>
+      <p className="text-sm text-slate-600">
+        {o.organisationName}
+        {o.locationText ? ` · ${o.locationText}` : ''}
+      </p>
+      <Deadline deadline={o.deadline} rolling={o.rolling} />
+      <TrustBadge level={o.sourceTrustLevel} verifiedAt={o.verifiedAt} />
+      <PillarChips ids={o.pillarIds} pillars={pillars} />
+      {o.reason && <Reason text={o.reason} />}
+    </Card>
+  );
+}
+
+export function EventItem({ e, pillars }: { e: EventCard; pillars: Pillar[] }) {
+  return (
+    <Card as="li" className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone="teal">{t.labels.eventType[e.type] ?? e.type}</Badge>
+        {e.audience === 'members' && <Badge tone="navy">{t.pub.events.membersOnly}</Badge>}
+        {e.myStatus && <Badge tone="green" icon="check">{t.labels.regStatus[e.myStatus] ?? e.myStatus}</Badge>}
+      </div>
+      <h3 className="text-lg font-bold leading-snug">
+        <Link href={`/events/${e.slug}`} className="text-navy-500">
+          {e.title}
+        </Link>
+      </h3>
+      <p className="flex items-center gap-1 text-sm font-semibold text-navy-500">
+        <Icon name="calendar" size={16} />
+        {dateTime(e.startsAt)}
+      </p>
+      {e.venue && (
+        <p className="flex items-center gap-1 text-sm text-slate-600">
+          <Icon name="pin" size={16} />
+          {e.venue}
+        </p>
+      )}
+      <p className="flex flex-wrap gap-x-3 text-sm text-slate-600">
+        <span className="tabular font-semibold">{e.priceRwf > 0 ? rwf(e.priceRwf) : t.common.free}</span>
+        {!!e.cpdMinutes && <span>{t.pub.events.cpd(hours(e.cpdMinutes))}</span>}
+        {e.seatsLeft != null && e.seatsLeft <= 20 && <span className="font-semibold text-terracotta-700">{t.pub.events.seatsLeft(e.seatsLeft)}</span>}
+      </p>
+      <PillarChips ids={e.pillarIds} pillars={pillars} />
+      {e.reason && <Reason text={e.reason} />}
+    </Card>
+  );
+}
+
+/** "Why am I seeing this" line on every recommended card (build prompt 2.6). */
+export function Reason({ text }: { text: string }) {
+  return (
+    <p className="flex items-start gap-1 text-xs text-slate-500">
+      <Icon name="info" size={14} className="mt-0.5 shrink-0" />
+      <span>
+        <span className="sr-only">{t.common.whyThis} </span>
+        {text}
+      </span>
+    </p>
+  );
+}
+
+export function Grid({ children }: { children: React.ReactNode }) {
+  return <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{children}</ul>;
+}
