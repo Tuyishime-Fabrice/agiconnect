@@ -1,0 +1,71 @@
+# Open Decisions Register
+
+Version 0.1, 14 December 2026. Owner: Thacien HARAGIRIMANA (founder) unless stated.
+
+Every `[FOUNDER TO CONFIRM]` in the project documents points to a row here. Decisions D-02 to D-15 come from Part 8 of the build prompt (renumbered); the others were found while preparing Gate 1. When a decision is made, record the answer, the date and who made it, and move the row to the "Decided" table at the end.
+
+"Needed by" refers to the gates in Part 9 of the build prompt and the sprints in Part 6.1.
+
+## Decisions needed at Gate 1
+
+| # | Decision | Why it matters | Options or recommendation | Needed by | Owner |
+|---|---|---|---|---|---|
+| D-01 | Approve the MVP promise sentence (MVP-SCOPE section 2) | Every feature is tested against it | Recommended as drafted | Gate 1 | Founder |
+| D-04 | Four domain pillars plus two cross-cutting services, or keep six pillars | Shapes onboarding, navigation and pillar pages. The data model supports both | Recommended: four plus two | Gate 1 | Founder |
+| D-05 | Accept four tiers instead of nine, with Mentor & Expert Fellow as earned recognition | Simpler join flow and fewer verification paths | Recommended: accept | Gate 1 | Founder |
+| D-09 | Run an official WhatsApp Business channel in the MVP | WhatsApp is 14 developer-days of "Should" scope plus a running cost; the research rates it a key differentiator | Recommended: yes, outbound templates only, with a monthly cap set in Sprint 7 | Gate 1 (in or out), Sprint 7 (cap) | Founder |
+| D-11 | Three to five target organisations for Year 1 memberships or sponsorship | Organisations are the primary revenue line; they also supply trust level 1 opportunities | Name them, with status (committed, in talks, target) | Gate 1 | Founder |
+| D-14 | Budget position: is RWF 22.5M fixed, and which scenario do vendors price | Neither scope fits RWF 22.5M at the SRS-plan rate (see ESTIMATE.md) | Ask vendors to price scenarios A and B; choose between raising the budget, two funded drops, or a longer Phase A | Gate 1 | Founder |
+| D-16 | Confirm the MVP metric targets (MVP-SCOPE section 3) | Defines success for the first 90 days | Suggested targets as drafted | Gate 1 | Founder |
+| D-19 | Legal entity status of African Growth Insight Ltd. (the SRS says "proposed; registration in progress") | Aggregator KYC, NCSA registration, WhatsApp business verification, the vendor contract and IP assignment all need a registered company | Confirm registration date or the interim contracting entity | Gate 1 | Founder |
+| D-21 | Which costs sit inside the RWF 22.5M: the independent penetration test, usability test costs, content production, legal and tax advice | Changes what the build budget must cover | List each as inside or outside | Gate 1 | Founder |
+
+## Decisions needed at Gate 2 or Gate 3
+
+| # | Decision | Why it matters | Options or recommendation | Needed by | Owner |
+|---|---|---|---|---|---|
+| D-02 | Final organisation name and domain | Brand, email sender reputation, certificates and WhatsApp display name | Decide before design work | Gate 2 | Founder |
+| D-07 | Hosting provider and NCSA status | Personal data must stay in Rwanda unless NCSA authorises otherwise; affects architecture and cost | Get quotes from at least two Rwandan providers (for example AOS and TrAC, or a cloud operating from them); otherwise apply for NCSA authorisation | Gate 3 | Founder and counsel |
+| D-20 | Data controller registration with NCSA and who is the Data Protection Officer | Launch gate under Law 058/2021; the DPO owns the incident runbook and data subject requests | Name the DPO; start registration now | Gate 3 | Founder |
+| D-27 | Statutory response time for data subject requests, and retention period for payment records | SRS 10.2 and 10.3 leave both to counsel and the accountant | Written answers from counsel and the accountant | Gate 3 | Counsel, accountant |
+| D-28 | Languages at launch beyond English | SRS open question 7; the build prompt ships English only and French and Kinyarwanda in R2 | Recommended: English only at launch | Gate 2 | Founder |
+
+## Decisions needed during the build
+
+| # | Decision | Why it matters | Options or recommendation | Needed by | Owner |
+|---|---|---|---|---|---|
+| D-03 | Prices per tier after the Stage 1 survey, and whether instalments are needed | Pricing above about RWF 20,000 a year turns instalments (MEM-S07, 8 developer-days) into a Must | Survey first, then decide | Sprint 2 | Founder |
+| D-17 | How many years after graduation still qualify for the Member (early-career) rate | Defines eligibility for the cheaper tier | For example 2 or 3 years | Sprint 2 | Founder |
+| D-24 | Refund threshold above which only the Super Administrator can refund | SRS section 3 mentions a threshold but sets no value | Set an amount in RWF | Sprint 2 | Founder |
+| D-25 | Rule for upgrades during a membership period (credit unused value, or start a new period) | Affects checkout and finance reporting | Recommended: start a new period at the new tier price, with unused value credited | Sprint 2 | Founder |
+| D-26 | Approved institution email domains and partner universities for student verification | Automatic verification only works for listed domains | List universities and their student email domains | Sprint 2 | Founder |
+| D-06 | Payment aggregator, after written quotes from IremboPay, Flutterwave and one local aggregator (for example Paypack or DPO) | Fees, settlement, payouts and webhook reliability; the adapter design keeps the choice reversible | Compare written quotes; IremboPay does not offer self-onboarding, so start early | Sprint 3 | Founder |
+| D-08 | VAT registration and EBM invoicing position | Receipts must be correct; VAT applies above RWF 20M a year or RWF 5M a quarter, and whether membership and training fees are taxable is unconfirmed | Written advice from a tax adviser | Sprint 3 | Founder and accountant |
+| D-15 | Who verifies opportunities, and how many hours a week | Verification targets (24, 48, 72 hours) need people; at least two trained editors before launch | Name two editors and their weekly hours | Sprint 5 | Founder |
+| D-10 | Directory visibility for Explorer members, and whether Explorers can receive introductions | Balances privacy, value of paid tiers and network size | Recommended: Explorers can opt in to be listed and receive requests; only paid members can search and send | Sprint 6 | Founder |
+| D-18 | Introduction limits (draft: 5 pending at a time, 10 a month) | Prevents spam and protects mentors' time | Confirm or adjust | Sprint 6 | Founder |
+| D-22 | WhatsApp inbound handling in the MVP: only the STOP opt-out keyword is processed | Opt-out must work; full two-way messaging is R2. This is the safer reading we chose | Confirm | Sprint 7 | Founder |
+| D-13 | Phase A tools in use and the data to migrate | Drives the CSV import templates and the test migration | List tools, record counts and consent status | Sprint 8 | Founder |
+| D-23 | Who prepares launch content (30 verified opportunities, 4 events, 2 Circles, 20 library items) | No new member should meet an empty platform | Name an owner and a content freeze date | Sprint 8 | Founder |
+| D-12 | Volunteer pillar leads for the first two pillars | Pillars only feel real with a named lead | Name two people | Before launch | Founder |
+
+## Assumptions we made (please correct if wrong)
+
+These are choices taken under ground rule 3 ("choose the safer reading"). They need no action unless the founder disagrees.
+
+| # | Assumption | Where it is used |
+|---|---|---|
+| A-01 | Pages are edited in the AGI admin, not a separate headless CMS | PUB-S01 |
+| A-02 | Authentication uses server-side sessions with HTTP-only cookies, to be confirmed in an ADR at Gate 3 | IAM-S08 |
+| A-03 | Directory visibility is off by default; phone numbers are never shown in the directory | PRF-S03, PPL-S01 |
+| A-04 | Mentor status needs admin approval | PPL-S05 |
+| A-05 | Organisation seats are assigned by AGI admins in the MVP; organisation admins get self-service in R2 | MEM-S06 |
+| A-06 | Offline payments are limited to organisation invoices unless the Super Administrator allows otherwise | PAY-S07 |
+| A-07 | Declined introductions are shown to the requester only as "not available right now" | PPL-S03 |
+| A-08 | Low-data mode switches on automatically on slow connections, and the member can switch it off | DSH-S05 |
+
+## Decided
+
+| # | Decision | Answer | Date | Decided by |
+|---|---|---|---|---|
+| | (none yet) | | | |
