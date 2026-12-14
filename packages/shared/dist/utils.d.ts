@@ -23,11 +23,11 @@ export interface RedFlagHit {
 }
 /** Returns every red flag found in an opportunity. Any hit blocks publication (OPP-S05). */
 export declare function findRedFlags(input: {
-    title?: string;
-    description?: string;
-    eligibility?: string;
-    officialUrl?: string;
-    contact?: string;
+    title?: string | null;
+    description?: string | null;
+    eligibility?: string | null;
+    officialUrl?: string | null;
+    contact?: string | null;
 }, rules?: RedFlagRule[]): RedFlagHit[];
 /** Profile completeness out of 100 (PRF-02). */
 export declare const PROFILE_FIELDS: readonly ["firstName", "lastName", "photoKey", "headline", "organisation", "jobTitle", "country", "city", "pillarIds", "skills", "goals", "education", "linkedinUrl", "bio", "languages", "careerStage"];

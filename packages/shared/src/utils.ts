@@ -96,7 +96,7 @@ const LOOKALIKE_BRANDS = ['google', 'microsoft', 'worldbank', 'undp', 'unicef', 
 
 /** Returns every red flag found in an opportunity. Any hit blocks publication (OPP-S05). */
 export function findRedFlags(
-  input: { title?: string; description?: string; eligibility?: string; officialUrl?: string; contact?: string },
+  input: { title?: string | null; description?: string | null; eligibility?: string | null; officialUrl?: string | null; contact?: string | null },
   rules: RedFlagRule[] = DEFAULT_RED_FLAG_RULES,
 ): RedFlagHit[] {
   const text = [input.title, input.description, input.eligibility, input.contact].filter(Boolean).join(' \n ').toLowerCase();
