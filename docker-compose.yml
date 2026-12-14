@@ -2,7 +2,7 @@
 # Usage:
 #   cp .env.example .env
 #   docker compose up --build
-#   docker compose run --rm api node dist/seed/seed.js   (reference data and demo accounts)
+#   docker compose run --rm -e SEED_DEMO=true api node dist/seed/seed.js   (reference data and demo accounts)
 # Never point this file at production services.
 name: agi-connect
 

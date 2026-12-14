@@ -32,7 +32,7 @@ cp .env.example apps/api/.env          # then edit; never commit .env
 pnpm --filter @agi/shared build
 pnpm --filter @agi/api build           # runs prisma generate
 pnpm db:migrate                        # prisma migrate deploy (non-destructive)
-pnpm db:seed                           # demo data; never in production
+SEED_DEMO=true pnpm db:seed            # reference data, plus demo accounts with SEED_DEMO=true; never demo data in production
 ```
 
 Run (the API does not load `.env` itself, so export it first):

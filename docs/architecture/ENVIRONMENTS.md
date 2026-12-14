@@ -3,7 +3,7 @@
 | | Development | Staging | Production |
 |---|---|---|---|
 | Where | A laptop or a cloud sandbox, `docker compose up` | Same images as production, separate host and database | Hosting in Rwanda (ADR 0003, `[FOUNDER TO CONFIRM]`) |
-| Data | Seed data only (`pnpm db:seed`) | Synthetic data only | Real member data |
+| Data | Seed data only (`SEED_DEMO=true pnpm db:seed`) | Synthetic data only | Real member data |
 | Payments | `PAYMENT_PROVIDER=mock` | Provider sandbox keys, when supplied | Live keys |
 | Email, SMS, WhatsApp | Mock adapters (messages land in `outbound_message` and `/api/dev/outbox`) | Mock, or a sandbox that cannot reach real numbers | Live providers |
 | `ENABLE_DEV_TOOLS` | `true` | `false` | `false` (the API refuses to start if it is `true`) |

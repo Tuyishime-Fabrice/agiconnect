@@ -10,7 +10,7 @@ The digital platform of AGI Community, operated by African Growth Insight Ltd. i
 docker compose up --build
 ```
 
-Then open http://localhost:3000. The stack runs PostgreSQL, Redis, the API, the worker and the web app with mock providers. Load demo data with `docker compose run --rm api node dist/seed/seed.js` (development only).
+Then open http://localhost:3000. The stack runs PostgreSQL, Redis, the API, the worker and the web app with mock providers. Load demo data with `docker compose run --rm -e SEED_DEMO=true api node dist/seed/seed.js` (development only).
 
 ## Developers and AI agents
 

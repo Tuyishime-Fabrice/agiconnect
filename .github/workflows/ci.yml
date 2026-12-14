@@ -140,7 +140,7 @@ jobs:
         working-directory: apps/api
         run: |
           npx prisma migrate deploy
-          node dist/seed/seed.js
+          SEED_DEMO=true node dist/seed/seed.js
 
       - name: Start API, worker and web
         run: |
