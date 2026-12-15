@@ -65,3 +65,32 @@ describe('demo mode (a public demo on Vercel)', () => {
     }
   });
 });
+
+describe('why the API could not start (shown on Vercel instead of a bare crash)', () => {
+  it('shows configuration problems by setting name, and never a value, host or password', async () => {
+    const { startupReason } = await import('../src/startup');
+    let caught: unknown;
+    withEnv({ ...PROD, DEMO_MODE: undefined }, () => {
+      try {
+        config();
+      } catch (e) {
+        caught = e;
+      }
+    });
+    expect(startupReason(caught)).toBe('The mock payment provider cannot run in production');
+
+    class PrismaClientInitializationError extends Error {
+      errorCode = 'P1001';
+    }
+    const db = startupReason(new PrismaClientInitializationError("Can't reach database server at db.secret-host.example:5432 with password hunter2"));
+    expect(db).toContain('(P1001)');
+    expect(db).not.toMatch(/secret-host|hunter2|5432/);
+
+    const engine = new Error('Prisma Client could not locate the Query Engine for runtime "rhel-openssl-3.0.x" at /var/task/node_modules/.prisma');
+    expect(startupReason(engine)).toContain('query engine is missing');
+    expect(startupReason(engine)).not.toContain('/var/task');
+    class UnknownDependenciesException extends Error {}
+    expect(startupReason(new UnknownDependenciesException('Nest cannot resolve dependencies of the AuthService (?)'))).toContain('decorator metadata');
+    expect(startupReason(new Error('ENOENT /var/task/something/private'))).toBe('The API failed while starting. The function logs have the details.');
+  });
+});

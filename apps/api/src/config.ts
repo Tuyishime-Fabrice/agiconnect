@@ -61,29 +61,32 @@ const schema = z.object({
 
 export type Config = z.infer<typeof schema>;
 
+/** A configuration problem. Its message names settings, never their values, so it is safe to show. */
+export class ConfigError extends Error {}
+
 let cached: Config | null = null;
 
 export function config(): Config {
   if (cached) return cached;
   const parsed = schema.safeParse(process.env);
   if (!parsed.success) {
-    throw new Error('Invalid configuration: ' + parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '));
+    throw new ConfigError('Invalid configuration: ' + parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '));
   }
   const c = parsed.data;
   if (c.NODE_ENV === 'production') {
     // Safety rails from build prompt Part 6.3 and F-14: production must never run with mocks or dev secrets.
     // A demo is the one exception, and it must be all mock: it refuses any real provider or provider key.
     if (c.DEMO_MODE) {
-      if (c.PAYMENT_PROVIDER !== 'mock' || c.SMS_PROVIDER !== 'mock' || c.WHATSAPP_PROVIDER !== 'mock') throw new Error('DEMO_MODE runs with the mock payment, SMS and WhatsApp providers only');
-      if (c.FLUTTERWAVE_SECRET_KEY || c.PINDO_TOKEN || c.WHATSAPP_TOKEN) throw new Error('DEMO_MODE must not be given real provider keys');
+      if (c.PAYMENT_PROVIDER !== 'mock' || c.SMS_PROVIDER !== 'mock' || c.WHATSAPP_PROVIDER !== 'mock') throw new ConfigError('DEMO_MODE runs with the mock payment, SMS and WhatsApp providers only');
+      if (c.FLUTTERWAVE_SECRET_KEY || c.PINDO_TOKEN || c.WHATSAPP_TOKEN) throw new ConfigError('DEMO_MODE must not be given real provider keys');
     } else if (c.PAYMENT_PROVIDER === 'mock') {
-      throw new Error('The mock payment provider cannot run in production');
+      throw new ConfigError('The mock payment provider cannot run in production');
     }
-    if (c.SESSION_SECRET.startsWith('dev-only')) throw new Error('SESSION_SECRET must be set in production');
-    if (Buffer.from(c.ENCRYPTION_KEY?.trim() ?? '', 'base64').length !== 32) throw new Error('ENCRYPTION_KEY must be 32 random bytes in base64 in production (openssl rand -base64 32)');
-    if (c.ENCRYPTION_KEY?.trim() === c.SESSION_SECRET.trim()) throw new Error('ENCRYPTION_KEY must differ from SESSION_SECRET');
-    if (!c.COOKIE_SECURE) throw new Error('COOKIE_SECURE must be true in production');
-    if (c.ENABLE_DEV_TOOLS) throw new Error('ENABLE_DEV_TOOLS must be false in production');
+    if (c.SESSION_SECRET.startsWith('dev-only')) throw new ConfigError('SESSION_SECRET must be set in production');
+    if (Buffer.from(c.ENCRYPTION_KEY?.trim() ?? '', 'base64').length !== 32) throw new ConfigError('ENCRYPTION_KEY must be 32 random bytes in base64 in production (openssl rand -base64 32)');
+    if (c.ENCRYPTION_KEY?.trim() === c.SESSION_SECRET.trim()) throw new ConfigError('ENCRYPTION_KEY must differ from SESSION_SECRET');
+    if (!c.COOKIE_SECURE) throw new ConfigError('COOKIE_SECURE must be true in production');
+    if (c.ENABLE_DEV_TOOLS) throw new ConfigError('ENABLE_DEV_TOOLS must be false in production');
   }
   cached = c;
   return c;

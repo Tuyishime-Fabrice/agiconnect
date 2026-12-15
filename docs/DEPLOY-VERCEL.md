@@ -64,6 +64,19 @@ The demo accounts, their password and the staff two-factor secret are in this re
 
 Staff sign-in needs the two-factor secret that was encrypted when the database was seeded. If you seed with one `ENCRYPTION_KEY` and deploy with another, staff two-factor fails: seed with the same `ENCRYPTION_KEY` you set on Vercel.
 
+## When pages show "Something went wrong"
+
+That page means the website could not get data from the API. Open `https://<your deployment>/api/health`:
+
+| You see | Meaning and fix |
+|---|---|
+| `{"status":"ok", ...}` | The API is fine; look at the `web` function logs |
+| `{"status":"unavailable","reason":"..."}` (503) | The API could not start, and the reason names the problem. For example `The mock payment provider cannot run in production` means `DEMO_MODE=true` is missing, and `Invalid configuration: DATABASE_URL: ...` means the database address is missing. The reason names settings, never their values |
+| `The database could not be reached ...` | Wrong `DATABASE_URL`, the database is paused, or the migrations have not run (step 2) |
+| No banner at the top of the site | `DEMO_MODE=true` is not set for this environment (Production and Preview are set separately in Vercel) |
+
+After changing an environment variable, **redeploy**: Vercel applies variables at the next deployment only.
+
 ## Checked and not checked
 
 - **Checked locally:**
