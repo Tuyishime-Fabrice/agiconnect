@@ -18,7 +18,7 @@ AGI Connect is the digital platform of AGI Community (African Growth Insight Ltd
 | `packages/e2e` | Playwright journeys J1 to J10 at 360 px (`@agi/e2e`) |
 | `infra/docker` | API and web Dockerfiles; `docker-compose.yml` at the root runs the whole stack |
 | `scripts` | Dash check, bundle budget check, backup, restore and restore drill (`scripts/backup/`) |
-| `docs/` | Scope (`MVP-SCOPE.md`, `BACKLOG.md`, `ESTIMATE.md`, `CHANGELOG-SCOPE.md`), decisions (`DECISIONS-OPEN.md`, `GATES.md`), `architecture/` (ADRs, ERD, OpenAPI, threat model, environments, retention, costs), `ux/`, `design/`, `INCIDENT-RUNBOOK.md`, `BACKUP-AND-RESTORE.md`, `GO-LIVE-CHECKLIST.md`, `SPRINT-SUMMARY.md` |
+| `docs/` | Scope (`MVP-SCOPE.md`, `BACKLOG.md`, `ESTIMATE.md`, `CHANGELOG-SCOPE.md`), decisions (`DECISIONS-OPEN.md`, `GATES.md`), `architecture/` (ADRs, ERD, OpenAPI, threat model, environments, retention, costs), `ux/`, `design/`, `INCIDENT-RUNBOOK.md`, `BACKUP-AND-RESTORE.md`, `DEPLOY-VERCEL.md`, `GO-LIVE-CHECKLIST.md`, `SPRINT-SUMMARY.md` |
 | `docs/reference/` | Source documents: SRS v2.0, research report, build prompt, logo (verbatim, do not edit) |
 | `tools/` | Backlog renderer (`tools/backlog/`), ERD generator (`tools/erd.py`) |
 

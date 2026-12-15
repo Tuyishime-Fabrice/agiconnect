@@ -63,15 +63,12 @@ jobs:
         run: pnpm test
 
       - name: Backup and restore drill (NFR-05)
+        # Runs in the postgres:16 image so pg_dump and pg_restore match the server's major version.
         env:
           DATABASE_URL: postgresql://agi:agi@localhost:5432/agi_test
         run: |
-          sudo apt-get update -qq
-          # Tools must match the server (PostgreSQL 16); the runner's default client is newer.
-          sudo apt-get install -y -qq age postgresql-client-16
-          export PATH=/usr/lib/postgresql/16/bin:$PATH
-          pg_dump --version
-          scripts/backup/drill.sh
+          docker run --rm --network host -v "$PWD:/w" -w /w -e DATABASE_URL postgres:16 bash -c \
+            'apt-get update -qq && apt-get install -y -qq age >/dev/null && pg_dump --version && scripts/backup/drill.sh'
 
       - name: Web (typecheck and production build)
         working-directory: apps/web
