@@ -32,7 +32,7 @@ Run once a day at a quiet hour, for example 02:15 Kigali time (00:15 UTC), from 
 15 0 * * * DATABASE_URL=... BACKUP_DIR=/var/backups/agi BACKUP_AGE_RECIPIENT=age1... /srv/agi/scripts/backup/backup.sh >> /var/log/agi-backup.log 2>&1
 ```
 
-The script needs `pg_dump` (PostgreSQL 16 or newer) and `age`. It stops with an error on any failure and leaves no half-written file behind. After each successful run it:
+The script needs `age` and `pg_dump` of the **same major version as the server** (PostgreSQL 16 today); it refuses to run otherwise, because a dump from newer tools can fail to restore into the older server. Pin the client package (for example `postgresql-client-16`) so an upgrade does not change it. It stops with an error on any failure and leaves no half-written file behind. After each successful run it:
 
 - writes `agi-db-<time>.dump.age` (and `agi-files-<time>.tar.gz.age` if `BACKUP_FILES_DIR` is set);
 - writes a `.sha256` checksum file;

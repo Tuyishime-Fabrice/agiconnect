@@ -8,6 +8,16 @@ set -euo pipefail
 
 backup="${1:?backup file}"; target="${2:?target database URL}"; identity="${3:?age identity file}"
 [[ -f "$backup" && -f "$identity" ]] || { echo "backup or identity file not found" >&2; exit 1; }
+# pg_dump and pg_restore must match the server's major version: a dump from newer tools can hold settings an
+# older server rejects, so the backup would not restore. Put the matching tools first in PATH
+# (for example /usr/lib/postgresql/16/bin).
+same_major() { # $1 database URL, $2 tool name
+  local server tool
+  server=$(psql "$1" -Atc "select current_setting('server_version_num')::int / 10000")
+  tool=$("$2" --version | grep -oE '[0-9]+' | head -1)
+  [[ "$server" == "$tool" ]] || { echo "$2 is version $tool but the server is $server; use the version $server tools" >&2; exit 1; }
+}
+same_major "$target" pg_restore
 
 sums="$(dirname "$backup")/agi-$(basename "$backup" | sed -E 's/^agi-db-([0-9TZ]+)\..*/\1/').sha256"
 if [[ -f "$sums" ]]; then

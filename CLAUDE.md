@@ -73,7 +73,7 @@ pnpm --filter @agi/api secrets:reencrypt   # moves stored secrets to the current
 Backups (NFR-05, steps and key handling in `docs/BACKUP-AND-RESTORE.md`):
 
 ```bash
-scripts/backup/backup.sh               # needs DATABASE_URL, BACKUP_DIR, BACKUP_AGE_RECIPIENT; pg_dump 16+ and age
+scripts/backup/backup.sh               # needs DATABASE_URL, BACKUP_DIR, BACKUP_AGE_RECIPIENT; age, and pg_dump of the server's major version
 scripts/backup/drill.sh                # backup, restore into a scratch database, compare row counts, drop the scratch database
 ```
 

@@ -18,6 +18,16 @@ umask 077
 : "${BACKUP_AGE_RECIPIENT:?BACKUP_AGE_RECIPIENT (age public key) is required}"
 KEEP_DAYS="${BACKUP_KEEP_DAYS:-30}"
 command -v age >/dev/null || { echo "age is not installed" >&2; exit 1; }
+# pg_dump and pg_restore must match the server's major version: a dump from newer tools can hold settings an
+# older server rejects, so the backup would not restore. Put the matching tools first in PATH
+# (for example /usr/lib/postgresql/16/bin).
+same_major() { # $1 database URL, $2 tool name
+  local server tool
+  server=$(psql "$1" -Atc "select current_setting('server_version_num')::int / 10000")
+  tool=$("$2" --version | grep -oE '[0-9]+' | head -1)
+  [[ "$server" == "$tool" ]] || { echo "$2 is version $tool but the server is $server; use the version $server tools" >&2; exit 1; }
+}
+same_major "$DATABASE_URL" pg_dump
 
 mkdir -p "$BACKUP_DIR"
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"

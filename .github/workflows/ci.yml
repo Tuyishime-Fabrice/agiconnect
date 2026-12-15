@@ -67,7 +67,9 @@ jobs:
           DATABASE_URL: postgresql://agi:agi@localhost:5432/agi_test
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq age postgresql-client
+          # Tools must match the server (PostgreSQL 16); the runner's default client is newer.
+          sudo apt-get install -y -qq age postgresql-client-16
+          export PATH=/usr/lib/postgresql/16/bin:$PATH
           pg_dump --version
           scripts/backup/drill.sh
 
