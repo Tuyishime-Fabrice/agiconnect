@@ -75,11 +75,22 @@ Page frames (premium redesign):
 
 ## Brand usage
 
-The AGI logo is `apps/web/public/agi-logo.png` (source: `docs/reference/brand/agi-logo.png`).
+The proposed logo (decision A-18, `[FOUNDER TO CONFIRM]`) is in `docs/design/logo/`: an arched "A" whose crossbar is a gold chevron pointing up. The arch matches the arches used across the site; the chevron carries the rising line of the founder's original logo (`docs/reference/brand/agi-logo.png`, kept unchanged).
 
-- **Clear space**: keep space around the logo at least the height of the "A" in AGI on every side.
-- **Minimum size**: 32 px high on screen; 12 mm in print.
-- **Backgrounds**: on white or `surface-subtle`; on navy use the light version `[FOUNDER TO CONFIRM]` (no light version has been supplied yet).
-- **Do**: use the supplied file as it is; keep the proportions.
+| File | Use |
+|---|---|
+| `agi-mark.svg`, `agi-mark-1024.png` | The mark on its navy tile: website (`Mark` in `components/icons.tsx`), favicon (`public/mark.svg`), app icons, social avatars |
+| `agi-mark-navy.svg` | The mark without a tile, on white or paper |
+| `agi-mark-white.svg` | The mark without a tile, on navy or near-black |
+| `agi-mark-mono.svg` | One colour, for stamps, embossing and single-colour print |
+| `agi-logo-horizontal(-dark).png`, `agi-logo-stacked(-dark).png` | Mark with "AGI Community" in Unbounded and the tagline in Montserrat |
+
+App icons in `apps/web/public/` (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`) are exported from the same shapes.
+
+- **Construction**: a 3 by 3 grid of 40 unit modules. The arch is a half circle of radius 60 with a counter of radius 20; the chevron is 20 units thick.
+- **Clear space**: at least one module (a third of the mark's width) on every side.
+- **Minimum size**: 16 px for the tiled mark; 24 px for the mark without a tile; the full logo 32 px high on screen, 12 mm in print.
+- **Colours**: navy `#16213E`, gold `#E8A317`, white. On gold, use the tiled mark or the navy mark.
+- **Do**: use the supplied files as they are; keep the proportions.
 - **Do not**: stretch, recolour, add shadows or effects, place it on busy photos, or rebuild it from text.
 - **Photography**: real Rwandan and African professionals and events, with written consent. No images of identifiable people without permission.

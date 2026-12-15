@@ -76,6 +76,7 @@ These are choices taken under ground rule 3 ("choose the safer reading"). They n
 | A-15 | Running cost prices, incident contacts, logo on navy, usability incentive and tax retention period are unknown and marked `[FOUNDER TO CONFIRM]` in COST-SHEET.md, INCIDENT-RUNBOOK.md, DESIGN-SYSTEM.md, USABILITY-TEST-PLAN.md and RETENTION.md | Phase 4 to 8 documents |
 | A-16 | The Vercel deployment is a public demo with test data and mock providers, not the real service (session user, 2026-12-15). Visitors are asked not to enter real personal details; new sign-ups cannot confirm their email there, so visitors use the demo accounts | DEPLOY-VERCEL.md, D-32 |
 | A-17 | The redesign uses AI-generated illustrative photos of African professionals (docs/design/SHOT-LIST.md). They are labelled "Illustrative photo" in alt text and are never named or presented as members, staff or partners. Whether to keep them or replace them with real event photography is `[FOUNDER TO CONFIRM]` | Redesign, home page |
+| A-18 | A new logo is proposed (docs/design/logo/): an arched "A" with a gold upward chevron as its crossbar, on a navy tile, with "AGI Community" set in Unbounded. It is used on the website and app icons in the redesign. The founder's original logo (rising bars, docs/reference/brand/agi-logo.png) is kept unchanged. Adopting the new logo, and any trademark check, is `[FOUNDER TO CONFIRM]` | Redesign, brand |
 
 ## Decided (provisional defaults, founder to ratify)
 
