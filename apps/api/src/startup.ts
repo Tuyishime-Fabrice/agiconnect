@@ -1,3 +1,4 @@
+import { findDatabaseUrl } from './database-url';
 import { ConfigError } from './config';
 
 /**
@@ -5,7 +6,12 @@ import { ConfigError } from './config';
  * values, hosts or stack traces.
  */
 export function startupReason(e: unknown): string {
-  if (e instanceof ConfigError) return e.message;
+  if (e instanceof ConfigError) {
+    if (/DATABASE_URL/.test(e.message) && !findDatabaseUrl(process.env)) {
+      return `${e.message}. No database address was found in any variable: connect the database to this project for this environment (Production or Preview), then redeploy, because new variables only reach new deployments.`;
+    }
+    return e.message;
+  }
   const err = e as { name?: string; message?: string; constructor?: { name?: string }; errorCode?: string };
   const kind = err?.constructor?.name ?? err?.name ?? '';
   // The message is only matched, never shown: it can hold hosts and paths.

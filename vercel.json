@@ -6,7 +6,7 @@
       "framework": "nestjs",
       "entrypoint": "src/main.ts",
       "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
-      "buildCommand": "cd ../.. && pnpm --filter @agi/shared build && pnpm --filter @agi/api build"
+      "buildCommand": "cd ../.. && pnpm --filter @agi/shared build && pnpm --filter @agi/api build && pnpm --filter @agi/api vercel:prepare"
     },
     "web": {
       "root": "apps/web",

@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import Module from 'node:module';
 import { delimiter, join } from 'node:path';
+import { findDatabaseUrl } from './database-url';
 
 /**
  * On Vercel the compiled files are moved from apps/api/dist to the top of the function, while pnpm keeps the API's
@@ -16,11 +17,25 @@ function useVercelPackagePaths() {
 }
 
 /**
- * Entry point. It imports nothing of the app at the top, so that a failure while loading any module (a missing
+ * Connecting a Neon database in the Vercel dashboard may add the address under another name (for example
+ * POSTGRES_PRISMA_URL, or with a prefix). Use it when DATABASE_URL is not set. Only on Vercel: elsewhere the setting
+ * is always given by name.
+ */
+function useVercelDatabaseUrl() {
+  if (!process.env.VERCEL || process.env.DATABASE_URL?.trim()) return;
+  const found = findDatabaseUrl(process.env);
+  if (!found) return;
+  process.env.DATABASE_URL = found.url;
+  console.log(`DATABASE_URL is not set: using ${found.name}`);
+}
+
+/**
+ * Entry point. It imports nothing of the app at the top (database-url uses only node builtins), so that a failure while loading any module (a missing
  * package, a missing Prisma engine) is caught below like any other startup error.
  */
 async function main() {
   useVercelPackagePaths();
+  useVercelDatabaseUrl();
   const { start } = await import('./start');
   await start();
 }

@@ -97,3 +97,36 @@ describe('why the API could not start (shown on Vercel instead of a bare crash)'
     expect(startupReason(new Error('ENOENT /var/task/something/private'))).toBe('The API failed while starting. The function logs have the details.');
   });
 });
+
+describe('finding the database address on Vercel (Neon names, any prefix)', () => {
+  const pg = 'postgres://u:p@pool.example/db';
+  const direct = 'postgresql://u:p@direct.example/db';
+
+  it('prefers DATABASE_URL, then the Prisma style name, and keeps pooled and direct apart', async () => {
+    const { findDatabaseUrl, databaseVariables } = await import('../src/database-url');
+    expect(findDatabaseUrl({ DATABASE_URL: pg, POSTGRES_PRISMA_URL: 'postgres://other' })?.name).toBe('DATABASE_URL');
+    const neon = { POSTGRES_URL: pg, POSTGRES_PRISMA_URL: pg, DATABASE_URL_UNPOOLED: direct, POSTGRES_URL_NON_POOLING: direct, PGHOST: 'pool.example' };
+    expect(findDatabaseUrl(neon)?.name).toBe('POSTGRES_PRISMA_URL');
+    expect(findDatabaseUrl(neon, 'direct')?.name).toBe('DATABASE_URL_UNPOOLED');
+    expect(findDatabaseUrl({ STORAGE_DATABASE_URL: pg, STORAGE_DATABASE_URL_UNPOOLED: direct })).toEqual({ name: 'STORAGE_DATABASE_URL', url: pg });
+    expect(findDatabaseUrl({ STORAGE_DATABASE_URL: pg }, 'direct')?.name).toBe('STORAGE_DATABASE_URL');
+    expect(findDatabaseUrl({ PGHOST: 'x', REDIS_URL: 'redis://x', APP_URL: 'https://x' })).toBeUndefined();
+    expect(databaseVariables(neon, 'pooled')).toEqual(['POSTGRES_PRISMA_URL', 'POSTGRES_URL']);
+  });
+
+  it('says what to do when no database is connected, without showing values', async () => {
+    const { startupReason } = await import('../src/startup');
+    const { ConfigError } = await import('../src/config');
+    const saved = { ...process.env };
+    try {
+      for (const k of Object.keys(process.env)) if (/^postgres/i.test(process.env[k] ?? '')) delete process.env[k];
+      const reason = startupReason(new ConfigError('Invalid configuration: DATABASE_URL: Required'));
+      expect(reason).toContain('connect the database to this project');
+      expect(reason).toContain('redeploy');
+      process.env.SOME_DATABASE_URL = pg;
+      expect(startupReason(new ConfigError('Invalid configuration: DATABASE_URL: Required'))).toBe('Invalid configuration: DATABASE_URL: Required');
+    } finally {
+      process.env = saved;
+    }
+  });
+});

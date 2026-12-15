@@ -40,12 +40,11 @@ The demo accounts, their password and the staff two-factor secret are in this re
 
 ## Steps
 
-1. Create a PostgreSQL 16 database (for example Neon or Supabase from the Vercel Marketplace). Use its **pooled** connection string, because serverless functions open many short connections.
-2. From a trusted machine, prepare it once. Generate the `ENCRYPTION_KEY` of step 4 first and use the same value here: the seed encrypts the staff two-factor secrets with it, and staff cannot sign in if the keys differ.
+1. Create the database: in the Vercel project, open **Storage** (or the Marketplace), create a **Neon** Postgres database and connect it to the project for Production and Preview. Neon adds the connection variables itself (`DATABASE_URL`, `DATABASE_URL_UNPOOLED` and others). The API also finds the address under other names, such as `POSTGRES_PRISMA_URL` or a name with a custom prefix, when `DATABASE_URL` is missing.
+2. Nothing to run by hand: with `DEMO_MODE=true`, the API's build ends with `vercel:prepare` (`apps/api/src/tools/vercel-prepare.ts`). It applies the migrations over the direct (unpooled) address and loads the reference and demo data with the deployment's own `ENCRYPTION_KEY`, on every deploy. Both steps only add what is missing. If either fails, the build stops and its log says why. Without `DEMO_MODE`, or with `VERCEL_SKIP_DB_PREPARE=true`, it leaves the database alone, and a real database is prepared by hand:
    ```bash
    pnpm install && pnpm --filter @agi/shared build && pnpm --filter @agi/api build
-   cd apps/api && DATABASE_URL=<url> npx prisma migrate deploy
-   DATABASE_URL=<url> ENCRYPTION_KEY=<same key as in Vercel> SEED_DEMO=true pnpm db:seed
+   cd apps/api && DATABASE_URL=<direct url> npx prisma migrate deploy
    ```
 3. In Vercel, import `Tuyishime-Fabrice/agiconnect` and leave the Root Directory at the repository root, so Vercel reads `/vercel.json`. Node.js 22.
 4. Environment variables (Project Settings):
@@ -53,7 +52,7 @@ The demo accounts, their password and the staff two-factor secret are in this re
    | Name | Value |
    |---|---|
    | `DEMO_MODE` | `true` (read by both services: the API rules and the banner) |
-   | `DATABASE_URL` | The pooled connection string |
+   | `DATABASE_URL` | Added by Neon when it is connected (step 1); set it yourself only for another provider, with the pooled address |
    | `SESSION_SECRET` | `openssl rand -hex 32` |
    | `ENCRYPTION_KEY` | `openssl rand -base64 32` (a different value) |
    | `COOKIE_SECURE` | `true` |
@@ -61,6 +60,8 @@ The demo accounts, their password and the staff two-factor secret are in this re
    | `PAYMENT_PROVIDER`, `SMS_PROVIDER`, `WHATSAPP_PROVIDER` | `mock` |
    | `EMAIL_TRANSPORT` | `log` |
    | `STORAGE_LOCAL_DIR` | `/tmp/agi-files` |
+
+   Vercel accepts a whole block of `NAME=value` lines pasted into the first Key box. Tick Production and Preview.
 
    Leave `ENABLE_DEV_TOOLS`, `REDIS_URL`, `API_INTERNAL_URL` and every real provider key unset.
 5. Deploy. Check that the banner shows, `/api/health` answers, and `pro@demo.agi.example` can sign in. Then buy a membership with a phone number ending in 0: the payment page should turn to paid within a few seconds.
