@@ -28,6 +28,7 @@ The session user asked for every phase to be completed without stopping at the a
 | Bundle budget | Pass (151 KB largest route) |
 | Docker images | Both build in CI; the API image migrated and served health checks; the web image served pages and proxied `/api` |
 | Accessibility (automated) | axe-core scan for WCAG 2.1 A and AA of every screen (75 pages, as a visitor, a member and an administrator) at 360 px: no violations; runs in CI |
+| Backup and restore | Encrypted backup restored into a new database with every row count identical; restore refuses a non-empty target, a damaged file and the wrong key; the drill runs in CI |
 | Dash check | Pass |
 | Manual look | Every admin page screenshotted at 360 px with no console errors; detail pages checked at 1280 px |
 
@@ -38,6 +39,7 @@ The session user asked for every phase to be completed without stopping at the a
 - **Security**: secrets stored in the database (staff authenticator seeds) are encrypted with their own `ENCRYPTION_KEY`, no longer derived from the session secret. Keys can be rotated; secrets from earlier builds still open and are moved to the new key at sign-in or with `secrets:reencrypt` (ADR 0009).
 - **Security**: SVG logos are refused and every served upload carries a sandboxing Content-Security-Policy, because uploads are served from the app's own origin.
 - **Payments**: staff can press **Check with provider** on a payment to fetch its real status (lost webhooks, "I paid but nothing happened"). Pending payments are settled to match; closed ones are only flagged for reconciliation. Audited, with three tests.
+- **Reliability**: encrypted daily backup, restore and a restore drill (`scripts/backup/`, `BACKUP-AND-RESTORE.md`, NFR-05). Backups are encrypted to a public key, so the server cannot read its own backups. Off-site storage, key holders and point-in-time recovery wait on hosting (D-31).
 - **Accessibility**: the first full automated scan found 5 kinds of WCAG AA failure on 9 pages, all fixed: links in running text relied on colour alone, wide admin tables could not be scrolled with the keyboard, the event, Circle and library detail lists were not valid description lists, and the profile progress bar had no name.
 - **Accessibility**: admin forms that share a page no longer reuse the same field ids, which had left some inputs without a working label.
 - **Reliability**: the opportunity checklist uses functional state updates, so quick successive ticks are never lost.

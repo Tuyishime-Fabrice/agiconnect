@@ -62,6 +62,15 @@ jobs:
         working-directory: apps/api
         run: pnpm test
 
+      - name: Backup and restore drill (NFR-05)
+        env:
+          DATABASE_URL: postgresql://agi:agi@localhost:5432/agi_test
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age postgresql-client
+          pg_dump --version
+          scripts/backup/drill.sh
+
       - name: Web (typecheck and production build)
         working-directory: apps/web
         run: |

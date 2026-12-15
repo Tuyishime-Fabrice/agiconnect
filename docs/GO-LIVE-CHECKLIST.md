@@ -7,7 +7,7 @@ SRS 12.2 plus the build prompt's additions (Part 7). Every line needs a name and
 - [ ] All MVP requirements accepted in writing by the founder.
 - [ ] Penetration test findings fixed or formally accepted (no critical or high findings open, NFR-06).
 - [ ] Production payment keys live; a test transaction for each method successful and refunded.
-- [ ] Backups running and one restore tested.
+- [ ] Daily encrypted backups running and copied off the server, `last-success` monitored, and one real backup restored on staging and timed (`BACKUP-AND-RESTORE.md`, D-31).
 - [ ] NCSA registration and hosting decision on file; privacy notice and terms published (drafts are at `/legal/privacy` and `/legal/terms` and need counsel review).
 - [ ] Admin guide and member help pages published; admins trained.
 - [ ] Data migrated from Phase A tools (`/admin/imports`) and spot-checked.

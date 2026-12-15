@@ -17,8 +17,8 @@ AGI Connect is the digital platform of AGI Community (African Growth Insight Ltd
 | `packages/shared` | Types, Zod schemas and business rules shared by API and web (`@agi/shared`) |
 | `packages/e2e` | Playwright journeys J1 to J10 at 360 px (`@agi/e2e`) |
 | `infra/docker` | API and web Dockerfiles; `docker-compose.yml` at the root runs the whole stack |
-| `scripts` | Dash check, bundle budget check |
-| `docs/` | Scope (`MVP-SCOPE.md`, `BACKLOG.md`, `ESTIMATE.md`, `CHANGELOG-SCOPE.md`), decisions (`DECISIONS-OPEN.md`, `GATES.md`), `architecture/` (ADRs, ERD, OpenAPI, threat model, environments, retention, costs), `ux/`, `design/`, `INCIDENT-RUNBOOK.md`, `GO-LIVE-CHECKLIST.md`, `SPRINT-SUMMARY.md` |
+| `scripts` | Dash check, bundle budget check, backup, restore and restore drill (`scripts/backup/`) |
+| `docs/` | Scope (`MVP-SCOPE.md`, `BACKLOG.md`, `ESTIMATE.md`, `CHANGELOG-SCOPE.md`), decisions (`DECISIONS-OPEN.md`, `GATES.md`), `architecture/` (ADRs, ERD, OpenAPI, threat model, environments, retention, costs), `ux/`, `design/`, `INCIDENT-RUNBOOK.md`, `BACKUP-AND-RESTORE.md`, `GO-LIVE-CHECKLIST.md`, `SPRINT-SUMMARY.md` |
 | `docs/reference/` | Source documents: SRS v2.0, research report, build prompt, logo (verbatim, do not edit) |
 | `tools/` | Backlog renderer (`tools/backlog/`), ERD generator (`tools/erd.py`) |
 
@@ -68,6 +68,13 @@ After setting or rotating `ENCRYPTION_KEY` (ADR 0009, steps in `docs/INCIDENT-RU
 
 ```bash
 pnpm --filter @agi/api secrets:reencrypt   # moves stored secrets to the current key; safe to repeat
+```
+
+Backups (NFR-05, steps and key handling in `docs/BACKUP-AND-RESTORE.md`):
+
+```bash
+scripts/backup/backup.sh               # needs DATABASE_URL, BACKUP_DIR, BACKUP_AGE_RECIPIENT; pg_dump 16+ and age
+scripts/backup/drill.sh                # backup, restore into a scratch database, compare row counts, drop the scratch database
 ```
 
 Demo sign-ins after seeding (development only): `admin@demo.agi.example`, `editor@demo.agi.example`, `student@demo.agi.example`, `pro@demo.agi.example`, password `demo-password-2026`. Staff two-factor secret `JBSWY3DPEHPK3PXP`. Mock payments: the last digit of the phone number picks the outcome (1 insufficient funds, 2 timeout, 3 wrong PIN, 4 duplicate, anything else succeeds). Messages land in `/api/dev/outbox`.

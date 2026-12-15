@@ -46,7 +46,7 @@ Law N° 058/2021 (Article 43) requires AGI, as controller, to notify NCSA **with
 1. Generate a new key: `openssl rand -base64 32`.
 2. Set `ENCRYPTION_KEY_PREVIOUS` to the old key and `ENCRYPTION_KEY` to the new one, then restart the API and the worker.
 3. Run `pnpm --filter @agi/api secrets:reencrypt` (in Docker: `node dist/tools/reencrypt-secrets.js`). It prints how many secrets it moved and never prints a secret. Run it again until it reports 0 re-encrypted and no failures.
-4. Remove `ENCRYPTION_KEY_PREVIOUS` and restart.
+4. Remove `ENCRYPTION_KEY_PREVIOUS` and restart. Keep the old key in the off-server store (D-30) for at least 30 days, until no backup made while it was current is left: a restore of such a backup needs it (`BACKUP-AND-RESTORE.md`).
 
 Losing the key without a copy means every staff member must set up two-factor again, so keep a copy outside the server (`[FOUNDER TO CONFIRM]` where).
 
@@ -59,7 +59,7 @@ Losing the key without a copy means every staff member must set up two-factor ag
 ## Outage
 
 1. Restart the containers (`docker compose restart api worker web` or the provider's equivalent).
-2. If the database is the problem, restore from the latest backup to a new instance, then switch over. Record how much data was lost.
+2. If the database is the problem, restore from the latest backup to a new instance, then switch over (steps in `BACKUP-AND-RESTORE.md`). Record how much data was lost.
 3. Post a short notice on AGI's social channels if the outage lasts more than 1 hour.
 
 ## After every severity 1 or 2 incident
