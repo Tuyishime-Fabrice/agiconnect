@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { detectNetwork } from '@agi/shared';
 import { t } from '@/i18n';
-import { Button, Input, LinkButton, cx } from './ui';
+import { Button, Input, LinkButton, btn, cx } from './ui';
 import { Icon } from './icons';
 import { call, useSubmit } from '@/lib/client-api';
 import { rwf } from '@/lib/format';
@@ -153,9 +153,10 @@ export function PaymentStatus({ initial, retryHref, doneHref }: { initial: Payme
         <div className="mt-6 grid gap-2">
           <LinkButton href={doneHref}>{t.member.payment.goHome}</LinkButton>
           {p.receiptNumber && (
-            <LinkButton href={`/api/receipts/${p.receiptNumber}`} variant="secondary">
+            // A plain link: the receipt is an API document, so the router must not prefetch it.
+            <a href={`/api/receipts/${p.receiptNumber}`} className={btn('secondary')}>
               {t.member.payment.viewReceipt}
-            </LinkButton>
+            </a>
           )}
         </div>
       </div>

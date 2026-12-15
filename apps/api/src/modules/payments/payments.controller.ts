@@ -1,5 +1,6 @@
 import { BadRequestException, Body, Controller, Get, Headers, HttpCode, NotFoundException, Param, ParseUUIDPipe, Post, Put, Query, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { sendDocument } from '../../infra/pdf.service';
 import { z } from 'zod';
 import { checkoutSchema, tierSchema, waiverCodeSchema } from '@agi/shared';
 import { Auth, ClientIp, Perm, Public, SkipCsrf } from '../../common/decorators';
@@ -29,12 +30,6 @@ const listSchema = z.object({
   q: z.string().max(120).optional(),
   page: z.coerce.number().int().min(1).default(1),
 });
-
-function sendPdf(res: Response, name: string, pdf: Buffer) {
-  res.setHeader('Content-Type', 'application/pdf');
-  res.setHeader('Content-Disposition', `inline; filename="${name}.pdf"`);
-  res.send(pdf);
-}
 
 @Controller()
 export class PaymentsController {
@@ -91,7 +86,7 @@ export class PaymentsController {
   async receipt(@Auth() auth: AuthContext, @Param('number') number: string, @Res() res: Response) {
     const staff = auth.permissions.has('payments.read') && auth.mfaVerified;
     const r = await this.receipts.pdfFor(auth, number.replace(/\.pdf$/, ''), staff);
-    sendPdf(res, r.number, r.pdf);
+    sendDocument(res, r.number, r.pdf);
   }
 
   // Admin

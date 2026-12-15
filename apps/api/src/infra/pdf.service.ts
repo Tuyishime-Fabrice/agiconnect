@@ -1,13 +1,35 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { existsSync, readdirSync, statSync } from 'node:fs';
+import type { Response } from 'express';
 import type { Browser } from 'playwright-core';
 import { config } from '../config';
+import { M } from '../i18n/messages';
 
 export function esc(s: unknown): string {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
-/** Renders HTML to PDF with a headless Chromium (receipts, certificates, CPD statements). */
+/** A rendered document: a PDF, or the same document as a printable web page when no browser is available. */
+export type RenderedDoc = { kind: 'pdf'; body: Buffer } | { kind: 'html'; body: string };
+
+/** Sends a rendered document. The printable page gets a locked-down policy: no scripts, no outside requests. */
+export function sendDocument(res: Response, name: string, doc: RenderedDoc) {
+  if (doc.kind === 'pdf') {
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="${name}.pdf"`);
+    res.send(doc.body);
+    return;
+  }
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox allow-modals");
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.send(doc.body);
+}
+
+/**
+ * Renders HTML to PDF with a headless Chromium (receipts, certificates, CPD statements).
+ * Hosts without a browser (for example a serverless demo) get the same document as a printable page instead of an error.
+ */
 @Injectable()
 export class PdfService implements OnModuleDestroy {
   private log = new Logger('Pdf');
@@ -41,13 +63,19 @@ export class PdfService implements OnModuleDestroy {
     return this.browser;
   }
 
-  async render(html: string, landscape = false): Promise<Buffer> {
-    const browser = await this.getBrowser();
+  async render(html: string, landscape = false): Promise<RenderedDoc> {
+    let browser: Browser;
+    try {
+      browser = await this.getBrowser();
+    } catch (e) {
+      this.log.warn(`No browser for PDFs, sending a printable page instead: ${(e as Error).message.split('\n')[0]}`);
+      return { kind: 'html', body: printable(html, landscape) };
+    }
     const page = await browser.newPage();
     try {
       await page.setContent(html, { waitUntil: 'load' });
       const pdf = await page.pdf({ format: 'A4', landscape, printBackground: true, margin: { top: '16mm', bottom: '16mm', left: '14mm', right: '14mm' } });
-      return Buffer.from(pdf);
+      return { kind: 'pdf', body: Buffer.from(pdf) };
     } finally {
       await page.close();
     }
@@ -56,6 +84,16 @@ export class PdfService implements OnModuleDestroy {
   async onModuleDestroy() {
     if (this.browser) await (await this.browser).close().catch(() => undefined);
   }
+}
+
+/** Adds a screen-only note and print page settings to a document meant for PDF. */
+function printable(html: string, landscape: boolean): string {
+  const css = `<style>@page { size: A4 ${landscape ? 'landscape' : 'portrait'}; margin: 16mm 14mm; }
+  @media screen { body { max-width: ${landscape ? '1000px' : '760px'}; margin: 24px auto; padding: 0 16px; } }
+  .print-note { background: #fdf3dc; color: #16213e; border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; font-size: 13px; }
+  @media print { .print-note { display: none; } }</style>`;
+  const note = `<p class="print-note">${esc(M.documents.printNote)}</p>`;
+  return html.replace('</head>', `${css}</head>`).replace(/<body([^>]*)>/, `<body$1>${note}`);
 }
 
 export const PDF_BASE_CSS = `

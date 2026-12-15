@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
+import { sendDocument } from '../../infra/pdf.service';
 import { z } from 'zod';
 import { Auth, ClientIp, Entitled, Perm, Public } from '../../common/decorators';
 import { ZodPipe } from '../../common/zod.pipe';
@@ -32,9 +33,7 @@ export class RecognitionController {
   @Get('certificates/:code/pdf')
   async certPdf(@Auth() auth: AuthContext, @Param('code') code: string, @Res() res: Response) {
     const r = await this.rec.certificatePdf(auth, code);
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `inline; filename="certificate-${r.code}.pdf"`);
-    res.send(r.pdf);
+    sendDocument(res, `certificate-${r.code}`, r.pdf);
   }
 
   @Get('me/cpd')
@@ -46,9 +45,7 @@ export class RecognitionController {
   @Get('me/cpd/statement')
   async cpdPdf(@Auth() auth: AuthContext, @Query('year') year: string | undefined, @Res() res: Response) {
     const pdf = await this.rec.cpdPdf(auth, year ? Number(year) : undefined);
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', 'inline; filename="cpd-statement.pdf"');
-    res.send(pdf);
+    sendDocument(res, 'cpd-statement', pdf);
   }
 
   @Get('me/points')
