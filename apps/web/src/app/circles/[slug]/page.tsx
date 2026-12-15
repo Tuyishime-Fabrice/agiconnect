@@ -67,7 +67,10 @@ export default async function Circle({ params }: { params: Promise<{ slug: strin
                 {date(c.startsOn)} {c.endsOn ? `, ${date(c.endsOn)}` : ''}
               </dd>
             </div>
-            <dd className="font-semibold">{s.seatsLeft(c.seatsLeft)}</dd>
+            <div>
+              <dt className="sr-only">{s.places}</dt>
+              <dd className="font-semibold">{s.seatsLeft(c.seatsLeft)}</dd>
+            </div>
           </dl>
           {c.myStatus && (
             <p className="mt-3">

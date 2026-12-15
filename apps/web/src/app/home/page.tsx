@@ -62,8 +62,8 @@ export default async function Home() {
       {d.completeness < 70 && (
         <Section title={h.firstSteps} className="mt-6">
           <Card>
-            <p className="mb-2 text-sm font-semibold">{h.completeness(d.completeness)}</p>
-            <div className="mb-4 h-2 rounded-full bg-slate-100" role="progressbar" aria-valuenow={d.completeness} aria-valuemin={0} aria-valuemax={100}>
+            <p id="completeness-label" className="mb-2 text-sm font-semibold">{h.completeness(d.completeness)}</p>
+            <div className="mb-4 h-2 rounded-full bg-slate-100" role="progressbar" aria-labelledby="completeness-label" aria-valuenow={d.completeness} aria-valuemin={0} aria-valuemax={100}>
               <div className="h-2 rounded-full bg-green-500" style={{ width: `${d.completeness}%` }} />
             </div>
             <ol className="space-y-2">

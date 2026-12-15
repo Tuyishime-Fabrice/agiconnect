@@ -88,6 +88,8 @@
   body { @apply bg-surface text-navy-500 antialiased; line-height: 1.5; }
   a { @apply text-blue-600 underline-offset-2; }
   a:hover { @apply underline; }
+  /* Links inside running text are underlined, so they do not rely on colour alone (WCAG 1.4.1). */
+  :where(p, dd, li > p) > a:not([class]) { @apply underline; }
   :focus-visible { outline: 3px solid var(--color-blue-500); outline-offset: 2px; }
   h1, h2, h3 { @apply text-navy-500; line-height: 1.25; }
   .tabular { font-variant-numeric: tabular-nums; }

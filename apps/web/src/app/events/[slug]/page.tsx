@@ -18,6 +18,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const [e, pillars, me] = await Promise.all([apiPage<EventDetail>(`/events/${slug}`), getPillars(), getMe()]);
   const s = t.pub.events;
   const past = new Date(e.endsAt).getTime() < Date.now();
+  const row = 'grid grid-cols-[20px_1fr] gap-x-2';
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
       <div>
@@ -49,28 +50,28 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       <aside className="lg:sticky lg:top-20 lg:self-start">
         <Card>
           <dl className="space-y-3 text-sm">
-            <div className="flex gap-2">
-              <Icon name="calendar" className="shrink-0 text-teal-600" />
-              <div>
-                <dt className="sr-only">{s.when}</dt>
-                <dd className="font-semibold">{s.range(dateTime(e.startsAt), time(e.endsAt))}</dd>
-                <dd className="text-slate-500">{s.kigaliTime}</dd>
-              </div>
+            <div className={row}>
+              <dt className="row-span-2">
+                <Icon name="calendar" className="text-teal-600" />
+                <span className="sr-only">{s.when}</span>
+              </dt>
+              <dd className="font-semibold">{s.range(dateTime(e.startsAt), time(e.endsAt))}</dd>
+              <dd className="text-slate-500">{s.kigaliTime}</dd>
             </div>
-            <div className="flex gap-2">
-              <Icon name="pin" className="shrink-0 text-teal-600" />
-              <div>
-                <dt className="sr-only">{s.where}</dt>
-                <dd>{e.venue ?? s.online}</dd>
-              </div>
+            <div className={row}>
+              <dt>
+                <Icon name="pin" className="text-teal-600" />
+                <span className="sr-only">{s.where}</span>
+              </dt>
+              <dd>{e.venue ?? s.online}</dd>
             </div>
-            <div className="flex gap-2">
-              <Icon name="receipt" className="shrink-0 text-teal-600" />
-              <div>
-                <dt className="sr-only">{s.price}</dt>
-                <dd className="tabular font-semibold">{e.priceRwf ? rwf(e.priceRwf) : t.common.free}</dd>
-                {e.seatsLeft != null && !past && <dd className="text-slate-500">{s.seatsLeft(e.seatsLeft)}</dd>}
-              </div>
+            <div className={row}>
+              <dt className="row-span-2">
+                <Icon name="receipt" className="text-teal-600" />
+                <span className="sr-only">{s.price}</span>
+              </dt>
+              <dd className="tabular font-semibold">{e.priceRwf ? rwf(e.priceRwf) : t.common.free}</dd>
+              {e.seatsLeft != null && !past && <dd className="text-slate-500">{s.seatsLeft(e.seatsLeft)}</dd>}
             </div>
           </dl>
           <div className="mt-4">

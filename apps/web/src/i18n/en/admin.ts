@@ -10,6 +10,7 @@ export const admin = {
     actions: 'Actions',
     status: 'Status',
     empty: 'Nothing here.',
+    tableRegion: 'Table (scroll sideways to see every column)',
     search: 'Search',
     exportCsv: 'Export CSV',
     open: 'Open',

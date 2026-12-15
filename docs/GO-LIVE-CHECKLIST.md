@@ -32,6 +32,6 @@ SRS 12.2 plus the build prompt's additions (Part 7). Every line needs a name and
 - [ ] Decide D-29 (HSTS for subdomains and preload) once every AGI subdomain serves HTTPS.
 - [ ] The seed's demo accounts are **not** loaded in production.
 - [ ] Usability test with 8 people repeated on staging; onboarding and join pass NFR-10.
-- [ ] Accessibility audit (automated and manual) on a sample of public, member and admin screens.
+- [ ] Manual accessibility audit (keyboard only, TalkBack on Android, 200% zoom) on a sample of public, member and admin screens. The automated axe-core scan of every screen already runs in CI and must stay green.
 - [ ] Load test (NFR-03).
 - [ ] CI green on the release commit: unit and API tests, type checks, bundle budget, Docker images, end-to-end journeys.

@@ -183,6 +183,8 @@ export const pub = {
     lockedBody: 'Upgrade to open this resource.',
     empty: 'Nothing here yet for these filters.',
     licence: 'Licence',
+    authors: 'Authors',
+    published: 'Published',
   },
   circles: {
     title: 'Circles',
@@ -193,6 +195,7 @@ export const pub = {
     seatsLeft: (n: number) => (n <= 0 ? 'Full: join the waiting list' : `${n} places left`),
     schedule: 'Schedule',
     dates: 'Dates',
+    places: 'Places',
     membersOnly: 'Circles are for members. Upgrade to join.',
     empty: 'No Circles are open right now. New ones start every few weeks.',
     motivation: 'Why do you want to join? (a sentence or two)',

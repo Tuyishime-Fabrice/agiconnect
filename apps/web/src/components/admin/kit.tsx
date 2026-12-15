@@ -113,10 +113,11 @@ export function SpecForm({ fields, initial, keep = [], submitLabel, onSubmit, on
 
 export type Column<T> = { label: string; render: (row: T) => ReactNode; className?: string };
 
-export function Table<T>({ rows, columns, rowKey, empty }: { rows: T[]; columns: Column<T>[]; rowKey: (r: T) => string; empty?: string }) {
+export function Table<T>({ rows, columns, rowKey, empty, label }: { rows: T[]; columns: Column<T>[]; rowKey: (r: T) => string; empty?: string; label?: string }) {
   if (!rows.length) return <p className="rounded-xl border border-dashed border-slate-200 bg-white p-6 text-center text-sm text-slate-500">{empty ?? t.admin.common.empty}</p>;
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-100 bg-white">
+    // Focusable and named, so keyboard users can scroll a wide table sideways (WCAG 2.1.1).
+    <div role="region" aria-label={label ?? t.admin.common.tableRegion} tabIndex={0} className="overflow-x-auto rounded-xl border border-slate-100 bg-white">
       <table className="w-full text-sm">
         <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
           <tr>

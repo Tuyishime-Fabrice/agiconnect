@@ -17,12 +17,23 @@ export default async function Resource({ params }: { params: Promise<{ slug: str
       </div>
       <PillarChips ids={r.pillarIds} pillars={pillars} />
       <dl className="mt-4 grid gap-1 text-sm text-slate-600">
-        {r.authors.length > 0 && <dd>{r.authors.join(', ')}</dd>}
-        {r.publishedOn && <dd>{date(r.publishedOn)}</dd>}
+        {r.authors.length > 0 && (
+          <div>
+            <dt className="sr-only">{l.authors}</dt>
+            <dd>{r.authors.join(', ')}</dd>
+          </div>
+        )}
+        {r.publishedOn && (
+          <div>
+            <dt className="sr-only">{l.published}</dt>
+            <dd>{date(r.publishedOn)}</dd>
+          </div>
+        )}
         {r.licence && (
-          <dd>
-            {l.licence}: {r.licence}
-          </dd>
+          <div className="flex gap-1">
+            <dt>{l.licence}:</dt>
+            <dd>{r.licence}</dd>
+          </div>
         )}
       </dl>
       <Card className="mt-6">

@@ -23,10 +23,11 @@ The session user asked for every phase to be completed without stopping at the a
 |---|---|
 | Shared rules unit tests | 7 pass |
 | API integration tests against a real PostgreSQL | 51 pass, including payment success, duplicate webhook, timeout, forged signature, idempotency, receipt numbering under concurrency, refund limits, two-factor and its replay protection, privacy and retention |
-| End-to-end journeys J1 to J10 at 360 px (Playwright) | 10 tests pass locally against the built API, worker and web app, covering every MVP journey (J4 is deferred to R2 and J6 is replaced by J10, see CHANGELOG-SCOPE); the same suite now runs in CI |
+| End-to-end journeys J1 to J10 at 360 px (Playwright) | 17 tests pass locally (the journeys, staff payment check, security headers and the accessibility scan) against the built API, worker and web app, covering every MVP journey (J4 is deferred to R2 and J6 is replaced by J10, see CHANGELOG-SCOPE); the same suite now runs in CI |
 | Type checks and production builds (API and web) | Pass |
 | Bundle budget | Pass (151 KB largest route) |
 | Docker images | Both build in CI; the API image migrated and served health checks; the web image served pages and proxied `/api` |
+| Accessibility (automated) | axe-core scan for WCAG 2.1 A and AA of every screen (75 pages, as a visitor, a member and an administrator) at 360 px: no violations; runs in CI |
 | Dash check | Pass |
 | Manual look | Every admin page screenshotted at 360 px with no console errors; detail pages checked at 1280 px |
 
@@ -37,6 +38,7 @@ The session user asked for every phase to be completed without stopping at the a
 - **Security**: secrets stored in the database (staff authenticator seeds) are encrypted with their own `ENCRYPTION_KEY`, no longer derived from the session secret. Keys can be rotated; secrets from earlier builds still open and are moved to the new key at sign-in or with `secrets:reencrypt` (ADR 0009).
 - **Security**: SVG logos are refused and every served upload carries a sandboxing Content-Security-Policy, because uploads are served from the app's own origin.
 - **Payments**: staff can press **Check with provider** on a payment to fetch its real status (lost webhooks, "I paid but nothing happened"). Pending payments are settled to match; closed ones are only flagged for reconciliation. Audited, with three tests.
+- **Accessibility**: the first full automated scan found 5 kinds of WCAG AA failure on 9 pages, all fixed: links in running text relied on colour alone, wide admin tables could not be scrolled with the keyboard, the event, Circle and library detail lists were not valid description lists, and the profile progress bar had no name.
 - **Accessibility**: admin forms that share a page no longer reuse the same field ids, which had left some inputs without a working label.
 - **Reliability**: the opportunity checklist uses functional state updates, so quick successive ticks are never lost.
 - **Privacy**: verification documents are deleted 90 days after the decision, as SRS 10.2 states (an earlier build used 30).
@@ -51,7 +53,7 @@ Email confirmed before signed-in features; second reviewer for trust level 3 opp
 1. Real payment, SMS and WhatsApp providers: waiting on the founder's choice and sandbox keys (D-06).
 2. Hosting in Rwanda and NCSA registration: open (D-07, ADR 0003).
 3. Attendance aggregation after 5 years (not needed until 2031) and moving certificate rendering to the worker for large events (CHANGELOG-SCOPE).
-4. Usability testing with 8 people, an accessibility audit, a penetration test, a load test and UAT.
+4. Usability testing with 8 people, a manual accessibility audit (keyboard and screen reader; the automated scan passes), a penetration test, a load test and UAT.
 
 ## Next steps for the founder
 

@@ -35,6 +35,8 @@ Shared components are in `apps/web/src/components/` (`ui.tsx` for buttons, field
 
 - WCAG 2.1 AA. Touch targets at least 44 by 44 px. Visible focus. A label on every input.
 - Respect `prefers-reduced-motion`.
+- Links inside running text are underlined (colour alone is not enough). Description lists (`dl`) hold only `dt` and `dd` pairs, optionally wrapped in a `div`; a visually hidden `dt` is fine when an icon carries the meaning. A progress bar is named with `aria-labelledby`. Admin tables sit in a named, focusable region so they can be scrolled sideways with the keyboard.
+- Every screen is scanned with axe-core for WCAG 2.1 A and AA at 360 px in CI (`packages/e2e/tests/accessibility.spec.ts`). A new page is added to that list when it is built. The scan does not replace keyboard and screen reader checks by a person.
 - First-load JavaScript under 170 KB gzip per route, checked in CI (`scripts/check-bundle.mjs`).
 - Design and test at 360 px first, then 1280 px.
 
