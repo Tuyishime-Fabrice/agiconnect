@@ -41,10 +41,11 @@ The demo accounts, their password and the staff two-factor secret are in this re
 ## Steps
 
 1. Create a PostgreSQL 16 database (for example Neon or Supabase from the Vercel Marketplace). Use its **pooled** connection string, because serverless functions open many short connections.
-2. From a trusted machine, prepare it once:
+2. From a trusted machine, prepare it once. Generate the `ENCRYPTION_KEY` of step 4 first and use the same value here: the seed encrypts the staff two-factor secrets with it, and staff cannot sign in if the keys differ.
    ```bash
-   cd apps/api && DATABASE_URL=<pooled url> npx prisma migrate deploy
-   DATABASE_URL=<url> SEED_DEMO=true pnpm --filter @agi/api db:seed
+   pnpm install && pnpm --filter @agi/shared build && pnpm --filter @agi/api build
+   cd apps/api && DATABASE_URL=<url> npx prisma migrate deploy
+   DATABASE_URL=<url> ENCRYPTION_KEY=<same key as in Vercel> SEED_DEMO=true pnpm db:seed
    ```
 3. In Vercel, import `Tuyishime-Fabrice/agiconnect` and leave the Root Directory at the repository root, so Vercel reads `/vercel.json`. Node.js 22.
 4. Environment variables (Project Settings):
