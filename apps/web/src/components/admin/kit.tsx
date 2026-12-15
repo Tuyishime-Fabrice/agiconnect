@@ -84,7 +84,7 @@ export function SpecForm({ fields, initial, keep = [], submitLabel, onSubmit, on
                     const arr = vals[f.name] as string[];
                     return (
                       <label key={o.value} className="flex min-h-9 items-center gap-2 text-sm">
-                        <input type="checkbox" className="size-5 shrink-0 accent-blue-500" checked={arr.includes(o.value)} onChange={(e) => set(f.name, e.target.checked ? [...arr, o.value] : arr.filter((x) => x !== o.value))} />
+                        <input type="checkbox" className="size-5 shrink-0 accent-navy-500" checked={arr.includes(o.value)} onChange={(e) => set(f.name, e.target.checked ? [...arr, o.value] : arr.filter((x) => x !== o.value))} />
                         {o.label}
                       </label>
                     );
@@ -114,25 +114,25 @@ export function SpecForm({ fields, initial, keep = [], submitLabel, onSubmit, on
 export type Column<T> = { label: string; render: (row: T) => ReactNode; className?: string };
 
 export function Table<T>({ rows, columns, rowKey, empty, label }: { rows: T[]; columns: Column<T>[]; rowKey: (r: T) => string; empty?: string; label?: string }) {
-  if (!rows.length) return <p className="rounded-xl border border-dashed border-slate-200 bg-white p-6 text-center text-sm text-slate-500">{empty ?? t.admin.common.empty}</p>;
+  if (!rows.length) return <p className="rounded-3xl border border-dashed border-navy-200 bg-white p-8 text-center text-sm text-slate-600">{empty ?? t.admin.common.empty}</p>;
   return (
     // Focusable and named, so keyboard users can scroll a wide table sideways (WCAG 2.1.1).
-    <div role="region" aria-label={label ?? t.admin.common.tableRegion} tabIndex={0} className="overflow-x-auto rounded-xl border border-slate-100 bg-white">
+    <div role="region" aria-label={label ?? t.admin.common.tableRegion} tabIndex={0} className="overflow-x-auto rounded-3xl border border-navy-100/70 bg-white">
       <table className="w-full text-sm">
-        <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+        <thead className="bg-paper text-left text-xs uppercase tracking-wide text-slate-600">
           <tr>
             {columns.map((c) => (
-              <th key={c.label} scope="col" className={cx('whitespace-nowrap px-3 py-2', c.className)}>
+              <th key={c.label} scope="col" className={cx('whitespace-nowrap px-4 py-3', c.className)}>
                 {c.label}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-navy-100/70">
           {rows.map((r) => (
-            <tr key={rowKey(r)} className="even:bg-surface">
+            <tr key={rowKey(r)} className="transition-colors even:bg-surface/60 hover:bg-gold-50">
               {columns.map((c) => (
-                <td key={c.label} className={cx('px-3 py-2 align-top', c.className)}>
+                <td key={c.label} className={cx('px-4 py-3 align-top', c.className)}>
                   {c.render(r)}
                 </td>
               ))}
@@ -156,7 +156,7 @@ export function ReasonAction({ label, variant = 'secondary', onConfirm, optional
       </Button>
     );
   return (
-    <div className="w-full rounded-lg border border-slate-200 bg-white p-3">
+    <div className="w-full rounded-3xl border border-navy-100 bg-white p-4">
       {error && <Alert tone="error">{error}</Alert>}
       <TextArea name="reason" label={t.admin.common.reason} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
       <div className="flex gap-2">
@@ -198,8 +198,8 @@ export function AdminHeader({ title, intro, actions }: { title: string; intro?: 
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold">{title}</h1>
-        {intro && <p className="mt-1 max-w-3xl text-sm text-slate-600">{intro}</p>}
+        <h1 className="display text-2xl sm:text-3xl">{title}</h1>
+        {intro && <p className="mt-2 max-w-3xl text-sm text-slate-600">{intro}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -247,7 +247,7 @@ export function Crud<T extends { id: string }>({
         </div>
       )}
       {editing && (
-        <div className="mb-6 rounded-xl border border-blue-100 bg-white p-4">
+        <div className="mb-6 rounded-3xl border-t-[6px] border-gold-500 bg-white p-5 shadow-[0_12px_32px_-24px_rgba(11,17,31,0.4)]">
           <SpecForm
             key={editing === 'new' ? 'new' : editing.id}
             fields={fields}
@@ -263,7 +263,7 @@ export function Crud<T extends { id: string }>({
               await reload();
             }}
           />
-          {editing !== 'new' && extra && <div className="mt-4 border-t border-slate-100 pt-4">{extra(editing, reload)}</div>}
+          {editing !== 'new' && extra && <div className="mt-4 border-t border-navy-100/70 pt-4">{extra(editing, reload)}</div>}
         </div>
       )}
       {!data ? (
@@ -295,7 +295,7 @@ export function UploadButton({ path, label, accept, onDone }: { path: string; la
   const [ok, setOk] = useState(false);
   return (
     <div>
-      <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 font-semibold text-navy-500 hover:bg-slate-50">
+      <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-navy-200 bg-white px-5 py-2 font-bold text-navy-500 hover:bg-paper">
         {busy ? t.common.loading : label}
         <input
           type="file"

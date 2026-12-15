@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { t } from '@/i18n';
-import { apiPage } from '@/lib/server-api';
-import { Card, Deadline, Empty, PageHeader, Section } from '@/components/ui';
+import { apiPage, getLowData } from '@/lib/server-api';
+import { Card, Deadline, Empty, Section } from '@/components/ui';
+import { PageHero } from '@/components/page-hero';
+import { Picture, pillarPhotos } from '@/components/brand';
 import { Icon } from '@/components/icons';
 import { date, dateTime } from '@/lib/format';
 import type { Pillar } from '@/lib/types';
@@ -16,25 +18,39 @@ interface PillarPage {
 
 export default async function PillarDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const d = await apiPage<PillarPage>(`/pillars/${slug}/page`);
+  const [d, lite] = await Promise.all([apiPage<PillarPage>(`/pillars/${slug}/page`), getLowData()]);
   const p = t.pub.pillars;
   return (
     <>
-      <div className="mb-6 flex items-start gap-4">
-        <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: `${d.pillar.colour}1A`, color: d.pillar.colour }}>
-          <Icon name={d.pillar.icon} size={30} />
-        </span>
-        <PageHeader title={d.pillar.name} intro={d.pillar.description} />
-      </div>
+      <PageHero
+        eyebrow={
+          <span className="inline-flex items-center gap-2">
+            <Icon name={d.pillar.icon} size={18} />
+            {t.pub.heroes.pillars.eyebrow}
+          </span>
+        }
+        title={d.pillar.name}
+        intro={d.pillar.description}
+        size="sm"
+        asideOnPhones={false}
+        aside={
+          !lite && pillarPhotos.has(d.pillar.slug) ? (
+            <div className="relative mx-auto max-w-sm" data-unmask>
+              <div className="arch absolute inset-x-6 bottom-0 top-8 bg-gold-500" aria-hidden="true" />
+              <Picture src={`/img/pillars/${d.pillar.slug}`} widths={[480, 800]} sizes="24rem" alt="" width={1200} height={900} className="arch relative block overflow-hidden" imgClassName="aspect-[4/5] w-full object-cover" />
+            </div>
+          ) : undefined
+        }
+      />
       {d.pillar.pathway?.length > 0 && (
         <Section title={p.pathway}>
-          <ol className="space-y-2">
+          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
             {d.pillar.pathway.map((s, i) => (
-              <Card as="li" key={s.id} className="flex gap-3">
-                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-navy-500 font-bold text-gold-500">{i + 1}</span>
+              <Card as="li" key={s.id} className="relative flex flex-col gap-3">
+                <span className="display inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-navy-500 text-gold-300">{i + 1}</span>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">{s.level}</p>
-                  <p className="font-semibold">{s.title}</p>
+                  <p className="eyebrow text-teal-700">{s.level}</p>
+                  <p className="mt-1 font-bold">{s.title}</p>
                 </div>
               </Card>
             ))}
@@ -72,9 +88,9 @@ export default async function PillarDetail({ params }: { params: Promise<{ slug:
 function List({ items }: { items: { href: string; title: string; meta: string }[] }) {
   if (!items.length) return <p className="text-sm text-slate-500">{t.common.none}</p>;
   return (
-    <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100 bg-white">
+    <ul className="divide-y divide-navy-100/70 overflow-hidden rounded-3xl border border-navy-100/70 bg-white">
       {items.map((i) => (
-        <li key={i.href} className="p-3">
+        <li key={i.href} className="p-4">
           <Link href={i.href} className="font-semibold">
             {i.title}
           </Link>

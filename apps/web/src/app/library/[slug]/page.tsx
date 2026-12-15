@@ -10,7 +10,7 @@ export default async function Resource({ params }: { params: Promise<{ slug: str
   const [r, pillars] = await Promise.all([apiPage<ResourceCard>(`/resources/${slug}`), getPillars()]);
   const l = t.pub.library;
   return (
-    <div className="max-w-3xl">
+    <div className="mx-auto max-w-3xl pt-2">
       <Badge tone="teal">{t.labels.resourceType[r.type] ?? r.type}</Badge>
       <div className="mt-2">
         <PageHeader title={r.title} intro={r.summary} />
@@ -36,7 +36,7 @@ export default async function Resource({ params }: { params: Promise<{ slug: str
           </div>
         )}
       </dl>
-      <Card className="mt-6">
+      <Card className="mt-8 border-l-[6px] border-l-gold-500">
         <OpenResource id={r.id} slug={r.slug} access={r.access} hasAudio={r.hasAudio} />
       </Card>
     </div>

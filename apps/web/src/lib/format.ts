@@ -27,3 +27,9 @@ export function hours(minutes: number): string {
   const h = Math.round((minutes / 60) * 10) / 10;
   return `${h} h`;
 }
+
+/** Day of the month and short month, in Kigali time, for calendar date blocks. */
+export function dayBlock(d: string | Date): { day: string; month: string } {
+  const parts = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: TZ }).formatToParts(new Date(d));
+  return { day: parts.find((p) => p.type === 'day')?.value ?? '', month: parts.find((p) => p.type === 'month')?.value ?? '' };
+}

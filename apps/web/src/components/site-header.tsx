@@ -24,12 +24,17 @@ const moreLinks = [
 ];
 const allPublic = [...leftLinks, ...rightLinks, ...moreLinks];
 
-const navLink = 'inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-white/90 no-underline hover:bg-white/10 hover:text-white hover:no-underline';
+const navLink =
+  'inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-white/90 no-underline hover:bg-white/10 hover:text-white hover:no-underline';
 const navLinkWide = navLink.replace('inline-flex ', 'hidden sm:inline-flex ');
 
 function Logo({ href }: { href: string }) {
   return (
-    <Link href={href} className="flex items-center gap-2 rounded-full text-white no-underline hover:no-underline" aria-label={t.common.brand}>
+    <Link
+      href={href}
+      className="flex items-center gap-2 rounded-full text-white no-underline hover:no-underline"
+      aria-label={t.common.brand}
+    >
       <Mark size={34} />
       <span className="font-display text-[15px] font-extrabold leading-none tracking-tight">
         AGI<span className="hidden font-semibold text-gold-400 min-[380px]:inline"> Community</span>
@@ -45,7 +50,11 @@ export function SiteHeader({ me, lowData, unread }: { me: Me | null; lowData: bo
       <div className="mx-auto max-w-6xl rounded-full border border-white/10 bg-ink/95 text-white shadow-[0_12px_40px_-18px_rgba(11,17,31,0.7)] backdrop-blur">
         {me ? <MemberBar me={me} lowData={lowData} unread={unread} /> : <PublicBar lowData={lowData} />}
       </div>
-      {lowData && <p className="mx-auto mt-2 max-w-6xl rounded-full bg-gold-500 px-4 py-1 text-center text-xs font-semibold text-navy-900">{t.common.lowDataOn}</p>}
+      {lowData && (
+        <p className="mx-auto mt-2 max-w-6xl rounded-full bg-gold-500 px-4 py-1 text-center text-xs font-semibold text-navy-900">
+          {t.common.lowDataOn}
+        </p>
+      )}
     </header>
   );
 }
@@ -88,12 +97,19 @@ function PublicBar({ lowData }: { lowData: boolean }) {
               <details className="group relative">
                 <summary className={`${navLink} cursor-pointer list-none gap-1`}>
                   {t.nav.more}
-                  <Icon name="chevron" size={16} className="rotate-90 transition-transform group-open:-rotate-90" />
+                  <Icon
+                    name="chevron"
+                    size={16}
+                    className="rotate-90 transition-transform group-open:-rotate-90"
+                  />
                 </summary>
                 <ul className="absolute right-0 top-12 w-60 rounded-3xl border border-white/10 bg-ink p-2 shadow-2xl">
                   {moreLinks.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} className="block rounded-2xl px-4 py-3 text-sm font-semibold text-white/90 no-underline hover:bg-white/10 hover:text-white hover:no-underline">
+                      <Link
+                        href={l.href}
+                        className="block rounded-2xl px-4 py-3 text-sm font-semibold text-white/90 no-underline hover:bg-white/10 hover:text-white hover:no-underline"
+                      >
                         {l.label}
                       </Link>
                     </li>
@@ -109,7 +125,10 @@ function PublicBar({ lowData }: { lowData: boolean }) {
         <Link href="/login" className={`${navLink} whitespace-nowrap`}>
           {t.common.signIn}
         </Link>
-        <Link href="/join" className="btn-pill btn-gold hidden !min-h-10 whitespace-nowrap !px-4 text-sm lg:inline-flex">
+        <Link
+          href="/join"
+          className="btn-pill btn-gold hidden !min-h-10 whitespace-nowrap !px-4 text-sm lg:inline-flex"
+        >
           {t.common.joinFree}
         </Link>
         <MobileMenu />
@@ -137,7 +156,10 @@ function MobileMenu() {
           <ul className="space-y-1">
             {allPublic.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="font-display block py-2 text-2xl font-bold text-white no-underline hover:text-gold-300 hover:no-underline">
+                <Link
+                  href={l.href}
+                  className="font-display block py-2 text-2xl font-bold text-white no-underline hover:text-gold-300 hover:no-underline"
+                >
                   {l.label}
                 </Link>
               </li>
@@ -170,7 +192,11 @@ function MemberBar({ me, lowData, unread }: { me: Me; lowData: boolean; unread: 
           aria-label={unread ? `${t.member.notifications.title} (${unread})` : t.member.notifications.title}
         >
           <Icon name="bell" size={22} />
-          {unread > 0 && <span className="absolute right-1.5 top-1.5 min-w-5 rounded-full bg-gold-500 px-1 text-center text-[11px] font-bold text-navy-900">{unread > 9 ? '9+' : unread}</span>}
+          {unread > 0 && (
+            <span className="absolute right-1.5 top-1.5 min-w-5 rounded-full bg-gold-500 px-1 text-center text-[11px] font-bold text-navy-900">
+              {unread > 9 ? '9+' : unread}
+            </span>
+          )}
         </Link>
         {me.isStaff && (
           <Link href="/admin" className={navLinkWide}>
@@ -184,7 +210,7 @@ function MemberBar({ me, lowData, unread }: { me: Me; lowData: boolean; unread: 
 }
 
 /** Gold footer with a large curved top. Navy text on gold. */
-export function SiteFooter() {
+export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
   const year = new Date().getFullYear();
   const cols: { title: string; links: [string, string][] }[] = [
     {
@@ -229,18 +255,22 @@ export function SiteFooter() {
             </div>
             <p className="mt-4 max-w-xs text-sm font-semibold">{t.common.tagline}</p>
             <p className="mt-2 text-sm">{t.nav.footer.company}</p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Link href="/join" className="btn-pill btn-navy !min-h-10 text-sm">
-                {t.common.joinFree}
-              </Link>
-              <Link href="/login" className="btn-pill btn-outline-navy !min-h-10 text-sm">
-                {t.common.signIn}
-              </Link>
-            </div>
+            {!signedIn && (
+              <div className="mt-5 flex flex-wrap gap-2">
+                <Link href="/join" className="btn-pill btn-navy !min-h-10 text-sm">
+                  {t.common.joinFree}
+                </Link>
+                <Link href="/login" className="btn-pill btn-outline-navy !min-h-10 text-sm">
+                  {t.common.signIn}
+                </Link>
+              </div>
+            )}
           </div>
           {cols.map((c) => (
             <nav key={c.title} aria-label={c.title}>
-              <h2 className="font-display text-sm font-extrabold uppercase tracking-wide text-navy-900">{c.title}</h2>
+              <h2 className="font-display text-sm font-extrabold uppercase tracking-wide text-navy-900">
+                {c.title}
+              </h2>
               <ul className="mt-3 space-y-2 text-sm">
                 {c.links.map(([h, l]) => (
                   <li key={h}>

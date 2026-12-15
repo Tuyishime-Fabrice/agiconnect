@@ -47,8 +47,10 @@ export function AdminNav({ permissions }: { permissions: string[] }) {
                 href={i.href}
                 aria-current={active ? 'page' : undefined}
                 className={cx(
-                  'block rounded-lg px-3 py-2 text-sm font-semibold no-underline hover:no-underline',
-                  active ? 'bg-navy-500 text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 lg:border-transparent lg:bg-transparent',
+                  'block rounded-full px-4 py-2 text-sm font-semibold no-underline transition-colors hover:no-underline',
+                  active
+                    ? 'bg-navy-500 text-white hover:text-white lg:bg-gold-500 lg:text-navy-900 lg:hover:text-navy-900'
+                    : 'border border-navy-100 bg-white text-slate-700 hover:bg-paper lg:border-transparent lg:bg-transparent lg:text-white/80 lg:hover:bg-white/10 lg:hover:text-white',
                 )}
               >
                 {i.label}

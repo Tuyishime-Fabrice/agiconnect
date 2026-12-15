@@ -1,6 +1,6 @@
 // AGI Connect service worker: offline page, cached static assets and recently viewed pages.
 // API responses are never cached here, so private data does not linger on shared phones.
-const VERSION = 'agi-v4'; // bump when cached pages or their headers change
+const VERSION = 'agi-v5'; // bump when cached pages or their headers change
 const OFFLINE = '/offline';
 const PRECACHE = [OFFLINE, '/mark.svg', '/icon-192.png'];
 

@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { t } from '@/i18n';
 import { apiOrNull } from '@/lib/server-api';
-import { Alert, Card, PageHeader } from '@/components/ui';
+import { Alert } from '@/components/ui';
+import { Star } from '@/components/brand';
 import { Icon } from '@/components/icons';
 import { date, hours } from '@/lib/format';
 
@@ -12,34 +13,44 @@ export default async function VerifyCode({ params }: { params: Promise<{ code: s
   const c = await apiOrNull<{ code: string; recipientName: string; title: string; kind: string; issuedAt: string; cpdMinutes: number | null; valid: boolean; revokedReason: string | null }>(`/verify/${encodeURIComponent(code)}`);
   const v = t.pub.verify;
   return (
-    <div className="max-w-xl">
-      <PageHeader title={v.title} />
+    <div className="mx-auto max-w-2xl pt-4">
+      <p className="eyebrow text-center text-teal-700">{t.pub.heroes.verify.eyebrow}</p>
+      <h1 className="display mb-8 mt-2 text-center text-3xl">{v.title}</h1>
       {!c ? (
         <Alert tone="error">{v.notFound}</Alert>
       ) : (
-        <Card>
-          <p className={c.valid ? 'flex items-center gap-2 text-lg font-bold text-green-700' : 'flex items-center gap-2 text-lg font-bold text-terracotta-700'}>
-            <Icon name={c.valid ? 'shield' : 'alert'} size={26} />
-            {c.valid ? v.valid : v.revoked}
-          </p>
-          <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-            <dt className="font-semibold">{v.issuedTo}</dt>
-            <dd>{c.recipientName}</dd>
-            <dt className="font-semibold">{v.for}</dt>
-            <dd>{c.title}</dd>
-            <dt className="font-semibold">{v.issued}</dt>
-            <dd>{date(c.issuedAt)}</dd>
+        <div className={`relative overflow-hidden rounded-[2rem] border-[6px] bg-white p-6 sm:p-10 ${c.valid ? 'border-gold-500' : 'border-terracotta-600'}`}>
+          <div className="flex flex-wrap items-center gap-4">
+            <span className={`inline-flex size-16 shrink-0 items-center justify-center rounded-full ${c.valid ? 'bg-green-500 text-white' : 'bg-terracotta-700 text-white'}`} aria-hidden="true">
+              <Icon name={c.valid ? 'shield' : 'alert'} size={32} />
+            </span>
+            <p className={`display text-xl sm:text-2xl ${c.valid ? 'text-green-700' : 'text-terracotta-700'}`}>{c.valid ? v.valid : v.revoked}</p>
+          </div>
+          <dl className="mt-8 grid gap-x-6 gap-y-4 border-t border-dashed border-navy-200 pt-6 sm:grid-cols-2">
+            <div>
+              <dt className="eyebrow text-slate-500">{v.issuedTo}</dt>
+              <dd className="display mt-1 text-lg">{c.recipientName}</dd>
+            </div>
+            <div>
+              <dt className="eyebrow text-slate-500">{v.for}</dt>
+              <dd className="mt-1 font-bold">{c.title}</dd>
+            </div>
+            <div>
+              <dt className="eyebrow text-slate-500">{v.issued}</dt>
+              <dd className="mt-1 font-semibold">{date(c.issuedAt)}</dd>
+            </div>
             {c.cpdMinutes ? (
-              <>
-                <dt className="font-semibold">{v.hours}</dt>
-                <dd>{hours(c.cpdMinutes)}</dd>
-              </>
+              <div>
+                <dt className="eyebrow text-slate-500">{v.hours}</dt>
+                <dd className="mt-1 font-semibold">{hours(c.cpdMinutes)}</dd>
+              </div>
             ) : null}
           </dl>
-          <p className="mt-4 font-mono text-sm text-slate-500">{c.code}</p>
-        </Card>
+          <p className="mt-6 font-mono text-sm tracking-widest text-slate-500">{c.code}</p>
+          <Star className="absolute right-6 top-6 size-8 text-gold-500" />
+        </div>
       )}
-      <p className="mt-4">
+      <p className="mt-6 text-center">
         <Link href="/verify">{v.check}</Link>
       </p>
     </div>

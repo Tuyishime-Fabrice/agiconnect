@@ -29,10 +29,13 @@ export default async function Circle({ params }: { params: Promise<{ slug: strin
   const s = t.pub.circles;
   const canJoin = !!me?.entitlements.includes('circles.join');
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+    <div className="grid gap-8 pt-2 lg:grid-cols-[1fr_360px]">
       <div>
+        <Link href="/circles" className="mb-5 inline-flex items-center gap-1 text-sm font-bold no-underline">
+          {t.pub.heroes.circles.eyebrow}
+        </Link>
         <PageHeader title={c.title} intro={c.topic} />
-        <div className="whitespace-pre-line leading-relaxed">{c.description}</div>
+        <div className="whitespace-pre-line rounded-[2rem] border border-navy-100/70 bg-white p-6 text-[1.0625rem] leading-relaxed sm:p-8">{c.description}</div>
         {c.lead && (
           <p className="mt-4">
             <span className="font-semibold">{c.lead.name}</span>
@@ -40,20 +43,25 @@ export default async function Circle({ params }: { params: Promise<{ slug: strin
           </p>
         )}
         {c.sessions.length > 0 && (
-          <ul className="mt-6 divide-y divide-slate-100 rounded-xl border border-slate-100 bg-white">
-            {c.sessions.map((x) => (
-              <li key={x.id} className="p-3">
+          <ol className="mt-8 space-y-3">
+            {c.sessions.map((x, n) => (
+              <li key={x.id} className="flex items-center gap-4 rounded-3xl border border-navy-100/70 bg-white p-4">
+                <span className="display inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-gold-500 text-navy-900" aria-hidden="true">
+                  {n + 1}
+                </span>
+                <div>
                 <Link href={`/events/${x.slug}`} className="font-semibold">
                   {x.title}
                 </Link>
                 <p className="text-sm text-slate-500">{dateTime(x.startsAt)}</p>
+                </div>
               </li>
             ))}
-          </ul>
+          </ol>
         )}
       </div>
-      <aside>
-        <Card>
+      <aside className="lg:sticky lg:top-24 lg:self-start">
+        <Card className="border-t-[6px] border-t-gold-500">
           <dl className="space-y-2 text-sm">
             {c.schedule && (
               <div>

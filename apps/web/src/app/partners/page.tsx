@@ -1,6 +1,7 @@
 import { t } from '@/i18n';
 import { api } from '@/lib/server-api';
-import { Card, Empty, LinkButton, PageHeader } from '@/components/ui';
+import { Card, Empty, LinkButton } from '@/components/ui';
+import { PageHero } from '@/components/page-hero';
 
 export const metadata = { title: 'Partners' };
 
@@ -9,11 +10,23 @@ export default async function Partners() {
   const p = t.pub.partners;
   return (
     <>
-      <PageHeader title={p.title} intro={p.intro} actions={<LinkButton href="/contact?topic=partnership" variant="secondary">{p.become}</LinkButton>} />
+      <PageHero
+        tone="gold"
+        eyebrow={t.pub.heroes.partners.eyebrow}
+        title={t.pub.heroes.partners.title}
+        highlight={t.pub.heroes.partners.highlight}
+        intro={p.intro}
+        size="sm"
+        actions={
+          <LinkButton href="/contact?topic=partnership" variant="navy">
+            {p.become}
+          </LinkButton>
+        }
+      />
       {list.length ? (
-        <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-4 md:grid-cols-4" data-stagger>
           {list.map((o) => (
-            <Card as="li" key={o.slug} className="flex flex-col items-center justify-center gap-2 text-center">
+            <Card as="li" key={o.slug} className="lift flex min-h-36 flex-col items-center justify-center gap-3 text-center">
               {o.logoUrl && <img src={o.logoUrl} alt="" className="keep h-12 w-auto" loading="lazy" />}
               {o.website ? (
                 <a href={o.website} rel="noopener noreferrer" className="font-semibold">

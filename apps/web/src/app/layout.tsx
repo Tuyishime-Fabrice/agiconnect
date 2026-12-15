@@ -27,7 +27,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const memberShell = !!me && me.onboarded;
   return (
     <html lang="en" className={[display.variable, body.variable, lowData ? 'low-data' : ''].filter(Boolean).join(' ')}>
-      <body className={memberShell ? 'pb-20 lg:pb-0 lg:pl-20' : undefined}>
+      <body className={memberShell ? 'pb-24 lg:pb-0 lg:pl-24' : undefined}>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:p-3">
           {t.common.skipToContent}
         </a>
@@ -39,7 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main id="main" className="mx-auto min-h-[60vh] max-w-6xl px-4 py-6 sm:py-8">
           {children}
         </main>
-        <SiteFooter />
+        <SiteFooter signedIn={!!me} />
         {memberShell && <MemberNav />}
         <ServiceWorker />
         {/* Scroll motion. Never in Lite mode: no animation code is downloaded there. */}

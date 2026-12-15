@@ -20,7 +20,7 @@ export default function AdminToday() {
       <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {data.tasks.map((task) => (
           <li key={task.key}>
-            <Link href={task.link} className="block rounded-xl border border-slate-100 bg-white p-4 no-underline shadow-sm hover:border-blue-200 hover:no-underline">
+            <Link href={task.link} className="block rounded-3xl border border-navy-100/70 bg-white p-4 no-underline shadow-sm hover:border-blue-200 hover:no-underline">
               <span className="block text-3xl font-bold text-navy-500">{task.count}</span>
               <span className="block text-sm font-semibold text-slate-700">{s.tasks[task.key] ?? task.key}</span>
               {!!task.overdue && (
@@ -34,7 +34,7 @@ export default function AdminToday() {
       </ul>
       {data.events.length > 0 && (
         <section className="mt-8">
-          <h2 className="mb-3 text-lg font-bold">{s.eventsTitle}</h2>
+          <h2 className="mb-3 display text-lg">{s.eventsTitle}</h2>
           <ul className="grid gap-2">
             {data.events.map((e) => {
               const low = e.capacity ? e._count.registrations / e.capacity < 0.3 : false;

@@ -3,6 +3,7 @@ import { apiPage, getMe, getPillars } from '@/lib/server-api';
 import { Alert, Badge, Card, Deadline, PageHeader, PillarChips, TrustBadge } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { OppActions, OutcomeForm, ReportForm } from './actions';
+import Link from 'next/link';
 import type { OpportunityCard } from '@/lib/types';
 
 interface Detail extends OpportunityCard {
@@ -30,9 +31,16 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
   const s = t.pub.opps;
   const deadlinePassed = o.closed;
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+    <div className="grid gap-8 pt-2 lg:grid-cols-[1fr_360px]">
       <article>
-        <div className="mb-2 flex flex-wrap gap-2">
+        <Link href="/opportunities" className="mb-5 inline-flex items-center gap-1 text-sm font-bold no-underline">
+          <Icon name="chevron" size={16} className="rotate-180" />
+          {t.pub.heroes.opps.eyebrow}
+        </Link>
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <span className="font-display mr-1 inline-flex size-11 items-center justify-center rounded-full bg-navy-500 text-sm font-extrabold text-gold-300" aria-hidden="true">
+            {o.organisationName.slice(0, 1).toUpperCase()}
+          </span>
           <Badge tone="blue">{t.labels.opportunityType[o.type] ?? o.type}</Badge>
           <Badge>{t.labels.level[o.level] ?? o.level}</Badge>
           {o.remote && <Badge tone="teal">{t.common.remote}</Badge>}
@@ -43,16 +51,16 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
             <Alert tone="warn">{s.closedNote}</Alert>
           </div>
         )}
-        <div className="mb-4 flex flex-col gap-2">
+        <div className="mb-6 flex flex-col gap-2 rounded-3xl bg-white p-5">
           <Deadline deadline={o.deadline} rolling={o.rolling} />
           <TrustBadge level={o.sourceTrustLevel} verifiedAt={o.verifiedAt} />
           <PillarChips ids={o.pillarIds} pillars={pillars} />
         </div>
-        <h2 className="mb-2 mt-6 text-lg font-bold">{s.description}</h2>
-        <div className="whitespace-pre-line leading-relaxed">{o.description}</div>
+        <h2 className="display mb-3 mt-8 text-lg">{s.description}</h2>
+        <div className="whitespace-pre-line text-[1.0625rem] leading-relaxed">{o.description}</div>
         {o.eligibility && (
           <>
-            <h2 className="mb-2 mt-6 text-lg font-bold">{s.eligibility}</h2>
+            <h2 className="display mb-3 mt-8 text-lg">{s.eligibility}</h2>
             <div className="whitespace-pre-line leading-relaxed">{o.eligibility}</div>
           </>
         )}
@@ -63,7 +71,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
           </p>
         )}
         {o.verification.length > 0 && (
-          <section className="mt-8 rounded-xl border border-green-100 bg-green-50 p-4">
+          <section className="mt-10 rounded-[2rem] border border-green-100 bg-green-50 p-6">
             <h2 className="mb-2 flex items-center gap-2 font-bold">
               <Icon name="shield" className="text-green-700" />
               {s.checksTitle}
@@ -85,8 +93,8 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
         )}
         <div className="mt-8">{me && <ReportForm id={o.id} />}</div>
       </article>
-      <aside className="lg:sticky lg:top-20 lg:self-start">
-        <Card>
+      <aside className="lg:sticky lg:top-24 lg:self-start">
+        <Card className="border-t-[6px] border-t-gold-500">
           <OppActions o={{ id: o.id, slug: o.slug, saved: o.saved, officialUrl: o.officialUrl, closed: o.closed }} signedIn={!!me} />
         </Card>
       </aside>

@@ -116,7 +116,7 @@ function Feedback({ eventId }: { eventId: string }) {
   return (
     <form
       id="feedback"
-      className="border-t border-slate-100 pt-3"
+      className="border-t border-navy-100/70 pt-3"
       onSubmit={(ev) => {
         ev.preventDefault();
         const f = new FormData(ev.currentTarget);

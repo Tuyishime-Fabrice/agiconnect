@@ -21,13 +21,15 @@ export default async function Me() {
   const m = t.member.me;
   return (
     <div className="mx-auto max-w-2xl">
-      <div className="mb-6 flex items-center gap-4">
-        <Avatar name={`${me.firstName} ${me.lastName}`} url={me.photoUrl} size={64} />
-        <div>
-          <h1 className="text-2xl font-bold">
+      <div className="dark-section glow curve relative mb-6 flex items-center gap-4 overflow-hidden p-6 sm:p-8">
+        <span className="rounded-full bg-gold-500 p-1">
+          <Avatar name={`${me.firstName} ${me.lastName}`} url={me.photoUrl} size={72} />
+        </span>
+        <div className="min-w-0">
+          <h1 className="display truncate text-xl text-white sm:text-2xl">
             {me.firstName} {me.lastName}
           </h1>
-          <p className="text-sm text-slate-600">{me.email}</p>
+          <p className="mb-2 truncate text-sm text-white/75">{me.email}</p>
           {tier && <Badge tone={me.isPaid ? 'green' : 'neutral'}>{m.plan(tier.name)}</Badge>}
         </div>
       </div>
@@ -37,11 +39,13 @@ export default async function Me() {
         </LinkButton>
       )}
       {groups.map((g, i) => (
-        <ul key={i} className="mb-4 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-100 bg-white">
+        <ul key={i} className="mb-4 divide-y divide-navy-100/70 overflow-hidden rounded-3xl border border-navy-100/70 bg-white">
           {g.items.map(([key, href, icon]) => (
             <li key={key}>
-              <Link href={href} className="flex min-h-14 items-center gap-3 px-4 font-semibold text-navy-500 no-underline hover:bg-slate-50 hover:no-underline">
-                <Icon name={icon} className="text-teal-600" />
+              <Link href={href} className="group flex min-h-14 items-center gap-3 px-5 font-semibold text-navy-500 no-underline transition-colors hover:bg-paper hover:no-underline">
+                <span className="inline-flex size-9 items-center justify-center rounded-full bg-navy-50 text-teal-700 transition-colors group-hover:bg-gold-500 group-hover:text-navy-900">
+                  <Icon name={icon} size={18} />
+                </span>
                 {m.sections[key]}
                 <Icon name="chevron" size={18} className="ml-auto text-slate-400" />
               </Link>
@@ -49,7 +53,7 @@ export default async function Me() {
           ))}
         </ul>
       ))}
-      <SignOutButton className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-slate-200 bg-white font-semibold text-terracotta-700" />
+      <SignOutButton className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-navy-100 bg-white font-bold text-terracotta-700 hover:border-terracotta-600" />
     </div>
   );
 }

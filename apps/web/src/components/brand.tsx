@@ -104,3 +104,6 @@ export const pillarAccent: Record<string, string> = {
   opportunities: 'var(--color-green-500)',
   'knowledge-research': 'var(--color-blue-500)',
 };
+
+/** Pillars that have a photo in public/img/pillars (tools/images/process.py). A new pillar falls back to its icon. */
+export const pillarPhotos = new Set(Object.keys(pillarAccent));

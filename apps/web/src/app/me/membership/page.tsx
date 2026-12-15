@@ -41,7 +41,7 @@ export default async function MembershipPage() {
       </Card>
       <Section title={m.payments} className="mt-8">
         {d.payments.length ? (
-          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100 bg-white">
+          <ul className="divide-y divide-navy-100/70 rounded-3xl border border-navy-100/70 bg-white">
             {d.payments.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
                 <span className="tabular font-semibold">{rwf(p.amountRwf)}</span>
@@ -60,7 +60,7 @@ export default async function MembershipPage() {
         )}
       </Section>
       <Section title={m.history}>
-        <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100 bg-white text-sm">
+        <ul className="divide-y divide-navy-100/70 rounded-3xl border border-navy-100/70 bg-white text-sm">
           {d.history.map((h) => (
             <li key={h.id} className="flex flex-wrap gap-2 p-3">
               <span className="font-semibold">{h.tier}</span>

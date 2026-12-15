@@ -45,12 +45,12 @@ export function Wizard({ pillars, next }: { pillars: P[]; next: string }) {
     });
 
   return (
-    <div className="mx-auto max-w-xl">
-      <p className="text-sm font-semibold text-teal-700">{o.step(step + 1, 3)}</p>
-      <h1 className="mt-1 text-2xl font-bold">{o.title}</h1>
+    <div className="mx-auto max-w-xl rounded-[2rem] border border-navy-100/70 bg-white p-6 sm:p-10">
+      <p className="eyebrow text-teal-700">{o.step(step + 1, 3)}</p>
+      <h1 className="display mt-2 text-2xl sm:text-3xl">{o.title}</h1>
       <ol className="my-4 grid grid-cols-3 gap-2" aria-label={o.step(step + 1, 3)}>
         {o.steps.map((s, i) => (
-          <li key={s} className={cx('h-1.5 rounded-full', i <= step ? 'bg-blue-500' : 'bg-slate-200')}>
+          <li key={s} className={cx('h-2 rounded-full transition-colors', i <= step ? 'bg-gold-500' : 'bg-navy-100')}>
             <span className="sr-only">{s}</span>
           </li>
         ))}
@@ -69,7 +69,7 @@ export function Wizard({ pillars, next }: { pillars: P[]; next: string }) {
             {pillars.map((p) => {
               const on = chosen.includes(p.id);
               return (
-                <label key={p.id} className={cx('flex cursor-pointer items-center gap-3 rounded-xl border-2 bg-white p-3', on ? 'border-blue-500' : 'border-slate-100')}>
+                <label key={p.id} className={cx('flex cursor-pointer items-center gap-3 rounded-2xl border-2 bg-white p-3 transition-colors', on ? 'border-gold-500 bg-gold-50' : 'border-navy-100 hover:border-navy-300')}>
                   <input type="checkbox" className="sr-only" checked={on} onChange={() => setChosen(toggle(chosen, p.id, 2))} />
                   <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: `${p.colour}1A`, color: p.colour }}>
                     <Icon name={p.icon} />
@@ -78,7 +78,7 @@ export function Wizard({ pillars, next }: { pillars: P[]; next: string }) {
                     <span className="block font-bold">{p.name}</span>
                     <span className="block text-sm text-slate-600">{p.description}</span>
                   </span>
-                  {on && <Icon name="check" className="text-blue-600" />}
+                  {on && <span className="inline-flex size-7 items-center justify-center rounded-full bg-gold-500 text-navy-900"><Icon name="check" size={16} /></span>}
                 </label>
               );
             })}
@@ -98,7 +98,7 @@ export function Wizard({ pillars, next }: { pillars: P[]; next: string }) {
               {o.goals.map((g) => {
                 const on = goals.includes(g);
                 return (
-                  <button key={g} type="button" aria-pressed={on} onClick={() => setGoals(toggle(goals, g, 6))} className={cx('min-h-11 rounded-full border px-3 text-sm font-semibold', on ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white')}>
+                  <button key={g} type="button" aria-pressed={on} onClick={() => setGoals(toggle(goals, g, 6))} className={cx('min-h-11 rounded-full border-2 px-4 text-sm font-bold transition-colors', on ? 'border-gold-500 bg-gold-500 text-navy-900' : 'border-navy-100 bg-white hover:border-navy-300')}>
                     {g}
                   </button>
                 );
@@ -124,7 +124,7 @@ export function Wizard({ pillars, next }: { pillars: P[]; next: string }) {
 
       {step === 2 && (
         <div>
-          <h2 className="mb-3 text-lg font-bold">{o.introsTitle}</h2>
+          <h2 className="mb-3 display text-lg">{o.introsTitle}</h2>
           <Check name="intros" label={o.openToIntros} hint={o.openToIntrosHint} checked={intros} onChange={(e) => setIntros(e.target.checked)} />
           <Check name="directory" label={o.directoryVisible} checked={directory} onChange={(e) => setDirectory(e.target.checked)} />
           <Check name="wa" label={o.whatsapp} hint={o.whatsappHint} checked={wa} onChange={(e) => setWa(e.target.checked)} />

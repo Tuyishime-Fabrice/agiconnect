@@ -280,4 +280,19 @@ export const pub = {
   legal: {
     draftNote: 'This text is a draft and must be reviewed by a lawyer before launch.',
   },
+  // Opening bands of the public pages (components/page-hero.tsx). The highlight is the part on the gold block.
+  heroes: {
+    about: { eyebrow: 'About us' },
+    membership: { eyebrow: 'Membership', title: 'Start free. Grow when you are ready.', highlight: 'Grow', recommended: 'Recommended', faqEyebrow: 'Good to know' },
+    pillars: { eyebrow: 'Pillars', title: 'Choose the pillars that fit your work', highlight: 'fit your work', explore: 'Explore' },
+    events: { eyebrow: 'Events', title: 'Learn with people in your field', highlight: 'in your field', nextUp: 'Next up', allLabel: 'All events' },
+    opps: { eyebrow: 'Opportunities', title: 'Opportunities checked by a person', highlight: 'checked by a person', checks: 'What we check on every listing', points: ['The official website', 'The deadline', 'The organisation', 'Nobody asks you for a fee'] },
+    circles: { eyebrow: 'Circles', title: 'Learn together in a small Circle', highlight: 'small Circle', facts: ['8 to 15 members', '6 to 8 weeks', 'A certificate at 75% attendance'] },
+    library: { eyebrow: 'Library', title: 'Briefs, recordings and reports in one place', highlight: 'one place' },
+    news: { eyebrow: 'Insights', title: 'News and short reads from the community', highlight: 'short reads' },
+    partners: { eyebrow: 'Partners', title: 'Organisations that grow with us', highlight: 'grow with us' },
+    contact: { eyebrow: 'Contact', reply: 'We reply within two working days.' },
+    verify: { eyebrow: 'Certificates' },
+    legal: { eyebrow: 'Legal' },
+  },
 };

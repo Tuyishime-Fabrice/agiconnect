@@ -35,7 +35,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         <div className="flex items-center gap-4">
           <Avatar name={p.name} url={p.photoUrl} size={72} />
           <div>
-            <h1 className="text-2xl font-bold">{p.name}</h1>
+            <h1 className="display text-2xl">{p.name}</h1>
             <p className="text-slate-600">{[p.headline ?? p.jobTitle, p.organisation].filter(Boolean).join(', ')}</p>
             <p className="text-sm text-slate-500">{[p.city, p.country].filter(Boolean).join(', ')}</p>
           </div>

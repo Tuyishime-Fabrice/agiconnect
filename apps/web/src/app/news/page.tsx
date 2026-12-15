@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { t } from '@/i18n';
 import { api } from '@/lib/server-api';
-import { Card, Empty, PageHeader } from '@/components/ui';
+import { Empty, cx } from '@/components/ui';
+import { PageHero } from '@/components/page-hero';
+import { Icon } from '@/components/icons';
 import { date } from '@/lib/format';
 
 export const metadata = { title: 'Insights' };
@@ -9,19 +11,22 @@ export const metadata = { title: 'Insights' };
 export default async function News() {
   const list = await api<{ slug: string; title: string; summary: string | null; authorName: string | null; publishAt: string | null; createdAt: string }[]>('/news');
   const n = t.pub.news;
+  const h = t.pub.heroes.news;
   return (
     <>
-      <PageHeader title={n.title} intro={n.intro} />
+      <PageHero tone="light" eyebrow={h.eyebrow} title={h.title} highlight={h.highlight} intro={n.intro} size="sm" />
       {list.length ? (
-        <ul className="grid gap-3 md:grid-cols-2">
-          {list.map((a) => (
-            <Card as="li" key={a.slug}>
-              <p className="text-sm text-slate-500">{date(a.publishAt ?? a.createdAt)}</p>
-              <Link href={`/news/${a.slug}`} className="mt-1 block text-lg font-bold text-navy-500">
+        <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" data-stagger>
+          {list.map((a, i) => (
+            <li key={a.slug} className={cx('lift relative flex flex-col rounded-[2rem] p-6', i === 0 ? 'dark-section glow text-white/80 md:col-span-2 md:p-10' : 'border border-navy-100/70 bg-white')}>
+              <p className={cx('eyebrow', i === 0 ? 'text-gold-300' : 'text-teal-700')}>{date(a.publishAt ?? a.createdAt)}</p>
+              <Link href={`/news/${a.slug}`} className={cx('display mt-3 block leading-snug no-underline after:absolute after:inset-0 after:content-[\'\'] hover:underline', i === 0 ? 'text-2xl text-white hover:text-white sm:text-3xl' : 'text-lg text-navy-500')}>
                 {a.title}
               </Link>
-              {a.summary && <p className="mt-1 text-slate-600">{a.summary}</p>}
-            </Card>
+              {a.summary && <p className={cx('mt-3', i === 0 ? 'max-w-xl' : 'text-slate-600')}>{a.summary}</p>}
+              {a.authorName && <p className={cx('mt-auto pt-5 text-sm font-semibold', i === 0 ? 'text-white/70' : 'text-slate-500')}>{a.authorName}</p>}
+              <Icon name="chevron" size={22} className={cx('absolute bottom-6 right-6', i === 0 ? 'text-gold-300' : 'text-navy-500')} />
+            </li>
           ))}
         </ul>
       ) : (

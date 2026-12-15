@@ -2,9 +2,10 @@ import Link from 'next/link';
 import { t } from '@/i18n';
 import { api, requireMember } from '@/lib/server-api';
 import { Alert, Badge, Card, Deadline, Empty, LinkButton, Section } from '@/components/ui';
+import { PanelHero } from '@/components/page-hero';
 import { Reason } from '@/components/cards';
 import { Icon } from '@/components/icons';
-import { dateTime, rwf } from '@/lib/format';
+import { dateTime, dayBlock, rwf } from '@/lib/format';
 
 export const metadata = { title: 'Home' };
 
@@ -34,8 +35,19 @@ export default async function Home() {
   ];
   return (
     <>
-      <h1 className="text-2xl font-bold sm:text-3xl">{h.greeting(d.firstName)}</h1>
-      <div className="mt-4 space-y-3">
+      <PanelHero
+        eyebrow={t.common.tagline}
+        title={h.greeting(d.firstName)}
+        highlight={d.firstName}
+        actions={
+          !d.isPaid ? (
+            <LinkButton href="/membership">{h.upgrade}</LinkButton>
+          ) : (
+            <LinkButton href="/opportunities">{t.nav.member.opportunities}</LinkButton>
+          )
+        }
+      />
+      <div className="space-y-3">
         {!d.isPaid && (
           <Alert tone="info">
             {h.explorer} <Link href="/membership">{h.upgrade}</Link>
@@ -63,14 +75,14 @@ export default async function Home() {
         <Section title={h.firstSteps} className="mt-6">
           <Card>
             <p id="completeness-label" className="mb-2 text-sm font-semibold">{h.completeness(d.completeness)}</p>
-            <div className="mb-4 h-2 rounded-full bg-slate-100" role="progressbar" aria-labelledby="completeness-label" aria-valuenow={d.completeness} aria-valuemin={0} aria-valuemax={100}>
-              <div className="h-2 rounded-full bg-green-500" style={{ width: `${d.completeness}%` }} />
+            <div className="mb-5 h-3 rounded-full bg-navy-50" role="progressbar" aria-labelledby="completeness-label" aria-valuenow={d.completeness} aria-valuemin={0} aria-valuemax={100}>
+              <div className="h-3 rounded-full bg-gold-500" style={{ width: `${d.completeness}%` }} />
             </div>
             <ol className="space-y-2">
               {steps.map((s, i) => (
                 <li key={s.key}>
-                  <Link href={s.link} className="flex min-h-11 items-center gap-3 rounded-lg border border-slate-100 px-3 font-semibold text-navy-500 no-underline hover:bg-slate-50">
-                    <span className="inline-flex size-7 items-center justify-center rounded-full bg-navy-500 text-sm text-gold-500">{s.done ? <Icon name="check" size={16} /> : i + 1}</span>
+                  <Link href={s.link} className="flex min-h-12 items-center gap-3 rounded-2xl border border-navy-100 px-3 font-semibold text-navy-500 no-underline transition-colors hover:border-navy-300 hover:no-underline">
+                    <span className="inline-flex size-8 items-center justify-center rounded-full bg-navy-500 text-sm font-bold text-gold-300">{s.done ? <Icon name="check" size={16} /> : i + 1}</span>
                     {h.steps[s.key]}
                     <Icon name="chevron" size={18} className="ml-auto text-slate-400" />
                   </Link>
@@ -83,11 +95,11 @@ export default async function Home() {
 
       <Section title={h.oppsTitle} className="mt-6" action={<Link href="/opportunities">{t.common.seeAll}</Link>}>
         {d.opportunities.length ? (
-          <ul className="grid gap-3 md:grid-cols-3">
+          <ul className="grid gap-4 md:grid-cols-3" data-stagger>
             {d.opportunities.map((o) => (
-              <Card as="li" key={o.id} className="flex flex-col gap-2">
+              <Card as="li" key={o.id} className="lift relative flex flex-col gap-2">
                 <Badge tone="blue">{t.labels.opportunityType[o.type] ?? o.type}</Badge>
-                <Link href={`/opportunities/${o.slug}`} className="font-bold text-navy-500">
+                <Link href={`/opportunities/${o.slug}`} className="font-bold text-navy-500 after:absolute after:inset-0 after:content-['']">
                   {o.title}
                 </Link>
                 <p className="text-sm text-slate-600">{o.organisationName}</p>
@@ -103,11 +115,17 @@ export default async function Home() {
 
       <Section title={h.eventsTitle} action={<Link href="/events">{t.common.seeAll}</Link>}>
         {d.events.length ? (
-          <ul className="grid gap-3 md:grid-cols-3">
+          <ul className="grid gap-4 md:grid-cols-3" data-stagger>
             {d.events.map((e) => (
-              <Card as="li" key={e.id} className="flex flex-col gap-2">
-                <Badge tone="teal">{t.labels.eventType[e.type] ?? e.type}</Badge>
-                <Link href={`/events/${e.slug}`} className="font-bold text-navy-500">
+              <Card as="li" key={e.id} className="lift relative flex flex-col gap-2">
+                <span className="flex items-center gap-3">
+                  <span className="flex w-12 shrink-0 flex-col items-center rounded-2xl bg-gold-500 py-1.5 text-navy-900" aria-hidden="true">
+                    <span className="display text-lg leading-none">{dayBlock(e.startsAt).day}</span>
+                    <span className="text-[11px] font-bold uppercase">{dayBlock(e.startsAt).month}</span>
+                  </span>
+                  <Badge tone="teal">{t.labels.eventType[e.type] ?? e.type}</Badge>
+                </span>
+                <Link href={`/events/${e.slug}`} className="font-bold text-navy-500 after:absolute after:inset-0 after:content-['']">
                   {e.title}
                 </Link>
                 <p className="text-sm">
@@ -124,7 +142,7 @@ export default async function Home() {
 
       {d.circles.length > 0 && (
         <Section title={h.circlesTitle} action={<Link href="/circles">{t.common.seeAll}</Link>}>
-          <ul className="grid gap-3 md:grid-cols-3">
+          <ul className="grid gap-4 md:grid-cols-3">
             {d.circles.map((c) => (
               <Card as="li" key={c.slug}>
                 <Link href={`/circles/${c.slug}`} className="font-bold text-navy-500">
@@ -139,9 +157,9 @@ export default async function Home() {
 
       {d.resources.length > 0 && (
         <Section title={h.resourcesTitle} action={<Link href="/library">{t.common.seeAll}</Link>}>
-          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100 bg-white">
+          <ul className="divide-y divide-navy-100/70 overflow-hidden rounded-3xl border border-navy-100/70 bg-white">
             {d.resources.map((r) => (
-              <li key={r.slug} className="flex items-center gap-3 p-3">
+              <li key={r.slug} className="flex items-center gap-3 p-4">
                 <Icon name="book" className="text-teal-600" />
                 <Link href={`/library/${r.slug}`} className="font-semibold">
                   {r.title}

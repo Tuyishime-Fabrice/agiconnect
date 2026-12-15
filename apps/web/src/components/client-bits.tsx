@@ -54,13 +54,13 @@ export function MemberNav() {
   const path = usePathname();
   if (path.startsWith('/admin')) return null;
   return (
-    <nav aria-label="Member" className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:left-0 lg:right-auto lg:top-16 lg:w-20 lg:border-r lg:border-t-0">
-      <ul className="grid grid-cols-5 lg:grid-cols-1 lg:gap-2 lg:pt-4">
+    <nav aria-label="Member" className="fixed inset-x-2 bottom-2 z-30 rounded-[1.75rem] border border-white/10 bg-ink/95 p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_18px_40px_-18px_rgba(11,17,31,0.7)] backdrop-blur lg:bottom-auto lg:left-2 lg:right-auto lg:top-24 lg:w-[4.75rem] lg:pb-1">
+      <ul className="grid grid-cols-5 gap-1 lg:grid-cols-1">
         {memberItems.map((i) => {
           const active = path === i.href || (i.href !== '/home' && path.startsWith(i.href));
           return (
             <li key={i.href}>
-              <Link href={i.href} aria-current={active ? 'page' : undefined} className={cx('flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold no-underline hover:no-underline', active ? 'text-blue-600' : 'text-slate-500 hover:text-navy-500')}>
+              <Link href={i.href} aria-current={active ? 'page' : undefined} className={cx('flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-3xl text-[10px] font-semibold no-underline transition-colors hover:no-underline', active ? 'bg-gold-500 text-navy-900 hover:text-navy-900' : 'text-white/75 hover:bg-white/10 hover:text-white')}>
                 <Icon name={i.icon} size={22} />
                 {i.label}
               </Link>

@@ -14,7 +14,7 @@ export function PrivacyForm({ p }: { p: P }) {
   const [ok, setOk] = useState(false);
   return (
     <Card className="mb-6">
-      <h2 className="mb-3 text-lg font-bold">{s.visibilityTitle}</h2>
+      <h2 className="mb-3 display text-lg">{s.visibilityTitle}</h2>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -57,7 +57,7 @@ export function RequestForm() {
   const [ok, setOk] = useState(false);
   return (
     <Card className="mb-6">
-      <h2 className="mb-3 text-lg font-bold">{s.requestTitle}</h2>
+      <h2 className="mb-3 display text-lg">{s.requestTitle}</h2>
       {ok ? (
         <Alert tone="success">{s.requestSent}</Alert>
       ) : (
@@ -89,7 +89,7 @@ export function DeleteAccount() {
   const [confirm, setConfirm] = useState('');
   return (
     <Card className="border-terracotta-200">
-      <h2 className="text-lg font-bold text-terracotta-800">{s.deleteTitle}</h2>
+      <h2 className="display text-lg text-terracotta-800">{s.deleteTitle}</h2>
       <p className="mb-3 text-sm text-slate-600">{s.deleteBody}</p>
       <form
         onSubmit={(e) => {

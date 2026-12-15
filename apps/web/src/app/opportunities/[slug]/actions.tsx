@@ -114,7 +114,7 @@ export function ReportForm({ id }: { id: string }) {
         <legend className="mb-2 font-semibold">{s.reportReason}</legend>
         {s.reportReasons.map((r, i) => (
           <label key={r} className="flex min-h-10 items-center gap-2">
-            <input type="radio" name="reason" value={r} defaultChecked={i === 0} className="size-5 accent-blue-500" />
+            <input type="radio" name="reason" value={r} defaultChecked={i === 0} className="size-5 accent-navy-500" />
             {r}
           </label>
         ))}

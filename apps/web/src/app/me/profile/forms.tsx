@@ -91,7 +91,7 @@ export function ProfileForm({ p, pillars }: { p: Profile; pillars: { id: string;
         <div className="grid gap-1 sm:grid-cols-2">
           {pillars.map((x) => (
             <label key={x.id} className="flex min-h-10 items-center gap-2">
-              <input type="checkbox" name="pillarIds" value={x.id} defaultChecked={p.pillarIds.includes(x.id)} className="size-5 accent-blue-500" />
+              <input type="checkbox" name="pillarIds" value={x.id} defaultChecked={p.pillarIds.includes(x.id)} className="size-5 accent-navy-500" />
               {x.name}
             </label>
           ))}
@@ -172,7 +172,7 @@ export function MentorForm({ status, topics, cap }: { status: string; topics: st
   const { busy, error, run } = useSubmit();
   return (
     <Card className="mt-8">
-      <h2 className="text-lg font-bold">{s.mentorTitle}</h2>
+      <h2 className="display text-lg">{s.mentorTitle}</h2>
       {status !== 'none' && <p className="mt-1 font-semibold text-teal-700">{s.mentorStatus[status]}</p>}
       {(status === 'none' || status === 'rejected') && (
         <form

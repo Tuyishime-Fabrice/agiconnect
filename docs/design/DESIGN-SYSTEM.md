@@ -56,6 +56,14 @@ Every pillar has one colour **and** an icon, so colour is never the only signal.
 
 Shared components are in `apps/web/src/components/` (`ui.tsx` for buttons, fields, badges, cards and empty states; `admin/kit.tsx` for admin tables, forms and actions). Each has default, hover, focus, disabled, loading and error states; `/admin/design` shows them.
 
+Page frames (premium redesign):
+
+- `page-hero.tsx`: `PageHero` is the full-width curved hero of public list pages. It takes an eyebrow, a title with one highlighted word, an intro, actions and an `aside` for the page's own visual, so pages share a frame but not a layout. Tones: `dark`, `light`, `gold`. Set `asideOnPhones={false}` when the aside is decoration that would only push content down on a phone. `PanelHero` is the contained dark band used at the top of member pages.
+- `auth-card.tsx`: sign in, join and password pages. A calm split card: the form on the right, a dark brand panel on the left from 1024 px only.
+- `state-screen.tsx`: 404, error and offline screens, with suggested links. `app/loading.tsx` is the loading skeleton.
+- Detail pages (events, opportunities, Circles, library, news) use a back link, a plain title block and a sticky side panel for the main action. Forms, checkout, sign in and legal pages have no scroll motion.
+- Member pages use a floating dark navigation pill: at the bottom on phones, a left rail from 1024 px. Admin uses a dark rounded sidebar from 1024 px.
+
 ## Accessibility and performance rules
 
 - WCAG 2.1 AA. Touch targets at least 44 by 44 px. Visible focus. A label on every input.

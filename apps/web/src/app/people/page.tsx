@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { t } from '@/i18n';
 import { ApiError, api, getPillars, requireMember } from '@/lib/server-api';
-import { Badge, Card, Empty, PageHeader, Pager, PillarChips } from '@/components/ui';
+import { Badge, Card, Empty, Pager, PillarChips } from '@/components/ui';
+import { PanelHero } from '@/components/page-hero';
 import { FilterBar, FilterSelect } from '@/components/filters';
 import { Locked } from '@/components/locked';
 import type { Paged, Person } from '@/lib/types';
@@ -23,7 +24,7 @@ export default async function People({ searchParams }: { searchParams: Promise<R
     if (e instanceof ApiError && e.status === 403)
       return (
         <>
-          <PageHeader title={p.title} intro={p.intro} />
+          <PanelHero title={p.title} intro={p.intro} />
           <Locked title={p.locked} body={p.lockedBody} />
         </>
       );
@@ -32,25 +33,27 @@ export default async function People({ searchParams }: { searchParams: Promise<R
   const pillars = await getPillars();
   return (
     <>
-      <PageHeader title={p.title} intro={p.intro} />
+      <PanelHero title={p.title} intro={p.intro} />
       <FilterBar action="/people" clearHref="/people">
         <label className="block text-sm font-semibold sm:col-span-2">
           {p.search}
-          <input type="search" name="q" defaultValue={sp.q} className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 px-3 font-normal" />
+          <input type="search" name="q" defaultValue={sp.q} className="mt-1 block min-h-11 w-full rounded-full border border-navy-200 px-3 font-normal" />
         </label>
         <FilterSelect name="pillar" label={t.pub.opps.pillar} value={sp.pillar} options={pillars.map((x) => ({ value: x.id, label: x.name }))} />
         <label className="flex min-h-11 items-center gap-2 text-sm">
-          <input type="checkbox" name="openToIntros" value="true" defaultChecked={sp.openToIntros === 'true'} className="size-5 accent-blue-500" />
+          <input type="checkbox" name="openToIntros" value="true" defaultChecked={sp.openToIntros === 'true'} className="size-5 accent-navy-500" />
           {p.openOnly}
         </label>
       </FilterBar>
       {data.items.length ? (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
           {data.items.map((x) => (
-            <Card as="li" key={x.id} className="flex gap-3">
-              <Avatar name={x.name} url={x.photoUrl} />
+            <Card as="li" key={x.id} className="lift relative flex gap-4">
+              <span className="h-fit shrink-0 rounded-full bg-gold-500 p-0.5">
+                <Avatar name={x.name} url={x.photoUrl} />
+              </span>
               <div className="min-w-0 flex-1">
-                <Link href={`/people/${x.id}`} className="font-bold text-navy-500">
+                <Link href={`/people/${x.id}`} className="font-bold text-navy-500 after:absolute after:inset-0 after:content-['']">
                   {x.name}
                 </Link>
                 <p className="text-sm text-slate-600">{[x.headline ?? x.jobTitle, x.organisation].filter(Boolean).join(', ')}</p>

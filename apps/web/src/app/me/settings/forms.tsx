@@ -31,7 +31,7 @@ export function Preferences({ items }: { items: Item[] }) {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-navy-100/70">
             {cats.map((c) => (
               <tr key={c}>
                 <th scope="row" className="py-2 pr-2 text-left font-semibold">
@@ -44,7 +44,7 @@ export function Preferences({ items }: { items: Item[] }) {
                     <td key={ch} className="px-2 py-2 text-center">
                       <input
                         type="checkbox"
-                        className="size-6 accent-blue-500"
+                        className="size-6 accent-navy-500"
                         checked={i.enabled}
                         disabled={i.locked}
                         title={i.locked ? s.locked : undefined}
@@ -93,7 +93,7 @@ export function WhatsApp({ optedIn, phone, phoneVerified }: { optedIn: boolean; 
     });
   return (
     <Card className="mb-6">
-      <h2 className="mb-1 text-lg font-bold">{s.whatsappTitle}</h2>
+      <h2 className="mb-1 display text-lg">{s.whatsappTitle}</h2>
       <p className="mb-3 text-sm text-slate-600">{optedIn ? s.whatsappOn : s.whatsappOff}</p>
       {error && <Alert tone="error">{error}</Alert>}
       {optedIn ? (

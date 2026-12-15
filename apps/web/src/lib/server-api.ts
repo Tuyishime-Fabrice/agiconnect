@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect, notFound } from 'next/navigation';
 import type { Me } from './types';
@@ -48,12 +49,20 @@ export async function apiOrNull<T>(path: string): Promise<T | null> {
   }
 }
 
-export async function getMe(): Promise<Me | null> {
+/** The signed-in person, fetched once per request however many components ask. */
+export const getMe = cache(async (): Promise<Me | null> => {
   const jar = await cookies();
   if (!jar.get('agi_session')) return null;
   const r = await apiOrNull<{ user: Me | null }>('/auth/me');
   return r?.user ?? null;
-}
+});
+
+/** Lite mode: the visitor's own choice (cookie) first, then the account setting. Pages skip large images when on. */
+export const getLowData = cache(async (): Promise<boolean> => {
+  const pref = (await cookies()).get('agi_lowdata')?.value;
+  if (pref) return pref === '1';
+  return !!(await getMe())?.lowDataMode;
+});
 
 /** Member area guard: signed in, email verified and onboarded. */
 export async function requireMember(next: string): Promise<Me> {

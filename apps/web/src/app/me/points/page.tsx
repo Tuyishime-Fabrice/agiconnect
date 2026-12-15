@@ -14,7 +14,7 @@ export default async function Points() {
       <PageHeader title={p.title} intro={p.intro} />
       <Stat label={p.title} value={p.total(d.total)} />
       {d.recent.length ? (
-        <ul className="mt-6 divide-y divide-slate-100 rounded-xl border border-slate-100 bg-white text-sm">
+        <ul className="mt-6 divide-y divide-navy-100/70 rounded-3xl border border-navy-100/70 bg-white text-sm">
           {d.recent.map((r) => (
             <li key={r.id} className="flex gap-3 p-3">
               <span className="text-slate-500">{date(r.createdAt)}</span>

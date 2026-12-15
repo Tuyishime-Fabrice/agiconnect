@@ -1,7 +1,23 @@
 'use client';
 import { t } from '@/i18n';
-import { Button, Empty } from '@/components/ui';
+import { StateScreen } from '@/components/state-screen';
 
 export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
-  return <Empty icon="alert" title={t.common.errorGeneric} action={<Button onClick={reset}>{t.common.retry}</Button>} />;
+  return (
+    <StateScreen
+      code={t.common.errorCode}
+      icon="alert"
+      title={t.common.errorGeneric}
+      actions={
+        <>
+          <button type="button" onClick={reset} className="btn-pill btn-gold">
+            {t.common.retry}
+          </button>
+          <a href="/" className="btn-pill btn-outline-light">
+            {t.common.goHome}
+          </a>
+        </>
+      }
+    />
+  );
 }

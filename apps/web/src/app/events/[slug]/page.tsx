@@ -2,7 +2,8 @@ import { t } from '@/i18n';
 import { apiPage, getMe, getPillars } from '@/lib/server-api';
 import { Alert, Badge, Card, PageHeader, PillarChips } from '@/components/ui';
 import { Icon } from '@/components/icons';
-import { dateTime, hours, rwf, time } from '@/lib/format';
+import { dateTime, dayBlock, hours, rwf, time } from '@/lib/format';
+import Link from 'next/link';
 import { EventActions } from './actions';
 import type { EventDetail } from '@/lib/types';
 
@@ -18,12 +19,21 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const [e, pillars, me] = await Promise.all([apiPage<EventDetail>(`/events/${slug}`), getPillars(), getMe()]);
   const s = t.pub.events;
   const past = new Date(e.endsAt).getTime() < Date.now();
-  const row = 'grid grid-cols-[20px_1fr] gap-x-2';
+  const row = 'grid grid-cols-[20px_1fr] gap-x-3';
+  const d = dayBlock(e.startsAt);
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+    <div className="grid gap-8 pt-2 lg:grid-cols-[1fr_380px]">
       <div>
-        {e.coverUrl && <img src={e.coverUrl} alt="" className="mb-4 aspect-[2/1] w-full rounded-xl object-cover" loading="lazy" />}
-        <div className="mb-2 flex flex-wrap gap-2">
+        <Link href="/events" className="mb-5 inline-flex items-center gap-1 text-sm font-bold no-underline">
+          <Icon name="chevron" size={16} className="rotate-180" />
+          {t.pub.heroes.events.allLabel}
+        </Link>
+        {e.coverUrl && <img src={e.coverUrl} alt="" className="mb-6 aspect-[2/1] w-full rounded-[2rem] object-cover" loading="lazy" />}
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <span className="display mr-1 inline-flex items-baseline gap-1 rounded-2xl bg-gold-500 px-3 py-1.5 text-navy-900" aria-hidden="true">
+            {d.day}
+            <span className="text-xs font-bold uppercase">{d.month}</span>
+          </span>
           <Badge tone="teal">{t.labels.eventType[e.type]}</Badge>
           {e.audience === 'members' && <Badge tone="navy">{s.membersOnly}</Badge>}
           {e.cpdMinutes > 0 && <Badge tone="green">{s.cpd(hours(e.cpdMinutes))}</Badge>}
@@ -31,13 +41,16 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         <PageHeader title={e.title} intro={e.summary} />
         {e.status === 'cancelled' && <Alert tone="error">{s.cancelled}</Alert>}
         <PillarChips ids={e.pillarIds} pillars={pillars} />
-        <div className="mt-6 whitespace-pre-line text-base leading-relaxed">{e.description}</div>
+        <div className="mt-8 whitespace-pre-line rounded-[2rem] border border-navy-100/70 bg-white p-6 text-[1.0625rem] leading-relaxed sm:p-8">{e.description}</div>
         {e.speakers.length > 0 && (
           <section className="mt-8">
-            <h2 className="mb-3 text-xl font-bold">{s.speakers}</h2>
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <h2 className="display mb-4 text-xl">{s.speakers}</h2>
+            <ul className="grid gap-4 sm:grid-cols-2">
               {e.speakers.map((sp) => (
                 <Card as="li" key={sp.name}>
+                  <span className="display mb-3 inline-flex size-12 items-center justify-center rounded-full bg-navy-500 text-gold-300" aria-hidden="true">
+                    {sp.name.slice(0, 1)}
+                  </span>
                   <p className="font-bold">{sp.name}</p>
                   {sp.title && <p className="text-sm text-slate-600">{sp.title}</p>}
                   {sp.bio && <p className="mt-2 text-sm">{sp.bio}</p>}
@@ -47,16 +60,16 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           </section>
         )}
       </div>
-      <aside className="lg:sticky lg:top-20 lg:self-start">
-        <Card>
-          <dl className="space-y-3 text-sm">
+      <aside className="lg:sticky lg:top-24 lg:self-start">
+        <Card className="overflow-hidden !p-0">
+          <dl className="dark-section space-y-4 p-6 text-sm text-white/85 [&_svg]:text-gold-300">
             <div className={row}>
               <dt className="row-span-2">
                 <Icon name="calendar" className="text-teal-600" />
                 <span className="sr-only">{s.when}</span>
               </dt>
               <dd className="font-semibold">{s.range(dateTime(e.startsAt), time(e.endsAt))}</dd>
-              <dd className="text-slate-500">{s.kigaliTime}</dd>
+              <dd className="text-white/65">{s.kigaliTime}</dd>
             </div>
             <div className={row}>
               <dt>
@@ -70,11 +83,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 <Icon name="receipt" className="text-teal-600" />
                 <span className="sr-only">{s.price}</span>
               </dt>
-              <dd className="tabular font-semibold">{e.priceRwf ? rwf(e.priceRwf) : t.common.free}</dd>
-              {e.seatsLeft != null && !past && <dd className="text-slate-500">{s.seatsLeft(e.seatsLeft)}</dd>}
+              <dd className="tabular display text-lg text-white">{e.priceRwf ? rwf(e.priceRwf) : t.common.free}</dd>
+              {e.seatsLeft != null && !past && <dd className="text-white/65">{s.seatsLeft(e.seatsLeft)}</dd>}
             </div>
           </dl>
-          <div className="mt-4">
+          <div className="relative border-t-2 border-dashed border-navy-200 p-6">
             <EventActions e={e} signedIn={!!me} past={past} phone={me?.phone ?? null} />
           </div>
         </Card>

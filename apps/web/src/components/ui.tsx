@@ -9,14 +9,15 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'navy';
 const variants: Record<Variant, string> = {
-  primary: 'bg-blue-500 text-white hover:bg-blue-600 border-transparent',
-  navy: 'bg-navy-500 text-white hover:bg-navy-700 border-transparent',
-  secondary: 'bg-white text-navy-500 border-slate-200 hover:bg-slate-50',
+  // Gold buttons carry navy text (never gold text on white).
+  primary: 'bg-gold-500 text-navy-900 hover:bg-gold-400 hover:text-navy-900 border-transparent shadow-[0_8px_20px_-12px_rgba(232,163,23,0.9)]',
+  navy: 'bg-navy-500 text-white hover:bg-navy-700 hover:text-white border-transparent',
+  secondary: 'bg-white text-navy-500 border-navy-200 hover:border-navy-500 hover:text-navy-500',
   ghost: 'bg-transparent text-blue-600 border-transparent hover:bg-blue-50',
-  danger: 'bg-terracotta-700 text-white hover:bg-terracotta-800 border-transparent',
+  danger: 'bg-terracotta-700 text-white hover:bg-terracotta-800 hover:text-white border-transparent',
 };
 export const btn = (v: Variant = 'primary', extra = '') =>
-  cx('inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-base font-semibold no-underline transition-colors hover:no-underline disabled:cursor-not-allowed disabled:opacity-60', variants[v], extra);
+  cx('inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-[1.5px] px-5 py-2 text-base font-bold no-underline transition-[transform,background-color,border-color,color] duration-150 hover:no-underline active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100', variants[v], extra);
 
 export function Button({ variant = 'primary', busy, children, className, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; busy?: boolean }) {
   return (
@@ -36,16 +37,16 @@ export function LinkButton({ href, variant = 'primary', children, className }: {
 }
 
 export function Card({ children, className, as: As = 'div' }: { children: ReactNode; className?: string; as?: 'div' | 'li' | 'section' | 'article' }) {
-  return <As className={cx('rounded-xl border border-slate-100 bg-white p-4 shadow-[0_1px_2px_rgba(22,33,62,0.06)]', className)}>{children}</As>;
+  return <As className={cx('rounded-3xl border border-navy-100/70 bg-white p-5 shadow-[0_1px_2px_rgba(22,33,62,0.04),0_12px_32px_-24px_rgba(11,17,31,0.35)]', className)}>{children}</As>;
 }
 
 export function PageHeader({ title, intro, actions, eyebrow }: { title: string; intro?: ReactNode; actions?: ReactNode; eyebrow?: string }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div className="max-w-2xl">
-        {eyebrow && <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-teal-600">{eyebrow}</p>}
-        <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
-        {intro && <p className="mt-2 text-slate-500">{intro}</p>}
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="max-w-3xl">
+        {eyebrow && <p className="eyebrow mb-2 text-teal-700">{eyebrow}</p>}
+        <h1 className="display text-[1.6rem] sm:text-4xl">{title}</h1>
+        {intro && <p className="mt-3 text-lg text-slate-600">{intro}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>
@@ -56,7 +57,7 @@ export function Section({ title, action, children, className }: { title: string;
   return (
     <section className={cx('mb-8', className)}>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold sm:text-xl">{title}</h2>
+        <h2 className="display text-lg sm:text-xl">{title}</h2>
         {action}
       </div>
       {children}
@@ -77,7 +78,7 @@ const tones: Record<Tone, string> = {
 };
 export function Badge({ children, tone = 'neutral', icon }: { children: ReactNode; tone?: Tone; icon?: string }) {
   return (
-    <span className={cx('inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold', tones[tone])}>
+    <span className={cx('inline-flex w-fit items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold', tones[tone])}>
       {icon && <Icon name={icon} size={14} />}
       {children}
     </span>
@@ -86,7 +87,7 @@ export function Badge({ children, tone = 'neutral', icon }: { children: ReactNod
 
 export function PillarChip({ pillar }: { pillar: Pick<Pillar, 'name' | 'colour' | 'icon'> }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-xs font-semibold text-navy-500">
+    <span className="inline-flex items-center gap-1 rounded-full border border-navy-100 bg-white px-2.5 py-0.5 text-xs font-semibold text-navy-500">
       <span style={{ color: pillar.colour }}>
         <Icon name={pillar.icon} size={14} />
       </span>
@@ -133,13 +134,13 @@ export function Deadline({ deadline, rolling }: { deadline: string | null; rolli
 
 export function Empty({ title, body, action, icon = 'info' }: { title: string; body?: ReactNode; action?: ReactNode; icon?: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-200 bg-white p-6 text-center">
-      <span className="mx-auto mb-2 inline-flex size-10 items-center justify-center rounded-full bg-blue-50 text-blue-600">
-        <Icon name={icon} />
+    <div className="rounded-3xl border border-dashed border-navy-200 bg-white/70 px-6 py-10 text-center">
+      <span className="mx-auto mb-3 inline-flex size-14 items-center justify-center rounded-full bg-gold-500 text-navy-900">
+        <Icon name={icon} size={26} />
       </span>
-      <p className="font-semibold">{title}</p>
-      {body && <p className="mt-1 text-sm text-slate-500">{body}</p>}
-      {action && <div className="mt-4">{action}</div>}
+      <p className="display mx-auto max-w-md text-lg">{title}</p>
+      {body && <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">{body}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
@@ -153,7 +154,7 @@ export function Alert({ tone = 'info', title, children }: { tone?: 'info' | 'suc
   }[tone];
   const icon = { info: 'info', success: 'check', error: 'alert', warn: 'alert' }[tone];
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={cx('flex gap-3 rounded-lg border p-3 text-sm', c)}>
+    <div role={tone === 'error' ? 'alert' : 'status'} className={cx('flex gap-3 rounded-2xl border p-4 text-sm', c)}>
       <Icon name={icon} className="mt-0.5 shrink-0" />
       <div>
         {title && <p className="font-semibold">{title}</p>}
@@ -163,7 +164,7 @@ export function Alert({ tone = 'info', title, children }: { tone?: 'info' | 'suc
   );
 }
 
-const inputCls = 'block w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-navy-500 placeholder:text-slate-400 focus:border-blue-500 aria-[invalid=true]:border-terracotta-600';
+const inputCls = 'block w-full min-h-12 rounded-2xl border border-navy-200 bg-white px-4 py-2.5 text-base text-navy-500 placeholder:text-slate-400 transition-colors hover:border-navy-300 focus:border-blue-500 aria-[invalid=true]:border-terracotta-600';
 
 export function Field({ label, hint, error, children, id }: { label: string; hint?: ReactNode; error?: string; children: ReactNode; id: string }) {
   return (
@@ -223,7 +224,7 @@ export function Check({ label, hint, name, id, ...rest }: InputHTMLAttributes<HT
   const fid = id ?? `f-${name}`;
   return (
     <div className="mb-3 flex gap-3">
-      <input id={fid} name={name} type="checkbox" className="mt-1 size-5 shrink-0 accent-blue-500" {...rest} />
+      <input id={fid} name={name} type="checkbox" className="mt-1 size-5 shrink-0 accent-navy-500" {...rest} />
       <label htmlFor={fid} className="text-base">
         {label}
         {hint && <span className="block text-sm text-slate-500">{hint}</span>}
@@ -234,9 +235,9 @@ export function Check({ label, hint, name, id, ...rest }: InputHTMLAttributes<HT
 
 export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: 'good' | 'bad' }) {
   return (
-    <div className="rounded-xl border border-slate-100 bg-white p-4">
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className="tabular mt-1 text-2xl font-bold">{value}</p>
+    <div className="rounded-3xl border border-navy-100/70 bg-white p-5">
+      <p className="text-sm font-semibold text-slate-500">{label}</p>
+      <p className="tabular display mt-1 text-2xl">{value}</p>
       {hint && <p className={cx('mt-1 text-xs font-semibold', tone === 'good' ? 'text-green-700' : tone === 'bad' ? 'text-terracotta-700' : 'text-slate-500')}>{hint}</p>}
     </div>
   );
@@ -245,13 +246,13 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
 export function Tabs({ items, current }: { items: { href: string; label: string }[]; current: string }) {
   return (
     <nav className="-mx-4 mb-6 overflow-x-auto px-4" aria-label="Sections">
-      <ul className="flex gap-1 border-b border-slate-200">
+      <ul className="flex w-max gap-1 rounded-full border border-navy-100 bg-white p-1">
         {items.map((i) => (
           <li key={i.href}>
             <Link
               href={i.href}
               aria-current={current === i.href ? 'page' : undefined}
-              className={cx('inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm font-semibold no-underline hover:no-underline', current === i.href ? 'border-blue-500 text-navy-500' : 'border-transparent text-slate-500 hover:text-navy-500')}
+              className={cx('inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-4 text-sm font-bold no-underline transition-colors hover:no-underline', current === i.href ? 'bg-navy-500 text-white hover:text-white' : 'text-slate-600 hover:bg-navy-50 hover:text-navy-500')}
             >
               {i.label}
             </Link>

@@ -10,7 +10,7 @@ export function InstitutionForm() {
   const [sent, setSent] = useState(false);
   return (
     <Card className="mb-4">
-      <h2 className="mb-3 text-lg font-bold">{v.instTitle}</h2>
+      <h2 className="mb-3 display text-lg">{v.instTitle}</h2>
       {sent ? (
         <Alert tone="success">{v.instSent}</Alert>
       ) : (
@@ -41,7 +41,7 @@ export function ProofForm() {
   const [sent, setSent] = useState(false);
   return (
     <Card>
-      <h2 className="mb-3 text-lg font-bold">{v.proofTitle}</h2>
+      <h2 className="mb-3 display text-lg">{v.proofTitle}</h2>
       {sent ? (
         <Alert tone="success">{v.uploaded}</Alert>
       ) : (

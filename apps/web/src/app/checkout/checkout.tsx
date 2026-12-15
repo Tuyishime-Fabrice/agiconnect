@@ -103,7 +103,7 @@ export function Checkout({ tier, phone }: { tier: string; phone: string | null }
               <dd>- {rwf(quote.creditRwf)}</dd>
             </div>
           )}
-          <div className="flex justify-between border-t border-slate-100 pt-2 text-lg font-bold">
+          <div className="display flex justify-between border-t border-dashed border-navy-200 pt-3 text-lg">
             <dt>{c.total}</dt>
             <dd>{rwf(quote.totalRwf)}</dd>
           </div>
@@ -111,14 +111,14 @@ export function Checkout({ tier, phone }: { tier: string; phone: string | null }
         <p className="mt-2 text-xs text-slate-500">{c.period(date(quote.startsAt), date(quote.endsAt))}</p>
         {c.mode[quote.mode] && <p className="mt-1 text-xs text-slate-500">{c.mode[quote.mode]}</p>}
       </Card>
-      <details className="rounded-xl border border-slate-100 bg-white p-3">
+      <details className="rounded-3xl border border-navy-100/70 bg-white p-4">
         <summary className="cursor-pointer text-sm font-semibold">{c.waiver}</summary>
         <div className="mt-3 flex gap-2">
           <input
             aria-label={c.waiver}
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
-            className="min-h-11 flex-1 rounded-lg border border-slate-300 px-3 font-mono uppercase"
+            className="min-h-11 min-w-0 flex-1 rounded-full border border-navy-200 px-4 font-mono uppercase"
             aria-invalid={!!codeError || undefined}
           />
           <Button type="button" variant="secondary" onClick={() => load(code)}>

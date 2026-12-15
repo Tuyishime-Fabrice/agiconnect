@@ -18,14 +18,14 @@ export default async function Privacy() {
       <PageHeader title={s.title} />
       <PrivacyForm p={p} />
       <Card className="mb-6">
-        <h2 className="text-lg font-bold">{s.exportTitle}</h2>
+        <h2 className="display text-lg">{s.exportTitle}</h2>
         <p className="mb-3 text-sm text-slate-600">{s.exportBody}</p>
         <a href="/api/me/data-export" className={btn('secondary')}>
           {s.export}
         </a>
       </Card>
       <Section title={s.consentsTitle}>
-        <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100 bg-white text-sm">
+        <ul className="divide-y divide-navy-100/70 rounded-3xl border border-navy-100/70 bg-white text-sm">
           {[...c.consents.map((x) => ({ k: x.id, label: x.purpose, granted: x.granted, at: x.createdAt })), ...c.channels.map((x, i) => ({ k: `ch${i}`, label: t.labels.channel[x.channel] ?? x.channel, granted: x.granted, at: x.createdAt }))].map((x) => (
             <li key={x.k} className="flex gap-2 p-3">
               <span className="flex-1">{x.label}</span>

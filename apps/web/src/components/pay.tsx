@@ -31,7 +31,7 @@ export function MoMoForm({ amount, defaultPhone, onPay, busy, fieldError, label 
         <legend className="mb-2 text-sm font-semibold">{t.member.checkout.method}</legend>
         <div className="grid grid-cols-2 gap-2">
           {(['mtn_momo', 'airtel_money'] as const).map((m) => (
-            <label key={m} className={cx('flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border-2 px-3 font-semibold', method === m ? 'border-blue-500 bg-blue-50' : 'border-slate-200 bg-white')}>
+            <label key={m} className={cx('flex min-h-14 cursor-pointer items-center gap-2 rounded-2xl border-2 px-4 font-bold transition-colors', method === m ? 'border-gold-500 bg-gold-50' : 'border-navy-100 bg-white hover:border-navy-300')}>
               <input
                 type="radio"
                 name="method"
@@ -41,7 +41,7 @@ export function MoMoForm({ amount, defaultPhone, onPay, busy, fieldError, label 
                   setTouched(true);
                   setMethod(m);
                 }}
-                className="accent-blue-500"
+                className="accent-navy-500"
               />
               {t.labels.method[m]}
             </label>
@@ -110,15 +110,15 @@ export function PaymentStatus({ initial, retryHref, doneHref }: { initial: Payme
     const left = new Date(p.expiresAt).getTime() - now;
     return (
       <div className="mx-auto max-w-md text-center" aria-live="polite">
-        <div className="mx-auto mb-4 flex size-20 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+        <div className="mx-auto mb-5 flex size-24 items-center justify-center rounded-full bg-gold-500 text-navy-900 ring-8 ring-gold-100">
           <Icon name="phone" size={40} />
         </div>
-        <h1 className="text-2xl font-bold">{t.member.payment.waitingTitle}</h1>
+        <h1 className="display text-2xl sm:text-3xl">{t.member.payment.waitingTitle}</h1>
         <p className="mt-2 text-slate-600">{t.member.payment.waitingBody}</p>
-        <p className="tabular mt-4 text-3xl font-bold">{rwf(p.amountRwf)}</p>
+        <p className="tabular display mt-5 text-3xl">{rwf(p.amountRwf)}</p>
         <p className="mt-1 text-sm text-slate-500">{t.labels.method[p.method]}</p>
         <p className="mt-4 inline-flex items-center gap-2 text-sm font-semibold">
-          <span className="size-4 animate-spin rounded-full border-2 border-blue-500 border-r-transparent" aria-hidden="true" />
+          <span className="size-4 animate-spin rounded-full border-2 border-gold-500 border-r-transparent" aria-hidden="true" />
           <span className="tabular">{t.member.payment.expiresIn(mmss(left))}</span>
         </p>
         <div className="mt-6">
@@ -144,10 +144,10 @@ export function PaymentStatus({ initial, retryHref, doneHref }: { initial: Payme
   if (p.status === 'successful') {
     return (
       <div className="mx-auto max-w-md text-center" role="status">
-        <div className="mx-auto mb-4 flex size-20 items-center justify-center rounded-full bg-green-50 text-green-600">
+        <div className="mx-auto mb-5 flex size-24 items-center justify-center rounded-full bg-green-500 text-white ring-8 ring-green-50">
           <Icon name="check" size={44} />
         </div>
-        <h1 className="text-2xl font-bold">{t.member.payment.successTitle}</h1>
+        <h1 className="display text-2xl sm:text-3xl">{t.member.payment.successTitle}</h1>
         <p className="mt-2 text-slate-600">{t.member.payment.successBody}</p>
         {p.purpose === 'membership' && <p className="mt-1 font-semibold text-green-700">{t.member.payment.successMembership}</p>}
         <div className="mt-6 grid gap-2">
@@ -164,10 +164,10 @@ export function PaymentStatus({ initial, retryHref, doneHref }: { initial: Payme
   const reason = p.status === 'expired' ? t.member.payment.expiredBody : (p.failureCode && t.member.payment.failedReasons[p.failureCode]) || p.failureReason || t.member.payment.failedReasons.declined;
   return (
     <div className="mx-auto max-w-md text-center" role="alert">
-      <div className="mx-auto mb-4 flex size-20 items-center justify-center rounded-full bg-terracotta-50 text-terracotta-700">
+      <div className="mx-auto mb-5 flex size-24 items-center justify-center rounded-full bg-terracotta-50 text-terracotta-700 ring-8 ring-terracotta-50/60">
         <Icon name="alert" size={40} />
       </div>
-      <h1 className="text-2xl font-bold">{p.status === 'expired' ? t.member.payment.expiredTitle : p.status.includes('refunded') ? t.member.payment.refunded : t.member.payment.failedTitle}</h1>
+      <h1 className="display text-2xl sm:text-3xl">{p.status === 'expired' ? t.member.payment.expiredTitle : p.status.includes('refunded') ? t.member.payment.refunded : t.member.payment.failedTitle}</h1>
       <p className="mt-2 text-slate-600">{reason}</p>
       <LinkButton href={retryHref} className="mt-6 w-full">
         {t.member.payment.tryAgain}

@@ -15,7 +15,7 @@ export default async function Notifications() {
     <div className="mx-auto max-w-2xl">
       <PageHeader title={n.title} actions={d.unread > 0 && <MarkAllRead />} />
       {d.items.length ? (
-        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-100 bg-white">
+        <ul className="divide-y divide-navy-100/70 overflow-hidden rounded-3xl border border-navy-100/70 bg-white">
           {d.items.map((x) => {
             const body = (
               <>
@@ -33,7 +33,7 @@ export default async function Notifications() {
             return (
               <li key={x.id} className={cx(!x.readAt && 'bg-blue-50/50')}>
                 {x.link ? (
-                  <Link href={x.link} className="block p-4 text-navy-500 no-underline hover:bg-slate-50 hover:no-underline">
+                  <Link href={x.link} className="block p-4 text-navy-500 no-underline hover:bg-paper hover:no-underline">
                     {body}
                   </Link>
                 ) : (

@@ -24,7 +24,7 @@ export default async function Receipts() {
               </th>
             </tr>
           </thead>
-          <tbody className="tabular divide-y divide-slate-100">
+          <tbody className="tabular divide-y divide-navy-100/70">
             {list.map((x) => (
               <tr key={x.id}>
                 <td className="p-3 font-mono">{x.number}</td>

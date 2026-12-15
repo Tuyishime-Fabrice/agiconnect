@@ -317,7 +317,21 @@ main:has([data-fullbleed]) + footer { margin-top: calc(var(--radius-section-lg) 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* The home page overlaps the floating header on its hero. */
-body:has([data-fullbleed]) > header { margin-bottom: -4.5rem; }
-@media (min-width: 40rem) { body:has([data-fullbleed]) > header { margin-bottom: -4.75rem; } }
+body:has([data-fullbleed]) > header, body:has(main > [data-hero]:first-child) > header { margin-bottom: -4.5rem; }
+@media (min-width: 40rem) { body:has([data-fullbleed]) > header, body:has(main > [data-hero]:first-child) > header { margin-bottom: -4.75rem; } }
+
+/* Page heroes (components/page-hero.tsx) run edge to edge from inside the centred main column, under the header. */
+.bleed { margin-inline: calc(50% - 50vw); }
+body { overflow-x: clip; }
+main:has(> [data-hero]:first-child) { padding-top: 0; }
+.hl-navy { background: var(--color-navy-500); color: #fff; }
+
+/* Split sign-in layout (components/auth-card.tsx). */
+.auth-art { background: radial-gradient(28rem 20rem at 80% 0%, rgb(232 163 23 / 0.22), transparent 70%), var(--color-ink); }
+
+/* Long-form reading (legal pages, articles, the About page). */
+.reading :where(h2) { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.01em; }
+
 .low-data .story-hero { padding-top: 8rem; }
+.low-data [data-hero] { padding-top: 10rem; }
 @media (min-width: 64rem) { .low-data .story-head { top: 9rem; } }

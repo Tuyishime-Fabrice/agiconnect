@@ -65,7 +65,7 @@ export default async function Certificates() {
       )}
       <Section title={c.cpdTitle} className="mt-8" action={<span className="text-sm font-semibold">{c.cpdTotal(cpd.totalHours)}</span>}>
         {cpd.entries.length ? (
-          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100 bg-white text-sm">
+          <ul className="divide-y divide-navy-100/70 rounded-3xl border border-navy-100/70 bg-white text-sm">
             {cpd.entries.map((e) => (
               <li key={e.id} className="flex gap-3 p-3">
                 <span className="text-slate-500">{date(e.occurredAt)}</span>
@@ -80,7 +80,7 @@ export default async function Certificates() {
         <form action="/api/me/cpd/statement" method="get" className="mt-4 flex flex-wrap items-end gap-2">
           <label className="text-sm font-semibold">
             {c.from}
-            <select name="year" defaultValue={String(year)} className="mt-1 block min-h-11 rounded-lg border border-slate-300 px-2">
+            <select name="year" defaultValue={String(year)} className="mt-1 block min-h-11 rounded-full border border-navy-200 px-2">
               {[year, year - 1, year - 2].map((y) => (
                 <option key={y}>{y}</option>
               ))}

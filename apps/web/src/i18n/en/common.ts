@@ -3,6 +3,15 @@ export const common = {
   brandShort: 'AGI Connect',
   tagline: 'Connecting Minds. Unlocking Opportunities. Advancing Africa.',
   skipToContent: 'Skip to main content',
+  // Brand panel beside the sign-in and join forms (wide screens). Only claims the product already makes.
+  authAside: {
+    title: 'Grow with people who build Africa’s economies',
+    points: ['Opportunities checked by a person before they appear', 'Practical events and small learning Circles', 'Free to join. Upgrade any time.'],
+  },
+  notFoundCode: '404',
+  errorCode: 'Error',
+  goBack: 'Go back',
+  findInstead: 'Try one of these instead',
   demoBanner: 'Demo site with test data. Payments are simulated and no money is taken. Please do not enter real personal details.',
   loading: 'Loading',
   save: 'Save',

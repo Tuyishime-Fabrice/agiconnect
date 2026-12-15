@@ -12,7 +12,7 @@ export function PasswordForm() {
   const [ok, setOk] = useState(false);
   return (
     <Card className="mb-6">
-      <h2 className="mb-3 text-lg font-bold">{s.password}</h2>
+      <h2 className="mb-3 display text-lg">{s.password}</h2>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -45,7 +45,7 @@ export function PhoneForm({ phone, verified }: { phone: string | null; verified:
   const { busy, error, fields, run } = useSubmit();
   return (
     <Card className="mb-6">
-      <h2 className="mb-3 text-lg font-bold">{s.phoneTitle}</h2>
+      <h2 className="mb-3 display text-lg">{s.phoneTitle}</h2>
       {verified && phone && <Alert tone="success">{s.phoneVerified(`+${phone}`)}</Alert>}
       {error && <Alert tone="error">{error}</Alert>}
       <form
@@ -87,7 +87,7 @@ export function Totp({ enabled }: { enabled: boolean }) {
   const { busy, error, run } = useSubmit();
   return (
     <Card className="mb-6">
-      <h2 className="mb-1 text-lg font-bold">{s.totpTitle}</h2>
+      <h2 className="mb-1 display text-lg">{s.totpTitle}</h2>
       <p className="mb-3 text-sm text-slate-600">{enabled ? s.totpOn : s.totpOff}</p>
       {error && <Alert tone="error">{error}</Alert>}
       {codes && (
@@ -158,8 +158,8 @@ export function Sessions({ list }: { list: { id: string; userAgent: string | nul
   const { busy, run } = useSubmit();
   return (
     <Card>
-      <h2 className="mb-3 text-lg font-bold">{s.sessionsTitle}</h2>
-      <ul className="divide-y divide-slate-100 text-sm">
+      <h2 className="mb-3 display text-lg">{s.sessionsTitle}</h2>
+      <ul className="divide-y divide-navy-100/70 text-sm">
         {list.map((x) => (
           <li key={x.id} className="flex flex-wrap items-center gap-2 py-2">
             <span className="min-w-0 flex-1">

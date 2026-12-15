@@ -9,10 +9,10 @@ const contrast = tokens.contrastOnWhite as Record<string, number>;
 export default function StyleGuide() {
   return (
     <>
-      <h1 className="text-2xl font-bold">{s.title}</h1>
+      <h1 className="display text-2xl">{s.title}</h1>
       <p className="mb-6 mt-1 text-sm text-slate-600">{s.intro}</p>
       <section className="mb-8">
-        <h2 className="mb-3 text-lg font-bold">{s.colours}</h2>
+        <h2 className="mb-3 display text-lg">{s.colours}</h2>
         <div className="grid gap-4">
           {Object.entries(colours).map(([name, ramp]) => (
             <div key={name}>
@@ -32,14 +32,14 @@ export default function StyleGuide() {
         </div>
       </section>
       <section className="mb-8">
-        <h2 className="mb-3 text-lg font-bold">{s.type}</h2>
+        <h2 className="mb-3 display text-lg">{s.type}</h2>
         {tokens.typeScalePx.map((px) => (
           <p key={px} style={{ fontSize: px }} className="leading-snug">{`${px}px ${t.common.tagline}`}</p>
         ))}
       </section>
       <section className="grid gap-4 md:grid-cols-2">
         <Card className="grid gap-3">
-          <h2 className="text-lg font-bold">{s.components}</h2>
+          <h2 className="display text-lg">{s.components}</h2>
           <div className="flex flex-wrap gap-2">
             {(['primary', 'secondary', 'navy', 'danger', 'ghost'] as const).map((v) => (
               <Button key={v} variant={v}>{v}</Button>
