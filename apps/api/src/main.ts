@@ -1,27 +1,27 @@
 import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
-import { Logger } from '@nestjs/common';
-import { NestExpressApplication } from '@nestjs/platform-express';
-import { AppModule } from './app.module';
-import { configureApp } from './bootstrap';
 import { createServer } from 'node:http';
-import { config } from './config';
-import { startupReason } from './startup';
 
+/**
+ * Entry point. It imports nothing of the app at the top, so that a failure while loading any module (a missing
+ * package, a missing Prisma engine) is caught below like any other startup error.
+ */
 async function main() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: false, bufferLogs: false, abortOnError: false });
-  configureApp(app);
-  app.enableShutdownHooks();
-  await app.listen(config().PORT, '0.0.0.0');
-  new Logger('API').log(`listening on ${config().PORT} (${config().NODE_ENV}, payments: ${config().PAYMENT_PROVIDER})`);
+  const { start } = await import('./server');
+  await start();
 }
 
-main().catch((e: unknown) => {
-  new Logger('API').error(`could not start: ${(e as Error)?.stack ?? String(e)}`);
+main().catch(async (e: unknown) => {
+  console.error('API could not start:', (e as Error)?.stack ?? String(e));
   if (!process.env.VERCEL) process.exit(1);
-  // On Vercel a crash shows only FUNCTION_INVOCATION_FAILED. Answer every request with the reason instead, so the
-  // problem can be seen and fixed. Nothing else is served, so no production rail is bypassed.
-  const body = JSON.stringify({ status: 'unavailable', reason: startupReason(e) });
+  // On Vercel a crash shows only FUNCTION_INVOCATION_FAILED. Answer every request with a safe reason instead, so
+  // the problem can be seen and fixed. Nothing else is served, so no production rail is bypassed.
+  let reason = 'The API failed while starting. The function logs have the details.';
+  try {
+    reason = (await import('./startup')).startupReason(e);
+  } catch {
+    // keep the generic reason
+  }
+  const body = JSON.stringify({ status: 'unavailable', reason });
   createServer((_req, res) => {
     res.writeHead(503, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     res.end(body);

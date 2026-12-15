@@ -12,6 +12,13 @@ export function startupReason(e: unknown): string {
   if (/Query Engine|query engine library/i.test(err?.message ?? '')) {
     return 'The Prisma query engine is missing from the deployment. The API build must run prisma generate on the same platform it runs on.';
   }
+  const missing = /Cannot find module '([^']+)'/.exec(err?.message ?? '')?.[1];
+  if (missing) {
+    // A package name is safe to show. A file path is cut to the part after node_modules or packages (for example
+    // shared/dist/index.js), never the server's own folders.
+    const shown = missing.startsWith('.') || missing.startsWith('/') ? (/(?:node_modules|packages)\/(.+)$/.exec(missing)?.[1] ?? missing.split('/').pop()) : missing;
+    return `A module is missing from the deployment: ${shown}. Check that the build ran (the shared package and prisma generate) and that the files were included.`;
+  }
   if (kind === 'UnknownDependenciesException') {
     return 'NestJS could not connect its services: the API was compiled without decorator metadata. Build it with tsc (pnpm --filter @agi/api build).';
   }

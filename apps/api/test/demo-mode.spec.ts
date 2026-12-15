@@ -89,6 +89,9 @@ describe('why the API could not start (shown on Vercel instead of a bare crash)'
     const engine = new Error('Prisma Client could not locate the Query Engine for runtime "rhel-openssl-3.0.x" at /var/task/node_modules/.prisma');
     expect(startupReason(engine)).toContain('query engine is missing');
     expect(startupReason(engine)).not.toContain('/var/task');
+    expect(startupReason(new Error("Cannot find module '@agi/shared'\nRequire stack:\n- /var/task/apps/api/dist/x.js"))).toContain('missing from the deployment: @agi/shared.');
+    expect(startupReason(new Error("Cannot find module '/var/task/private/dir/thing.js'"))).not.toContain('/var/task');
+    expect(startupReason(new Error("Cannot find module '/var/task/packages/shared/dist/index.js'"))).toContain('missing from the deployment: shared/dist/index.js.');
     class UnknownDependenciesException extends Error {}
     expect(startupReason(new UnknownDependenciesException('Nest cannot resolve dependencies of the AuthService (?)'))).toContain('decorator metadata');
     expect(startupReason(new Error('ENOENT /var/task/something/private'))).toBe('The API failed while starting. The function logs have the details.');
