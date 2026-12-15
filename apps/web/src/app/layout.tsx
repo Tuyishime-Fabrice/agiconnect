@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
 import './globals.css';
+import { body, display } from './fonts';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
 import { MemberNav, ServiceWorker } from '@/components/client-bits';
+import { Motion } from '@/components/motion';
 import { getMe, apiOrNull } from '@/lib/server-api';
 import { t } from '@/i18n';
 
@@ -24,7 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const unread = me ? ((await apiOrNull<{ unread: number }>('/me/notifications/unread'))?.unread ?? 0) : 0;
   const memberShell = !!me && me.onboarded;
   return (
-    <html lang="en" className={lowData ? 'low-data' : undefined}>
+    <html lang="en" className={[display.variable, body.variable, lowData ? 'low-data' : ''].filter(Boolean).join(' ')}>
       <body className={memberShell ? 'pb-20 lg:pb-0 lg:pl-20' : undefined}>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:p-3">
           {t.common.skipToContent}
@@ -40,6 +42,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SiteFooter />
         {memberShell && <MemberNav />}
         <ServiceWorker />
+        {/* Scroll motion. Never in Lite mode: no animation code is downloaded there. */}
+        {!lowData && <Motion />}
       </body>
     </html>
   );

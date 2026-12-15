@@ -75,6 +75,7 @@ These are choices taken under ground rule 3 ("choose the safer reading"). They n
 | A-14 | No virus scanning of uploads in the MVP; type, size and file signature checks only. Founder to decide whether to add scanning before launch | Uploads, THREAT-MODEL.md |
 | A-15 | Running cost prices, incident contacts, logo on navy, usability incentive and tax retention period are unknown and marked `[FOUNDER TO CONFIRM]` in COST-SHEET.md, INCIDENT-RUNBOOK.md, DESIGN-SYSTEM.md, USABILITY-TEST-PLAN.md and RETENTION.md | Phase 4 to 8 documents |
 | A-16 | The Vercel deployment is a public demo with test data and mock providers, not the real service (session user, 2026-12-15). Visitors are asked not to enter real personal details; new sign-ups cannot confirm their email there, so visitors use the demo accounts | DEPLOY-VERCEL.md, D-32 |
+| A-17 | The redesign uses AI-generated illustrative photos of African professionals (docs/design/SHOT-LIST.md). They are labelled "Illustrative photo" in alt text and are never named or presented as members, staff or partners. Whether to keep them or replace them with real event photography is `[FOUNDER TO CONFIRM]` | Redesign, home page |
 
 ## Decided (provisional defaults, founder to ratify)
 

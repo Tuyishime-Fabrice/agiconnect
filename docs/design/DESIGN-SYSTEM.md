@@ -23,9 +23,34 @@ Every pillar has one colour **and** an icon, so colour is never the only signal.
 
 ## Type
 
-- System font stack, no web font download (protects the first-load budget).
-- Scale: 14, 16 (body), 18, 20, 24, 30 px. Body line height 1.5.
+- Display: **Unbounded** (heavy, extra wide) for headings only, through the `.display` class and `font-display`. Body: **Montserrat**. Both are self-hosted variable `woff2` files in `apps/web/src/fonts/` (latin subset, about 50 KB and 38 KB, SIL Open Font License, licence files beside them), loaded with `next/font/local` and `font-display: swap`, so text shows at once in the fallback font. Nothing is fetched from a font CDN, so `font-src 'self'` stays as strict as before.
+- Scale: 14, 16 (body), 18, 20, 24, 30 px for interface text; display headings use `clamp()` sizes. Body line height 1.5.
 - Prices and tables use tabular figures (`tabular-nums`). Money is shown as whole RWF with comma grouping, for example "RWF 15,000", through `formatRwf` in `@agi/shared`.
+
+## Look and shapes (premium redesign, 2026)
+
+| Element | Token or class | Notes |
+|---|---|---|
+| Dark sections | `bg-ink` (`#0B111F`), `.dark-section`, `.glow` | Near-black navy; `.glow` adds soft gold light behind content |
+| Light sections | `bg-paper` (`#F6F3EC`) | Warm off-white |
+| Brand navy | `navy-500` (`#16213E`) | Cards and the active row on dark sections |
+| Gold | `gold-500` (`#E8A317`) | Fills, highlights, buttons. Text on gold is always `navy-900`. **Never gold text on white.** |
+| Pillar accents | `blue-500`, `teal-500`, `green-500` | Small accents only (`pillarAccent` in `components/brand.tsx`) |
+| Highlighted words | `.hl` | Gold block behind key words in headings (`DisplayHeading`) |
+| Buttons | `.btn-pill` plus `.btn-gold`, `.btn-navy`, `.btn-outline-navy`, `.btn-outline-light` | 44 px minimum height |
+| Curved edges | `.curve-b`, `.curve-t`, `.curve`; radii `--radius-section` (40 px) and `--radius-section-lg` (72 px) | Big curves where sections meet |
+| Cards | `--radius-card` (24 px), `.lift` for hover and press | |
+| Arch | `.arch` | Behind cut-out portraits |
+| Accents | `Star`, `Asterisk` in `components/brand.tsx` | Decorative, hidden from screen readers |
+| Images | `Picture` in `components/brand.tsx` | AVIF and WebP at several widths, lazy unless `priority` |
+
+## Motion
+
+- GSAP 3 with ScrollTrigger and SplitText, loaded by `components/motion.tsx` with a dynamic import after the browser is idle. It is not part of any route's first-load JavaScript, and it is never loaded in Lite mode or when the reader asks for reduced motion.
+- Markup opts in with data attributes: `data-reveal="lines"` (headings rise line by line), `data-stagger` (children arrive in turn), `data-unmask` (image revealed with `clip-path`), `data-count` (a number counts up once). Anything already on screen when the script starts is left alone, so nothing jumps.
+- Only `transform`, `opacity` and `clip-path` are animated. Scroll never hijacks: timelines are tied to the scroll position (`scrub`), so they run forwards and backwards with the reader.
+- Home page scroll story (`components/home/hero-story.tsx`): without script it is a plain hero followed by a list of panels. With motion allowed, `.is-live` makes the stage sticky; on wide screens the portrait glides left while panels arrive on the right, with a gold progress line; on phones a smaller portrait stays at the top and panels arrive underneath.
+- Inner pages get one entrance and light reveals. Forms, checkout, sign-in and legal pages stay calm.
 
 ## Components
 

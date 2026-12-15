@@ -143,12 +143,17 @@ export class HomeService {
 
   /** Public home page numbers and highlights. Counts are real, never invented. */
   async landing() {
-    const [members, opportunities, upcoming] = await Promise.all([
+    const today = new Date(new Date().toISOString().slice(0, 10));
+    const [members, opportunities, events, circles, upcoming, open] = await Promise.all([
       this.prisma.user.count({ where: { status: 'active', emailVerifiedAt: { not: null } } }),
       this.prisma.opportunity.count({ where: { status: { in: ['published', 'closed'] } } }),
-      this.prisma.event.findMany({ where: { status: 'published', endsAt: { gte: new Date() }, audience: { in: ['public', 'members'] } }, orderBy: { startsAt: 'asc' }, take: 3, select: { slug: true, title: true, startsAt: true, type: true, priceRwf: true } }),
+      this.prisma.event.count({ where: { status: 'published', audience: { in: ['public', 'members'] } } }),
+      this.prisma.circle.count({ where: { status: { in: ['open', 'running', 'closed'] } } }),
+      this.prisma.event.findMany({ where: { status: 'published', endsAt: { gte: new Date() }, audience: { in: ['public', 'members'] } }, orderBy: { startsAt: 'asc' }, take: 6, select: { slug: true, title: true, startsAt: true, type: true, priceRwf: true, venue: true, cpdMinutes: true } }),
+      // Open, checked opportunities for the home page row: published, and the deadline (if any) has not passed.
+      this.prisma.opportunity.findMany({ where: { status: 'published', OR: [{ deadline: null }, { deadline: { gte: today } }] }, orderBy: [{ deadline: { sort: 'asc', nulls: 'last' } }, { publishedAt: 'desc' }], take: 8, select: { slug: true, title: true, organisationName: true, type: true, deadline: true, verifiedAt: true } }),
     ]);
-    return { counts: { members, opportunities }, upcoming };
+    return { counts: { members, opportunities, events, circles }, upcoming, open };
   }
 }
 

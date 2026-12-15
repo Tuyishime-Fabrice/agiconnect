@@ -63,6 +63,9 @@ export const common = {
 };
 
 export const nav = {
+  more: 'More',
+  menuOpen: 'Open menu',
+  menuClose: 'Close menu',
   public: { about: 'About', membership: 'Membership', pillars: 'Pillars', events: 'Events', opportunities: 'Opportunities', partners: 'Partners', insights: 'Insights', contact: 'Contact', verify: 'Verify a certificate', library: 'Library', circles: 'Circles' },
   member: { home: 'Home', opportunities: 'Opportunities', events: 'Events', people: 'People', me: 'Me' },
   admin: {
@@ -99,6 +102,10 @@ export const nav = {
     conduct: 'Code of conduct',
     refunds: 'Refund policy',
     company: 'African Growth Insight Ltd., Kigali, Rwanda',
+    explore: 'Explore',
+    community: 'Community',
+    account: 'Your account',
+    rights: (year: number) => `© ${year} African Growth Insight Ltd. All rights reserved.`,
   },
 };
 
