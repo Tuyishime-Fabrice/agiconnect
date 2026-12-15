@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { resetLimits, signIn, signInStaff } from './helpers';
+import { newMember, resetLimits, signIn, signInStaff } from './helpers';
 
 // Automated WCAG 2.1 A and AA scan (NFR-09, HRD-S03) of every screen at 360 px, as a visitor, a member and an
 // administrator. It catches what a machine can (names, contrast, structure); keyboard and screen reader checks
@@ -59,7 +59,11 @@ test.describe('accessibility (WCAG 2.1 AA, automated)', () => {
     );
   });
 
-  test('admin pages', async ({ page }) => {
+  test('admin pages', async ({ page, browser, baseURL }) => {
+    // The seed has no payments, so make one: the payment detail page is part of the scan.
+    const member = await browser.newContext({ baseURL });
+    await newMember(member, baseURL!, { paid: true, prefix: 'a11y' });
+    await member.close();
     await signInStaff(page);
     await scanAll(
       page,
