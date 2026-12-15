@@ -29,6 +29,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:p-3">
           {t.common.skipToContent}
         </a>
+        {/* DEMO_MODE (a public demo, for example on Vercel): say so on every page, so nobody mistakes it for the real service. */}
+        {process.env.DEMO_MODE === 'true' && (
+          <p className="bg-amber-100 px-4 py-2 text-center text-sm font-semibold text-amber-900">{t.common.demoBanner}</p>
+        )}
         <SiteHeader me={me} lowData={lowData} unread={unread} />
         <main id="main" className="mx-auto min-h-[60vh] max-w-6xl px-4 py-6 sm:py-8">
           {children}

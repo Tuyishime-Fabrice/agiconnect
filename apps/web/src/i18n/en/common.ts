@@ -3,6 +3,7 @@ export const common = {
   brandShort: 'AGI Connect',
   tagline: 'Connecting Minds. Unlocking Opportunities. Advancing Africa.',
   skipToContent: 'Skip to main content',
+  demoBanner: 'Demo site with test data. Payments are simulated and no money is taken. Please do not enter real personal details.',
   loading: 'Loading',
   save: 'Save',
   saved: 'Saved',

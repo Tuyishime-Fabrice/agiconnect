@@ -79,6 +79,8 @@ scripts/backup/drill.sh                # backup, restore into a scratch database
 
 Demo sign-ins after seeding (development only): `admin@demo.agi.example`, `editor@demo.agi.example`, `student@demo.agi.example`, `pro@demo.agi.example`, password `demo-password-2026`. Staff two-factor secret `JBSWY3DPEHPK3PXP`. Mock payments: the last digit of the phone number picks the outcome (1 insufficient funds, 2 timeout, 3 wrong PIN, 4 duplicate, anything else succeeds). Messages land in `/api/dev/outbox`.
 
+A public demo (Vercel) runs with `DEMO_MODE=true`: mock providers only, a banner on every page, steps in `docs/DEPLOY-VERCEL.md`.
+
 Database resets (`pnpm --filter @agi/api db:reset`) delete all data: ask before running one.
 
 ## Rules that apply to all work

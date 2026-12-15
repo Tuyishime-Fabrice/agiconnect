@@ -19,6 +19,7 @@ Scope: the three areas the build prompt names (payments, sign-in and uploads), p
 | Webhook lost or delayed | Members see a "check your phone" page that polls; a daily reconciliation job compares records with the provider; staff can press "Check with provider" on a payment (audited; a closed payment is flagged, never changed). | In place |
 | Refund abuse by staff (elevation, repudiation) | Refunds need the `payments.refund` permission and a written reason; every refund is in the audit log. | In place |
 | Calling a live payment endpoint from development | The API refuses to start in production with the mock provider, and development uses the mock only. Live keys are never in the repository. | In place |
+| A demo mistaken for the real service, or a demo that takes real money | `DEMO_MODE` is off by default. With it on, the API refuses to start unless the payment, SMS and WhatsApp providers are all mocks and no real provider key is set, and every page shows a demo banner. Every other production rail (secrets, encryption key, secure cookies, developer tools off) still applies. Demo credentials are public, so a demo holds test data only | In place |
 | Phone number in logs | Payment logs record ids and statuses, not phone numbers. | Check again when the real adapter is written |
 
 ## Sign-in and sessions

@@ -1,0 +1,67 @@
+import { randomBytes } from 'node:crypto';
+import request from 'supertest';
+import { config, resetConfigForTests } from '../src/config';
+import { MockPaymentProvider } from '../src/modules/payments/mock.provider';
+import { createApp } from './helpers';
+
+const PROD = {
+  NODE_ENV: 'production',
+  SESSION_SECRET: 's'.repeat(40),
+  ENCRYPTION_KEY: randomBytes(32).toString('base64'),
+  COOKIE_SECURE: 'true',
+  ENABLE_DEV_TOOLS: 'false',
+};
+
+function withEnv(env: Record<string, string | undefined>, fn: () => void) {
+  const before = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]]));
+  try {
+    for (const [k, v] of Object.entries(env)) v === undefined ? delete process.env[k] : (process.env[k] = v);
+    resetConfigForTests();
+    fn();
+  } finally {
+    for (const [k, v] of Object.entries(before)) v === undefined ? delete process.env[k] : (process.env[k] = v);
+    resetConfigForTests();
+  }
+}
+
+describe('demo mode (a public demo on Vercel)', () => {
+  it('production still refuses the mock payment provider without DEMO_MODE', () => {
+    withEnv({ ...PROD, DEMO_MODE: undefined }, () => expect(() => config()).toThrow('mock payment provider cannot run in production'));
+  });
+
+  it('production with DEMO_MODE runs on mocks, with every other production rail still on', () => {
+    withEnv({ ...PROD, DEMO_MODE: 'true' }, () => expect(config().DEMO_MODE).toBe(true));
+    withEnv({ ...PROD, DEMO_MODE: 'true', COOKIE_SECURE: 'false' }, () => expect(() => config()).toThrow('COOKIE_SECURE'));
+    withEnv({ ...PROD, DEMO_MODE: 'true', ENABLE_DEV_TOOLS: 'true' }, () => expect(() => config()).toThrow('ENABLE_DEV_TOOLS'));
+    withEnv({ ...PROD, DEMO_MODE: 'true', ENCRYPTION_KEY: undefined }, () => expect(() => config()).toThrow('ENCRYPTION_KEY'));
+  });
+
+  it('a demo can never use a real provider or hold a real provider key', () => {
+    withEnv({ ...PROD, DEMO_MODE: 'true', PAYMENT_PROVIDER: 'flutterwave' }, () => expect(() => config()).toThrow('mock payment, SMS and WhatsApp'));
+    withEnv({ ...PROD, DEMO_MODE: 'true', SMS_PROVIDER: 'pindo' }, () => expect(() => config()).toThrow('mock payment, SMS and WhatsApp'));
+    withEnv({ ...PROD, DEMO_MODE: 'true', FLUTTERWAVE_SECRET_KEY: 'live-looking-key' }, () => expect(() => config()).toThrow('real provider keys'));
+    withEnv({ ...PROD, DEMO_MODE: 'true', WHATSAPP_TOKEN: 'token' }, () => expect(() => config()).toThrow('real provider keys'));
+  });
+
+  it('the mock provider works out a payment from its reference alone', () => {
+    const at = (msAgo: number, sc: string, amount = 50000) => `MOCK-${sc}-${(Date.now() - msAgo).toString(36)}-${amount.toString(36)}-abc`;
+    expect(MockPaymentProvider.fromRef(at(0, 'success')).status).toBe('pending'); // still within the simulated delay
+    expect(MockPaymentProvider.fromRef(at(10_000, 'success'))).toMatchObject({ status: 'successful', amountRwf: 50000 });
+    expect(MockPaymentProvider.fromRef(at(10_000, 'insufficient_funds'))).toMatchObject({ status: 'failed', failureCode: 'insufficient_funds' });
+    expect(MockPaymentProvider.fromRef(at(10_000, 'timeout')).status).toBe('pending');
+    expect(MockPaymentProvider.fromRef('FLW-12345').status).toBe('pending');
+    expect(MockPaymentProvider.fromRef(null).status).toBe('pending');
+  });
+
+  it('on Vercel, a request whose /api prefix was stripped still reaches its route', async () => {
+    process.env.VERCEL = '1';
+    const { app } = await createApp();
+    try {
+      expect((await request(app.getHttpServer()).get('/health')).status).toBe(200);
+      expect((await request(app.getHttpServer()).get('/api/health')).status).toBe(200);
+    } finally {
+      delete process.env.VERCEL;
+      await app.close();
+    }
+  });
+});

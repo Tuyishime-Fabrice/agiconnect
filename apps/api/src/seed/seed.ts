@@ -71,7 +71,7 @@ async function superAdmin() {
 }
 
 async function demo() {
-  if (config().NODE_ENV === 'production') throw new Error('Demo data is never loaded in production');
+  if (config().NODE_ENV === 'production' && !config().DEMO_MODE) throw new Error('Demo data is never loaded in production (only in a DEMO_MODE deployment)');
   const pass = await hash('demo-password-2026');
   const pillars = await prisma.pillar.findMany();
   const pid = (slug: string) => pillars.find((p) => p.slug === slug)!.id;

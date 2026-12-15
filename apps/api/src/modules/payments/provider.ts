@@ -33,7 +33,8 @@ export interface PaymentProvider {
   initiate(input: InitiateInput): Promise<InitiateResult>;
   verifyWebhook(req: Request): boolean;
   parseWebhook(body: unknown): WebhookResult | null;
-  query(txRef: string): Promise<{ status: ProviderStatus; amountRwf?: number; providerRef?: string; failureCode?: string }>;
+  /** providerRef is the reference initiate() returned, when known; providers that look up by txRef ignore it. */
+  query(txRef: string, providerRef?: string | null): Promise<{ status: ProviderStatus; amountRwf?: number; providerRef?: string; failureCode?: string }>;
   refund(providerRef: string, amountRwf: number): Promise<{ ok: boolean; ref?: string; error?: string }>;
 }
 

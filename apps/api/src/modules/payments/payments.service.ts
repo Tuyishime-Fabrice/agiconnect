@@ -158,7 +158,7 @@ export class PaymentsService {
     if (!p || p.userId !== auth.userId) throw new NotFoundException({ title: M.payments.notFound });
     if (p.status === 'pending' && p.provider !== 'none') {
       // Re-query while the member waits, so a lost webhook does not leave them stuck.
-      await this.applyProviderStatus(p, await this.provider.query(p.id));
+      await this.applyProviderStatus(p, await this.provider.query(p.id, p.providerRef));
       return this.publicView(await this.prisma.payment.findUniqueOrThrow({ where: { id } }));
     }
     return this.publicView(p);
@@ -190,7 +190,7 @@ export class PaymentsService {
     const p = await this.prisma.payment.findUnique({ where: { id } });
     if (!p) throw new NotFoundException({ title: M.payments.notFound });
     if (p.provider === 'none' || p.provider !== this.provider.name) throw new BadRequestException({ title: M.payments.noProviderToCheck, code: 'no_provider' });
-    const q = await this.provider.query(p.id);
+    const q = await this.provider.query(p.id, p.providerRef);
     let outcome: 'completed' | 'failed' | 'expired' | 'still_pending' | 'amount_mismatch' | 'no_change' | 'matches' | 'mismatch';
     if (p.status === 'pending') {
       outcome = await this.applyProviderStatus(p, q);
@@ -244,7 +244,7 @@ export class PaymentsService {
     let result = 'no_payment';
     if (p) {
       // Never trust the webhook body alone: confirm with the provider (mock answers from its own state).
-      const q = await this.provider.query(p.id);
+      const q = await this.provider.query(p.id, p.providerRef);
       if (q.status === 'successful' && (q.amountRwf ?? p.amountRwf) === p.amountRwf) result = (await this.complete(p.id, { providerRef: q.providerRef ?? parsed.providerRef })) ? 'completed' : 'no_change';
       else if (q.status === 'successful') result = 'amount_mismatch';
       else if (q.status === 'failed' || parsed.status === 'failed') result = (await this.fail(p.id, q.failureCode ?? parsed.failureCode ?? 'declined')) ? 'failed' : 'no_change';
@@ -315,7 +315,7 @@ export class PaymentsService {
   async expireStale() {
     const stale = await this.prisma.payment.findMany({ where: { status: 'pending', expiresAt: { lt: new Date() } }, take: 100 });
     for (const p of stale) {
-      const q = p.provider === 'none' ? { status: 'pending' as const } : await this.provider.query(p.id);
+      const q = p.provider === 'none' ? { status: 'pending' as const } : await this.provider.query(p.id, p.providerRef);
       if (q.status === 'successful' && (q.amountRwf ?? p.amountRwf) === p.amountRwf) await this.complete(p.id, { providerRef: q.providerRef });
       else if (q.status === 'failed') await this.fail(p.id, q.failureCode ?? 'declined');
       else await this.expire(p.id);
@@ -390,7 +390,7 @@ export class PaymentsService {
     const mismatches: { paymentId: string; ours: string; theirs: string }[] = [];
     let matched = 0;
     for (const p of rows) {
-      const q = await this.provider.query(p.id);
+      const q = await this.provider.query(p.id, p.providerRef);
       const ours = p.status === 'refunded' || p.status === 'partially_refunded' ? 'successful' : p.status === 'expired' ? 'pending' : p.status;
       if (q.status === ours || (ours === 'failed' && q.status === 'pending')) matched++;
       else mismatches.push({ paymentId: p.id, ours: p.status, theirs: q.status });

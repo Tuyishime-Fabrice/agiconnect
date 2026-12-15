@@ -54,6 +54,9 @@ const schema = z.object({
   CHROMIUM_PATH: z.string().optional(),
   ALERT_EMAILS: z.string().default(''),
   ENABLE_DEV_TOOLS: bool.default(false),
+  // A public demo (for example on Vercel): mock providers only, demo data allowed, a banner on every page.
+  // It can never take real money or send real SMS or WhatsApp messages (see the checks below).
+  DEMO_MODE: bool.default(false),
 });
 
 export type Config = z.infer<typeof schema>;
@@ -69,7 +72,13 @@ export function config(): Config {
   const c = parsed.data;
   if (c.NODE_ENV === 'production') {
     // Safety rails from build prompt Part 6.3 and F-14: production must never run with mocks or dev secrets.
-    if (c.PAYMENT_PROVIDER === 'mock') throw new Error('The mock payment provider cannot run in production');
+    // A demo is the one exception, and it must be all mock: it refuses any real provider or provider key.
+    if (c.DEMO_MODE) {
+      if (c.PAYMENT_PROVIDER !== 'mock' || c.SMS_PROVIDER !== 'mock' || c.WHATSAPP_PROVIDER !== 'mock') throw new Error('DEMO_MODE runs with the mock payment, SMS and WhatsApp providers only');
+      if (c.FLUTTERWAVE_SECRET_KEY || c.PINDO_TOKEN || c.WHATSAPP_TOKEN) throw new Error('DEMO_MODE must not be given real provider keys');
+    } else if (c.PAYMENT_PROVIDER === 'mock') {
+      throw new Error('The mock payment provider cannot run in production');
+    }
     if (c.SESSION_SECRET.startsWith('dev-only')) throw new Error('SESSION_SECRET must be set in production');
     if (Buffer.from(c.ENCRYPTION_KEY?.trim() ?? '', 'base64').length !== 32) throw new Error('ENCRYPTION_KEY must be 32 random bytes in base64 in production (openssl rand -base64 32)');
     if (c.ENCRYPTION_KEY?.trim() === c.SESSION_SECRET.trim()) throw new Error('ENCRYPTION_KEY must differ from SESSION_SECRET');

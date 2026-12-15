@@ -21,6 +21,14 @@ export function configureApp(app: NestExpressApplication) {
   app.use(json({ limit: '1mb', verify: (req: Request, _res, buf) => (req.rawBody = Buffer.from(buf)) }));
   app.use(urlencoded({ extended: false, limit: '1mb' }));
   app.use(cookieParser());
+  // Every route lives under /api. On Vercel the public /api path is routed to this service; if a deployment ever
+  // passes the path without that prefix, put it back so the routes still match. Harmless when it is already there.
+  if (process.env.VERCEL) {
+    app.use((req: Request, _res: import('express').Response, next: () => void) => {
+      if (req.url !== '/api' && !req.url.startsWith('/api/')) req.url = '/api' + (req.url.startsWith('/') ? req.url : `/${req.url}`);
+      next();
+    });
+  }
   app.setGlobalPrefix('api');
   app.useGlobalFilters(new ProblemFilter());
   if (config().NODE_ENV !== 'production') {

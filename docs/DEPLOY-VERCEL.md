@@ -1,50 +1,80 @@
-# Deploying on Vercel
+# Deploying the demo on Vercel
 
-AGI Connect deploys to Vercel as **one project with two services**, set in `/vercel.json`:
+The Vercel deployment is a **public demo** (decided by the session user on 15 December 2026, A-16): mock payments, SMS and WhatsApp, demo data, and a banner on every page. It is not the real service. The real launch waits on the hosting decision (D-07, D-32).
+
+## How it is set up
+
+One Vercel project with two services, defined in `/vercel.json`:
 
 | Service | Folder | Public path | Notes |
 |---|---|---|---|
-| `web` | `apps/web` (Next.js) | Everything not under `/api` | Calls the API from the server through a binding (`API_INTERNAL_URL`) |
-| `api` | `apps/api` (NestJS) | `/api/...` | Routes already start with `/api` (global prefix), so the full path must reach it unchanged |
+| `web` | `apps/web` (Next.js) | Everything not under `/api` | Server-side pages call the API through a binding in `API_INTERNAL_URL` |
+| `api` | `apps/api` (NestJS) | `/api/...` | Routes start with `/api` (global prefix). On Vercel (`VERCEL` is set), a request that arrives without the prefix gets it back, so either way of passing the path works |
 
-Both are served from one domain, so the session cookie stays first-party, exactly as with docker compose.
+Both are served from one domain, so the session cookie stays first-party. The browser calls `/api/...`, which the top-level rewrite sends to `api`. Vercel injects the API's internal address into `API_INTERNAL_URL` on `web` at request time. Do not set it yourself. `apps/web/src/lib/server-api.ts` reads it on every call, because a binding is not there during the build.
 
-The browser calls `/api/...` on the same domain, which the top-level rewrite sends to `api`. Server-side pages in `web` call the API through the binding: Vercel injects the API's internal address into `API_INTERNAL_URL` at request time. Do not set `API_INTERNAL_URL` yourself on Vercel. `apps/web/src/lib/server-api.ts` reads it on every call, because a binding is not there during the build.
+## Demo mode
 
-## What Vercel does not run
+Vercel runs with `NODE_ENV=production`, so every production rail applies: a real `SESSION_SECRET`, a separate `ENCRYPTION_KEY`, `COOKIE_SECURE=true`, and developer tools off. `DEMO_MODE=true` adds one exception and two guarantees:
 
-| Part | What to do |
+- The mock payment, SMS and WhatsApp providers are allowed (and required).
+- The API refuses to start if any real provider is chosen or a real provider key (`FLUTTERWAVE_SECRET_KEY`, `PINDO_TOKEN`, `WHATSAPP_TOKEN`) is present, so the demo can never take money or send real messages.
+- Every page shows: "Demo site with test data. Payments are simulated and no money is taken. Please do not enter real personal details."
+
+The mock provider writes the outcome and time into the payment reference, so a payment completes even when the request lands on another instance. The member's payment page checks with the provider, so no worker or webhook timer is needed. The last digit of the phone number still picks the outcome (1 insufficient funds, 2 timeout, 3 wrong PIN, 4 duplicate, anything else succeeds).
+
+## What the demo does without
+
+| Part | In the demo |
 |---|---|
-| **Worker** (`apps/api/src/worker.ts`) | It runs all the time: it sends every queued email, SMS and WhatsApp message every 10 seconds, expires unpaid payments every minute, and runs reminders, the weekly digest, payment reconciliation and retention. Vercel does not run it. Without it, sign-up emails are never sent. Run it on a small always-on host (the API Docker image with `node dist/worker.js`) pointing at the same database and Redis (D-32) |
-| **PostgreSQL 16** | A managed database; set `DATABASE_URL` on the `api` service |
-| **Redis 7** | A managed Redis; set `REDIS_URL` (rate limits and job scheduling) |
-| **Uploaded files** | Function disks do not keep files: set `STORAGE_DRIVER=s3` and the `S3_*` variables |
+| Worker | Not run. Queued emails and messages are not sent (they would go to the log anyway), unpaid payments are not expired, and reminders, the digest, reconciliation and retention do not run. To run them, start `node dist/worker.js` from the API image on any always-on host with the same `DATABASE_URL` and `DEMO_MODE` |
+| Redis | Not needed. Rate limits are kept per instance, so they are looser |
+| File storage | `STORAGE_LOCAL_DIR=/tmp/agi-files`: uploads work but disappear when an instance stops. Use `STORAGE_DRIVER=s3` for uploads that last |
+| Sign-up emails | Not delivered (`EMAIL_TRANSPORT=log`), so new visitors cannot confirm their email. Visitors use the demo accounts |
 
-## Production safety rails apply
+## Demo accounts are public
 
-Vercel runs with `NODE_ENV=production`, and the API refuses to start in production with the mock payment provider, a development `SESSION_SECRET`, a missing `ENCRYPTION_KEY`, `COOKIE_SECURE` off or developer tools on. These rails stay: a Vercel deployment is a production deployment and needs real provider keys. Never load demo data into it (`SEED_DEMO` stays off).
-
-## Data in Rwanda
-
-Vercel's servers are outside Rwanda. Member data and sign-in details pass through them. Settle the hosting decision (D-07, D-32) with NCSA before any real member data is used.
-
-## Environment variables (on the `api` service)
-
-`DATABASE_URL`, `REDIS_URL`, `APP_URL` and `API_PUBLIC_URL` (both the public domain, for example `https://connect.agi.example`), `SESSION_SECRET`, `ENCRYPTION_KEY`, `COOKIE_SECURE=true`, `PAYMENT_PROVIDER` and its keys, `EMAIL_TRANSPORT=smtp` and `SMTP_URL`, `STORAGE_DRIVER=s3` and the `S3_*` values. The full list is in `.env.example`. On the `web` service: `CSP_EXTRA_SOURCES` (the file storage host) and `AUTH_PROVIDERS` if social sign-in is set up.
+The demo accounts, their password and the staff two-factor secret are in this repository (`CLAUDE.md`), and the repository is public. Anyone can sign in to the demo as an administrator and change its data. That is acceptable for a demo of test data only. To limit it, change the `admin@demo.agi.example` and `editor@demo.agi.example` passwords after seeding, and re-seed a fresh database when the demo looks untidy.
 
 ## Steps
 
-1. In Vercel, import `Tuyishime-Fabrice/agiconnect` and leave the Root Directory at the repository root, so Vercel reads `/vercel.json`.
-2. Set the environment variables above.
-3. Run the database migrations once from a trusted machine: `DATABASE_URL=... pnpm db:migrate`, then `pnpm db:seed` for reference data only.
-4. Deploy, then start the worker on its own host.
-5. Check: `/` and `/login` open, `/api/health` answers, a sign-up email arrives, and the response headers include the Content-Security-Policy and `Strict-Transport-Security`.
+1. Create a PostgreSQL 16 database (for example Neon or Supabase from the Vercel Marketplace). Use its **pooled** connection string, because serverless functions open many short connections.
+2. From a trusted machine, prepare it once:
+   ```bash
+   cd apps/api && DATABASE_URL=<pooled url> npx prisma migrate deploy
+   DATABASE_URL=<url> SEED_DEMO=true pnpm --filter @agi/api db:seed
+   ```
+3. In Vercel, import `Tuyishime-Fabrice/agiconnect` and leave the Root Directory at the repository root, so Vercel reads `/vercel.json`. Node.js 22.
+4. Environment variables (Project Settings):
 
-## Not yet checked on Vercel
+   | Name | Value |
+   |---|---|
+   | `DEMO_MODE` | `true` (read by both services: the API rules and the banner) |
+   | `DATABASE_URL` | The pooled connection string |
+   | `SESSION_SECRET` | `openssl rand -hex 32` |
+   | `ENCRYPTION_KEY` | `openssl rand -base64 32` (a different value) |
+   | `COOKIE_SECURE` | `true` |
+   | `APP_URL`, `API_PUBLIC_URL` | The deployment's address, for example `https://agiconnect.vercel.app` |
+   | `PAYMENT_PROVIDER`, `SMS_PROVIDER`, `WHATSAPP_PROVIDER` | `mock` |
+   | `EMAIL_TRANSPORT` | `log` |
+   | `STORAGE_LOCAL_DIR` | `/tmp/agi-files` |
 
-This configuration was written without access to Vercel's documentation or a Vercel account, so `vercel dev` has not been run. Check these on the first preview deployment:
+   Leave `ENABLE_DEV_TOOLS`, `REDIS_URL`, `API_INTERNAL_URL` and every real provider key unset.
+5. Deploy. Check that the banner shows, `/api/health` answers, and `pro@demo.agi.example` can sign in. Then buy a membership with a phone number ending in 0: the payment page should turn to paid within a few seconds.
 
-- the `api` service receives the full path (`/api/health`, not `/health`);
-- the NestJS preset uses `src/main.ts`, which calls `app.listen(PORT)`;
-- each service's `installCommand` and `buildCommand` run from the service folder, as the `cd ../..` assumes;
-- request body limits for uploads.
+Staff sign-in needs the two-factor secret that was encrypted when the database was seeded. If you seed with one `ENCRYPTION_KEY` and deploy with another, staff two-factor fails: seed with the same `ENCRYPTION_KEY` you set on Vercel.
+
+## Checked and not checked
+
+- **Checked locally:**
+  - The API in production mode with `DEMO_MODE=true` and `VERCEL=1`, with no worker and no Redis: it starts, refuses real keys and answers on stripped paths.
+  - The banner: on every page, with no accessibility violations.
+  - Payments: a member's mock payment completes.
+  - API tests: they cover the demo rules and a payment completed by an instance with no memory of it.
+- **Not checked (no Vercel account or docs access from the build session):**
+  - `vercel dev`.
+  - Whether the NestJS preset uses `src/main.ts`.
+  - Whether `installCommand` and `buildCommand` run from each service folder, as the `cd ../..` assumes.
+  - Request body limits for uploads.
+
+  Check these on the first preview deployment.

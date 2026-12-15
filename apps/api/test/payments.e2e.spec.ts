@@ -142,6 +142,30 @@ describe('Membership payments (PAY)', () => {
     expect(await prisma.auditLog.count({ where: { action: 'payment.refund', entityId: r.body.id } })).toBe(1);
   });
 
+  it('completes a mock payment on another instance, with no webhook and no memory of it (Vercel demo)', async () => {
+    const mock = app.get<MockPaymentProvider>(PAYMENT_PROVIDER);
+    const handler = mock.handler;
+    mock.handler = null; // the simulated webhook never arrives
+    try {
+      const u = await makeUser(prisma);
+      const c = await login(app, u.email);
+      const r = await pay(c, '0788000030');
+      mock['state'].clear(); // the next request lands on an instance that never saw this payment
+      await new Promise((res) => setTimeout(res, 60));
+      const got = await c.get(`/payments/${r.body.id}`);
+      expect(got.body.status).toBe('successful');
+      expect(await prisma.receipt.count({ where: { paymentId: r.body.id } })).toBe(1);
+
+      const failed = await pay(await login(app, (await makeUser(prisma)).email), '0788000033'); // 3: wrong PIN
+      mock['state'].clear();
+      await new Promise((res) => setTimeout(res, 60));
+      expect((await prisma.payment.findUniqueOrThrow({ where: { id: failed.body.id } })).status).toBe('pending');
+      expect(MockPaymentProvider.fromRef((await prisma.payment.findUniqueOrThrow({ where: { id: failed.body.id } })).providerRef)).toMatchObject({ status: 'failed', failureCode: 'wrong_pin' });
+    } finally {
+      mock.handler = handler;
+    }
+  });
+
   describe('admin check with provider', () => {
     const staff = async () => login(app, (await makeUser(prisma, { roles: ['administrator'], totp: true })).email, true);
 
