@@ -11,6 +11,8 @@ One Vercel project with two services, defined in `/vercel.json`:
 | `web` | `apps/web` (Next.js) | Everything not under `/api` | Server-side pages call the API through a binding in `API_INTERNAL_URL` |
 | `api` | `apps/api` (NestJS) | `/api/...` | Routes start with `/api` (global prefix). On Vercel (`VERCEL` is set), a request that arrives without the prefix gets it back, so either way of passing the path works |
 
+Vercel's NestJS builder copies the compiled `apps/api/dist` to the top of the function and runs `main.js` there, while pnpm keeps the API's packages in `apps/api/node_modules` inside the bundle. Node would not look there, so every request failed with `FUNCTION_INVOCATION_FAILED` (`Cannot find module 'reflect-metadata'`). `apps/api/src/main.ts` therefore adds that folder to Node's module path before it loads the rest of the API (`src/start.ts`). Keep `main.ts` free of other imports, and do not add a `server.ts` or `index.ts` next to it: Vercel would pick that file as the entry instead.
+
 Both are served from one domain, so the session cookie stays first-party. The browser calls `/api/...`, which the top-level rewrite sends to `api`. Vercel injects the API's internal address into `API_INTERNAL_URL` on `web` at request time. Do not set it yourself. `apps/web/src/lib/server-api.ts` reads it on every call, because a binding is not there during the build.
 
 ## Demo mode
@@ -70,6 +72,7 @@ That page means the website could not get data from the API. Open `https://<your
 
 | You see | Meaning and fix |
 |---|---|
+| `FUNCTION_INVOCATION_FAILED` or a Vercel error page | The function crashed before it could answer. Check that the deployment includes the module path fix above, then look at the `api` function logs |
 | `{"status":"ok", ...}` | The API is fine; look at the `web` function logs |
 | `{"status":"unavailable","reason":"..."}` (503) | The API could not start, and the reason names the problem. For example `The mock payment provider cannot run in production` means `DEMO_MODE=true` is missing, and `Invalid configuration: DATABASE_URL: ...` means the database address is missing. The reason names settings, never their values |
 | `The database could not be reached ...` | Wrong `DATABASE_URL`, the database is paused, or the migrations have not run (step 2) |

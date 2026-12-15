@@ -1,12 +1,27 @@
-import 'reflect-metadata';
+import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
+import Module from 'node:module';
+import { delimiter, join } from 'node:path';
+
+/**
+ * On Vercel the compiled files are moved from apps/api/dist to the top of the function, while pnpm keeps the API's
+ * packages in apps/api/node_modules (also packed). From the new place Node cannot find them, so add that folder to
+ * the module search path before anything else loads. Elsewhere the folder does not exist and nothing changes.
+ */
+function useVercelPackagePaths() {
+  const dir = join(__dirname, 'apps', 'api', 'node_modules');
+  if (!process.env.VERCEL || !existsSync(dir)) return;
+  process.env.NODE_PATH = [dir, process.env.NODE_PATH].filter(Boolean).join(delimiter);
+  (Module as unknown as { _initPaths(): void })._initPaths();
+}
 
 /**
  * Entry point. It imports nothing of the app at the top, so that a failure while loading any module (a missing
  * package, a missing Prisma engine) is caught below like any other startup error.
  */
 async function main() {
-  const { start } = await import('./server');
+  useVercelPackagePaths();
+  const { start } = await import('./start');
   await start();
 }
 
