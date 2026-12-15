@@ -1,38 +1,50 @@
-# Putting the website on Vercel
+# Deploying on Vercel
 
-Vercel can host the **website** (`apps/web`: public site, member app and admin screens). It cannot host the rest of AGI Connect:
+AGI Connect deploys to Vercel as **one project with two services**, set in `/vercel.json`:
 
-| Part | Where it can run |
+| Service | Folder | Public path | Notes |
+|---|---|---|---|
+| `web` | `apps/web` (Next.js) | Everything not under `/api` | Calls the API from the server through a binding (`API_INTERNAL_URL`) |
+| `api` | `apps/api` (NestJS) | `/api/...` | Routes already start with `/api` (global prefix), so the full path must reach it unchanged |
+
+Both are served from one domain, so the session cookie stays first-party, exactly as with docker compose.
+
+The browser calls `/api/...` on the same domain, which the top-level rewrite sends to `api`. Server-side pages in `web` call the API through the binding: Vercel injects the API's internal address into `API_INTERNAL_URL` at request time. Do not set `API_INTERNAL_URL` yourself on Vercel. `apps/web/src/lib/server-api.ts` reads it on every call, because a binding is not there during the build.
+
+## What Vercel does not run
+
+| Part | What to do |
 |---|---|
-| Website (`apps/web`, Next.js) | Vercel, or the web Docker image |
-| API (`apps/api`, NestJS) | A server or container host that keeps a process running (the API Docker image) |
-| Worker (`apps/api`, `dist/worker.js`) | The same kind of host: it runs all the time and is not a web request |
-| PostgreSQL 16 and Redis 7 | Managed databases or the same server |
+| **Worker** (`apps/api/src/worker.ts`) | It runs all the time: it sends every queued email, SMS and WhatsApp message every 10 seconds, expires unpaid payments every minute, and runs reminders, the weekly digest, payment reconciliation and retention. Vercel does not run it. Without it, sign-up emails are never sent. Run it on a small always-on host (the API Docker image with `node dist/worker.js`) pointing at the same database and Redis (D-32) |
+| **PostgreSQL 16** | A managed database; set `DATABASE_URL` on the `api` service |
+| **Redis 7** | A managed Redis; set `REDIS_URL` (rate limits and job scheduling) |
+| **Uploaded files** | Function disks do not keep files: set `STORAGE_DRIVER=s3` and the `S3_*` variables |
 
-Every page that shows data asks the API, so **the website on Vercel only works once the API is running somewhere** with a public HTTPS address. Without it, data pages show the "Something went wrong" screen.
+## Production safety rails apply
 
-## Data in Rwanda (read before using real member data)
+Vercel runs with `NODE_ENV=production`, and the API refuses to start in production with the mock payment provider, a development `SESSION_SECRET`, a missing `ENCRYPTION_KEY`, `COOKIE_SECURE` off or developer tools on. These rails stay: a Vercel deployment is a production deployment and needs real provider keys. Never load demo data into it (`SEED_DEMO` stays off).
 
-Vercel's servers are outside Rwanda. Every page and API call, including sign-in details and member data, passes through them. Until the hosting decision (D-07) and D-32 are settled with NCSA, use a Vercel deployment **only as a demo with demo data and mock providers**, never with real members. For launch, the whole stack (`docker compose`) can run with a Rwandan provider instead.
+## Data in Rwanda
 
-## Steps (in the Vercel dashboard)
+Vercel's servers are outside Rwanda. Member data and sign-in details pass through them. Settle the hosting decision (D-07, D-32) with NCSA before any real member data is used.
 
-1. **Add New Project**, import the GitHub repository `Tuyishime-Fabrice/agiconnect`.
-2. **Root Directory**: `apps/web`. Vercel then reads `apps/web/vercel.json`, which installs the whole pnpm workspace and builds the shared package before the website.
-3. **Node.js version**: 22.x (Project Settings, General).
-4. **Environment variables** (Project Settings, Environment Variables), set **before** the first build:
+## Environment variables (on the `api` service)
 
-   | Name | Value | Why |
-   |---|---|---|
-   | `API_INTERNAL_URL` | The API's public HTTPS address, without `/api` (for example `https://api.example.org`) | Calls to `/api` on the website are forwarded there; it is read at build time, so redeploy after changing it |
-   | `CSP_EXTRA_SOURCES` | The file storage host, if uploads are on S3 | Lets uploaded images show under the Content-Security-Policy |
-   | `AUTH_PROVIDERS` | Leave empty unless Google or LinkedIn sign-in is set up on the API | Shows the sign-in buttons |
+`DATABASE_URL`, `REDIS_URL`, `APP_URL` and `API_PUBLIC_URL` (both the public domain, for example `https://connect.agi.example`), `SESSION_SECRET`, `ENCRYPTION_KEY`, `COOKIE_SECURE=true`, `PAYMENT_PROVIDER` and its keys, `EMAIL_TRANSPORT=smtp` and `SMTP_URL`, `STORAGE_DRIVER=s3` and the `S3_*` values. The full list is in `.env.example`. On the `web` service: `CSP_EXTRA_SOURCES` (the file storage host) and `AUTH_PROVIDERS` if social sign-in is set up.
 
-5. **Deploy**. The production branch is the repository's default branch.
-6. On the **API**, set `APP_URL` to the Vercel address (for example `https://agiconnect.vercel.app`, or the custom domain), so links in emails point to the website, and keep `COOKIE_SECURE=true`.
+## Steps
 
-## Checks after the first deploy
+1. In Vercel, import `Tuyishime-Fabrice/agiconnect` and leave the Root Directory at the repository root, so Vercel reads `/vercel.json`.
+2. Set the environment variables above.
+3. Run the database migrations once from a trusted machine: `DATABASE_URL=... pnpm db:migrate`, then `pnpm db:seed` for reference data only.
+4. Deploy, then start the worker on its own host.
+5. Check: `/` and `/login` open, `/api/health` answers, a sign-up email arrives, and the response headers include the Content-Security-Policy and `Strict-Transport-Security`.
 
-- `/` and `/login` open; signing in with a demo account works (demo data only).
-- Response headers include `Content-Security-Policy` with a nonce and `Strict-Transport-Security`.
-- Vercel's preview toolbar may log Content-Security-Policy warnings on preview deployments. That is expected: the policy does not allow its script.
+## Not yet checked on Vercel
+
+This configuration was written without access to Vercel's documentation or a Vercel account, so `vercel dev` has not been run. Check these on the first preview deployment:
+
+- the `api` service receives the full path (`/api/health`, not `/health`);
+- the NestJS preset uses `src/main.ts`, which calls `app.listen(PORT)`;
+- each service's `installCommand` and `buildCommand` run from the service folder, as the `cd ../..` assumes;
+- request body limits for uploads.

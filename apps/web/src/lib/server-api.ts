@@ -2,7 +2,15 @@ import { cookies } from 'next/headers';
 import { redirect, notFound } from 'next/navigation';
 import type { Me } from './types';
 
-const BASE = process.env.API_INTERNAL_URL || 'http://localhost:4000';
+/**
+ * The API's internal address: the Vercel service binding (injected at request time, never during the build),
+ * `http://api:4000` in docker compose, or the local API. Read on every call, not when the module loads, because
+ * a binding is not there at build time. Works with or without a trailing slash.
+ */
+export function apiUrl(path: string): string {
+  const base = process.env.API_INTERNAL_URL || 'http://localhost:4000';
+  return new URL(`api${path}`, base.endsWith('/') ? base : `${base}/`).toString();
+}
 
 export class ApiError extends Error {
   constructor(public status: number, public body: unknown) {
@@ -13,7 +21,7 @@ export class ApiError extends Error {
 /** Server-side GET against the API, forwarding the visitor's cookies so the answer is personalised. */
 export async function api<T>(path: string): Promise<T> {
   const jar = await cookies();
-  const res = await fetch(`${BASE}/api${path}`, {
+  const res = await fetch(apiUrl(path), {
     headers: { cookie: jar.toString(), accept: 'application/json' },
     cache: 'no-store',
   });
@@ -67,6 +75,6 @@ export async function requireStaff(next: string): Promise<Me> {
 }
 
 export async function getPillars(): Promise<import('./types').Pillar[]> {
-  const res = await fetch(`${BASE}/api/pillars`, { next: { revalidate: 300 } });
+  const res = await fetch(apiUrl('/pillars'), { next: { revalidate: 300 } });
   return res.ok ? res.json() : [];
 }

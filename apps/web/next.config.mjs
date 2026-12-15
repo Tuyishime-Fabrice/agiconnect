@@ -23,6 +23,8 @@ export default {
   outputFileTracingRoot: path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'),
   transpilePackages: ['@agi/shared'],
   // The browser only ever talks to this origin. API calls are proxied so session cookies stay first-party.
+  // On Vercel the top-level rewrites in /vercel.json send /api to the api service first, so this one is only used
+  // with docker compose and in development.
   async rewrites() {
     return [{ source: '/api/:path*', destination: `${api}/api/:path*` }];
   },
