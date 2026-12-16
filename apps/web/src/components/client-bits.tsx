@@ -11,8 +11,11 @@ function setCookie(name: string, value: string) {
   document.cookie = `${name}=${value}; path=/; max-age=31536000; samesite=lax`;
 }
 
-/** Header toggle for low-data mode. Also switches it on for slow connections or Data Saver the first time. */
-export function LowDataToggle({ on }: { on: boolean }) {
+/**
+ * Low-data mode switch. Also switches it on for slow connections or Data Saver the first time.
+ * "pill" is the compact header button (member bar); "menu" is a full-width row for the public menus.
+ */
+export function LowDataToggle({ on, variant = 'pill' }: { on: boolean; variant?: 'pill' | 'menu' }) {
   const router = useRouter();
   useEffect(() => {
     if (document.cookie.includes('agi_lowdata=')) return;
@@ -22,13 +25,33 @@ export function LowDataToggle({ on }: { on: boolean }) {
       router.refresh();
     }
   }, [router]);
+  const toggle = () => {
+    setCookie('agi_lowdata', on ? '0' : '1');
+    // A full reload: a refresh keeps the root layout (and the images and motion already loaded) as they were.
+    window.location.reload();
+  };
+  if (variant === 'menu') {
+    return (
+      <button
+        type="button"
+        onClick={toggle}
+        aria-pressed={on}
+        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left text-sm font-semibold text-white/90 hover:bg-white/10 hover:text-white"
+      >
+        <span>
+          <span className="block">{t.common.lowData}</span>
+          <span className="block text-xs font-medium text-white/75">{t.common.lowDataHint}</span>
+        </span>
+        <span aria-hidden="true" className={cx('shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold', on ? 'border-gold-500 bg-gold-500 text-navy-500' : 'border-white/40 text-white/85')}>
+          {on ? t.common.on : t.common.off}
+        </span>
+      </button>
+    );
+  }
   return (
     <button
       type="button"
-      onClick={() => {
-        setCookie('agi_lowdata', on ? '0' : '1');
-        router.refresh();
-      }}
+      onClick={toggle}
       aria-pressed={on}
       title={t.common.lowDataToggle(on)}
       className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-white/10"

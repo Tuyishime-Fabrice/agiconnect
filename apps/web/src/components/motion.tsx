@@ -24,11 +24,28 @@ export function Motion() {
       });
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (n: number) => void };
     const idle = typeof w.requestIdleCallback === 'function';
-    const id = idle ? w.requestIdleCallback!(start, { timeout: 1500 }) : window.setTimeout(start, 300);
+    let timer: number | undefined;
+    let idleId: number | undefined;
+    let tries = 0;
+    // SplitText and the scroll story change the DOM, so they must wait until React has hydrated the page's
+    // streamed content; changing it earlier makes hydration fail and React re-renders the page, undoing the
+    // motion. React marks every hydrated element with a "__reactFiber" key; check main's children for it.
+    const hydrated = () =>
+      [...(document.querySelector('main')?.children ?? [])].every((el) => Object.keys(el).some((k) => k.startsWith('__reactFiber')));
+    const schedule = () => {
+      if (cancelled) return;
+      if (!hydrated() && tries++ < 50) {
+        timer = window.setTimeout(schedule, 100);
+        return;
+      }
+      if (idle) idleId = w.requestIdleCallback!(start, { timeout: 1500 });
+      else timer = window.setTimeout(start, 300);
+    };
+    schedule();
     return () => {
       cancelled = true;
-      if (idle) w.cancelIdleCallback?.(id);
-      else window.clearTimeout(id);
+      window.clearTimeout(timer);
+      if (idleId !== undefined) w.cancelIdleCallback?.(idleId);
       cleanup?.();
     };
   }, [path]);

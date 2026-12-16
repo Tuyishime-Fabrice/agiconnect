@@ -47,7 +47,8 @@ function Logo({ href }: { href: string }) {
 export function SiteHeader({ me, lowData, unread }: { me: Me | null; lowData: boolean; unread: number }) {
   return (
     <header className="sticky top-0 z-40 px-2 pt-2 sm:px-4 sm:pt-3">
-      <div className="mx-auto max-w-6xl rounded-full border border-white/10 bg-ink/95 text-white shadow-[0_12px_40px_-18px_rgba(11,17,31,0.7)] backdrop-blur">
+      {/* The blur is dropped while a menu is open: a backdrop filter would trap the full-screen phone menu inside the bar. */}
+      <div className="mx-auto max-w-6xl rounded-full border border-white/10 bg-ink/95 text-white shadow-[0_12px_40px_-18px_rgba(11,17,31,0.7)] backdrop-blur has-[details[open]]:[backdrop-filter:none]">
         {me ? <MemberBar me={me} lowData={lowData} unread={unread} /> : <PublicBar lowData={lowData} />}
       </div>
       {lowData && (
@@ -62,11 +63,8 @@ export function SiteHeader({ me, lowData, unread }: { me: Me | null; lowData: bo
 function PublicBar({ lowData }: { lowData: boolean }) {
   return (
     <div className="relative grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 sm:px-3">
-      {/* Left: links on wide screens, Lite on phones */}
+      {/* Left: links on wide screens */}
       <div className="flex items-center">
-        <span className="lg:hidden">
-          <LowDataToggle on={lowData} />
-        </span>
         <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-0.5">
             {leftLinks.map((l) => (
@@ -114,14 +112,14 @@ function PublicBar({ lowData }: { lowData: boolean }) {
                       </Link>
                     </li>
                   ))}
+                  <li className="mt-1 border-t border-white/10 pt-1">
+                    <LowDataToggle on={lowData} variant="menu" />
+                  </li>
                 </ul>
               </details>
             </li>
           </ul>
         </nav>
-        <span className="hidden lg:inline-flex">
-          <LowDataToggle on={lowData} />
-        </span>
         <Link href="/login" className={`${navLink} whitespace-nowrap`}>
           {t.common.signIn}
         </Link>
@@ -131,14 +129,14 @@ function PublicBar({ lowData }: { lowData: boolean }) {
         >
           {t.common.joinFree}
         </Link>
-        <MobileMenu />
+        <MobileMenu lowData={lowData} />
       </div>
     </div>
   );
 }
 
 /** Full-screen menu on phones. Built on details/summary so it works before (and without) JavaScript. */
-function MobileMenu() {
+function MobileMenu({ lowData }: { lowData: boolean }) {
   return (
     <details className="group lg:hidden">
       <summary className="relative z-[60] inline-flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-full text-white hover:bg-white/10">
@@ -174,7 +172,10 @@ function MobileMenu() {
             {t.common.signIn}
           </Link>
         </div>
-        <Star className="absolute right-8 top-28 size-8 text-gold-500" />
+        <div className="-mx-4 mt-6 border-t border-white/10 pt-4">
+          <LowDataToggle on={lowData} variant="menu" />
+        </div>
+        <Star className="absolute right-8 top-44 size-8 text-gold-500" />
       </div>
     </details>
   );

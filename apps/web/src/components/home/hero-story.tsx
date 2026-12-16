@@ -15,6 +15,13 @@ export interface Facts {
 }
 
 /**
+ * The facts bar only shows once every figure is worth showing: "5 members" undersells the community. Below these
+ * minimums the bar is left out; it comes back by itself as the numbers grow. Change a minimum here to tune it.
+ */
+const FACT_MINIMUMS: Facts = { members: 100, opportunities: 20, events: 5, pillars: 1 };
+export const factsWorthShowing = (f: Facts) => (Object.keys(FACT_MINIMUMS) as (keyof Facts)[]).every((k) => f[k] >= FACT_MINIMUMS[k]);
+
+/**
  * Hero and scroll story (docs/design/DESIGN-SYSTEM.md, "Scroll story").
  *
  * The markup is a complete, calm page on its own: hero, then the five panels as a list on a dark section. That is
@@ -80,30 +87,32 @@ export function HeroStory({ facts, lowData }: { facts: Facts; lowData: boolean }
             <div className="story-poses">
               <Picture src="/img/story/pose-0" widths={POSE_WIDTHS} sizes="(min-width: 1024px) 40vh, 60vw" alt={h.heroAlt} {...POSE} priority className="story-pose is-first" imgClassName="story-pose-img" />
               {panels.map((p, i) => (
-                <Picture key={p.key} src={`/img/story/pose-${i + 1}`} widths={POSE_WIDTHS} sizes="(min-width: 1024px) 40vh, 60vw" alt="" {...POSE} className="story-pose" imgClassName="story-pose-img" />
+                <Picture key={p.key} src={`/img/story/pose-${p.pose ?? i + 1}`} widths={POSE_WIDTHS} sizes="(min-width: 1024px) 40vh, 60vw" alt="" {...POSE} className="story-pose" imgClassName="story-pose-img" />
               ))}
             </div>
           )}
         </figure>
 
-        {/* Facts bar: true figures only, read from the database */}
-        <dl className="story-facts glass" aria-label={h.factsLabel}>
-          {(
-            [
-              ['members', facts.members],
-              ['opportunities', facts.opportunities],
-              ['events', facts.events],
-              ['pillars', facts.pillars],
-            ] as const
-          ).map(([k, n]) => (
-            <div key={k} className="story-fact">
-              <dt className="order-2 text-[11px] leading-tight text-white/75 sm:text-xs">{h.facts[k]}</dt>
-              <dd className="font-display tabular order-1 text-xl font-extrabold text-gold-400 sm:text-2xl" data-count={n}>
-                {n.toLocaleString('en-US')}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        {/* Facts bar: true figures only, read from the database, and only once they are large enough */}
+        {factsWorthShowing(facts) && (
+          <dl className="story-facts glass" aria-label={h.factsLabel}>
+            {(
+              [
+                ['members', facts.members],
+                ['opportunities', facts.opportunities],
+                ['events', facts.events],
+                ['pillars', facts.pillars],
+              ] as const
+            ).map(([k, n]) => (
+              <div key={k} className="story-fact">
+                <dt className="order-2 text-[11px] leading-tight text-white/75 sm:text-xs">{h.facts[k]}</dt>
+                <dd className="font-display tabular order-1 text-xl font-extrabold text-gold-400 sm:text-2xl" data-count={n}>
+                  {n.toLocaleString('en-US')}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
 
         {/* The panels */}
         <div className="story-panels">
@@ -117,7 +126,7 @@ export function HeroStory({ facts, lowData }: { facts: Facts; lowData: boolean }
             {panels.map((p, i) => (
               <li key={p.key} className="story-panel" data-panel={i}>
                 {!lowData && (
-                  <Picture src={`/img/story/pose-${i + 1}`} widths={[360, 540]} sizes="160px" alt={p.alt} {...POSE} className="story-panel-pic" imgClassName="h-full w-full object-contain object-bottom" />
+                  <Picture src={`/img/story/pose-${p.pose ?? i + 1}`} widths={[360, 540]} sizes="160px" alt={p.alt} {...POSE} className="story-panel-pic" imgClassName="h-full w-full object-contain object-bottom" />
                 )}
                 <div className="story-panel-body">
                   <p className="flex items-center gap-3 text-sm">

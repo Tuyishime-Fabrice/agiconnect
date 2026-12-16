@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { api, getMe, getPillars } from '@/lib/server-api';
 import { HeroStory } from '@/components/home/hero-story';
-import { ClosingSection, EventsSection, Marquee, PartnersSection, PillarsSection, TrustSection, type OpenOpportunity, type PartnerItem, type UpcomingEvent } from '@/components/home/sections';
+import { ClosingSection, CommunitySection, EventsSection, Marquee, PartnersSection, PillarsSection, PlansSection, TrustSection, type OpenOpportunity, type PartnerItem, type PlanTier, type UpcomingEvent } from '@/components/home/sections';
 
 interface Landing {
   counts: { members: number; opportunities: number; events: number; circles: number };
@@ -16,7 +16,9 @@ export default async function Landing() {
   const jar = await cookies();
   const pref = jar.get('agi_lowdata')?.value;
   const lowData = pref ? pref === '1' : !!me?.lowDataMode;
-  const [data, pillars, partners] = await Promise.all([api<Landing>('/landing'), getPillars(), api<PartnerItem[]>('/partners')]);
+  const [data, pillars, partners, tiers] = await Promise.all([api<Landing>('/landing'), getPillars(), api<PartnerItem[]>('/partners'), api<PlanTier[]>('/tiers')]);
+  // The public demo (DEMO_MODE) may show clearly marked placeholder content; production never does.
+  const demo = process.env.DEMO_MODE === 'true';
   return (
     <div data-fullbleed className="bg-ink">
       <HeroStory
@@ -26,9 +28,11 @@ export default async function Landing() {
       <div className="dark-section glow pt-4" style={{ ['--glow-y' as string]: '30%' }}>
         <PillarsSection pillars={pillars} lowData={lowData} />
         <Marquee />
+        <CommunitySection pillars={pillars} demo={demo} />
         <EventsSection events={data.upcoming} />
         <TrustSection open={data.open ?? []} />
         <PartnersSection partners={partners} />
+        <PlansSection tiers={tiers} />
         <ClosingSection lowData={lowData} />
       </div>
     </div>

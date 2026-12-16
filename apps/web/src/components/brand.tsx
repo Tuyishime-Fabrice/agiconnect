@@ -1,13 +1,12 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { cx } from './ui';
 
-/** Four-point star accent (✦). Decorative. */
+/**
+ * Small accent. It used to be a four-point sparkle, which reads as an "AI" icon, so it now draws the brand's
+ * eight-arm asterisk. Kept as its own component so every placement keeps its size and colour. Decorative.
+ */
 export function Star({ className, style }: { className?: string; style?: CSSProperties }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={cx('decorative', className)} style={style} fill="currentColor">
-      <path d="M12 0c.7 6.2 5.8 11.3 12 12-6.2.7-11.3 5.8-12 12-.7-6.2-5.8-11.3-12-12C6.2 11.3 11.3 6.2 12 0Z" />
-    </svg>
-  );
+  return <Asterisk className={className} style={style} />;
 }
 
 /** Eight-arm asterisk accent. Decorative. */

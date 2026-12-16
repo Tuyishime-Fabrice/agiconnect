@@ -105,6 +105,7 @@ function story(mm: gsap.MatchMedia) {
   const stage = q('.story-stage')[0] as HTMLElement;
   const panels = q('.story-panel') as HTMLElement[];
   const poses = q('.story-pose') as HTMLElement[];
+  const facts = q('.story-facts'); // the stats bar is hidden while the numbers are small
   const fill = q('.story-progress-fill')[0] as HTMLElement;
   const n = panels.length;
 
@@ -142,8 +143,8 @@ function story(mm: gsap.MatchMedia) {
       defaults: { ease: 'power2.inOut' },
       scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true },
     });
+    if (facts.length) tl.to(facts, { autoAlpha: 0, y: 40, duration: 0.5 }, 0);
     tl.to(q('.story-head, .story-lead, .story-chip, .story-asterisk, .story-star'), { autoAlpha: 0, y: -50, duration: 0.6, stagger: 0.05 }, 0)
-      .to(q('.story-facts'), { autoAlpha: 0, y: 40, duration: 0.5 }, 0)
       .to(q('.story-hero-bg'), { yPercent: -101, duration: 1 }, 0.1)
       .to(figure, { x: () => -(stage.clientWidth * 0.5 - stage.clientWidth * 0.26), scale: 1.12, transformOrigin: '50% 100%', duration: 1 }, 0.1)
       .fromTo(q('.story-title'), { autoAlpha: 0, x: 40 }, { autoAlpha: 1, x: 0, duration: 0.5 }, 0.6)
@@ -166,7 +167,7 @@ function story(mm: gsap.MatchMedia) {
         invalidateOnRefresh: true,
       },
     });
-    tl.to(q('.story-facts'), { autoAlpha: 0, y: 24, duration: 0.4 }, 0);
+    if (facts.length) tl.to(facts, { autoAlpha: 0, y: 24, duration: 0.4 }, 0);
     sequence(tl, { y: 40 }, { y: -30 }, 'scaleX');
     return () => {
       ScrollTrigger.removeEventListener('refreshInit', measure);

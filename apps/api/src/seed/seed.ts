@@ -122,12 +122,27 @@ async function demo() {
   }
   await prisma.opportunity.upsert({ where: { slug: 'demo-submitted-1' }, create: { slug: 'demo-submitted-1', title: 'Online data entry job, pay processing fee to start', organisationName: 'Unknown', type: 'job', officialUrl: 'https://bit.ly/x', description: 'Send money to 0781234567 for the processing fee and start today.', status: 'submitted', sourceTrustLevel: 3, redFlags: [{ rule: 'keyword:processing fee', description: 'Asks for a processing fee' }], submittedVia: 'member' }, update: {} });
 
+  // Demo events start at a rounded Kigali time (UTC+2), never on a Sunday or a year-end public holiday.
+  const kigaliAt = (n: number, hh: number, mm = 0) => {
+    const base = d(n);
+    let at = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate(), hh - 2, mm));
+    while (at.getUTCDay() === 0 || ['12-25', '12-26', '01-01', '01-02'].includes(at.toISOString().slice(5, 10))) at = new Date(at.getTime() + day);
+    return at;
+  };
+  const webinarAt = kigaliAt(3, 17, 30);
+  const roundtableAt = kigaliAt(10, 10);
+  const workshopAt = kigaliAt(14, 14);
   const evs = [
-    { slug: 'demo-webinar-careers-in-data', title: 'Careers in data: a practical start', type: 'webinar', startsAt: d(3), endsAt: new Date(d(3).getTime() + 90 * 60_000), videoUrl: 'https://meet.example.com/agi-demo', capacity: 200, audience: 'public', cpdMinutes: 90, pillarIds: [pid('data-science-ai')] },
-    { slug: 'demo-roundtable-credit-risk', title: 'Roundtable: credit risk in a digital economy', type: 'physical', startsAt: d(10), endsAt: new Date(d(10).getTime() + 2 * 3600_000), venue: 'Kigali (venue to be confirmed)', capacity: 2, audience: 'members', cpdMinutes: 120, pillarIds: [pid('finance-banking')] },
-    { slug: 'demo-paid-workshop', title: 'Workshop: financial modelling basics', type: 'hybrid', startsAt: d(14), endsAt: new Date(d(14).getTime() + 3 * 3600_000), venue: 'Kigali', videoUrl: 'https://meet.example.com/agi-workshop', capacity: 40, audience: 'public', priceRwf: 5000, cpdMinutes: 180, pillarIds: [pid('finance-banking')] },
+    { slug: 'demo-webinar-careers-in-data', title: 'Careers in data: a practical start', type: 'webinar', startsAt: webinarAt, endsAt: new Date(webinarAt.getTime() + 90 * 60_000), videoUrl: 'https://meet.example.com/agi-demo', capacity: 200, audience: 'public', cpdMinutes: 90, pillarIds: [pid('data-science-ai')] },
+    { slug: 'demo-roundtable-credit-risk', title: 'Roundtable: credit risk in a digital economy', type: 'physical', startsAt: roundtableAt, endsAt: new Date(roundtableAt.getTime() + 2 * 3600_000), venue: 'Kigali (venue to be confirmed)', capacity: 2, audience: 'members', cpdMinutes: 120, pillarIds: [pid('finance-banking')] },
+    { slug: 'demo-paid-workshop', title: 'Workshop: financial modelling basics', type: 'hybrid', startsAt: workshopAt, endsAt: new Date(workshopAt.getTime() + 3 * 3600_000), venue: 'Kigali', videoUrl: 'https://meet.example.com/agi-workshop', capacity: 40, audience: 'public', priceRwf: 5000, cpdMinutes: 180, pillarIds: [pid('finance-banking')] },
   ];
-  for (const e of evs) await prisma.event.upsert({ where: { slug: e.slug }, create: { ...e, status: 'published', summary: 'Demo event for development and testing.', description: 'This is demo content for development and testing only.', createdBy: admin.id }, update: {} });
+  for (const e of evs) {
+    const existing = await prisma.event.findUnique({ where: { slug: e.slug }, select: { startsAt: true } });
+    // A demo event that has not started yet moves to the rounded time; one that already ran keeps its history.
+    const update = existing && existing.startsAt > new Date() ? { startsAt: e.startsAt, endsAt: e.endsAt } : {};
+    await prisma.event.upsert({ where: { slug: e.slug }, create: { ...e, status: 'published', summary: 'Demo event for development and testing.', description: 'This is demo content for development and testing only.', createdBy: admin.id }, update });
+  }
 
   const res = [
     { slug: 'demo-brief-mobile-money', title: 'Knowledge brief: mobile money and savings', type: 'knowledge_brief', accessLevel: 'public', licence: 'CC BY 4.0', pillarIds: [pid('finance-banking')], tags: ['mobile money', 'savings'], url: 'https://example.org/brief.pdf' },

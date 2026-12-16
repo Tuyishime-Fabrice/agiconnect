@@ -6,6 +6,7 @@ import { Asterisk, DisplayHeading, Picture, Star, pillarAccent } from '@/compone
 import { RowArrows } from './row-arrows';
 import { date, dateTime, daysUntil, hours, rwf } from '@/lib/format';
 import type { Pillar } from '@/lib/types';
+import { PillarChip } from '@/components/ui';
 
 const h = t.pub.home;
 
@@ -191,14 +192,17 @@ export function TrustSection({ open }: { open: OpenOpportunity[] }) {
                         </span>
                       </span>
                       <span className="mt-4 block font-semibold leading-snug text-white">{o.title}</span>
-                      <span className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-4 text-sm">
-                        {o.verifiedAt && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-green-500 px-2 py-0.5 text-xs font-bold text-white">
-                            <Icon name="check" size={14} />
-                            {h.checked}
-                          </span>
-                        )}
-                        <span className="text-white/75">{n == null ? t.common.rolling : `${t.common.daysLeft(n)} (${date(o.deadline)})`}</span>
+                      <span className="mt-auto block pt-4 text-sm">
+                        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                          {o.verifiedAt && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-green-500 px-2 py-0.5 text-xs font-bold text-white">
+                              <Icon name="check" size={14} />
+                              {h.checked}
+                            </span>
+                          )}
+                          <span className="text-white/75">{n == null ? t.common.rolling : `${t.common.daysLeft(n)} (${date(o.deadline)})`}</span>
+                        </span>
+                        {o.verifiedAt && <span className="mt-1.5 block text-xs text-white/75">{h.checkedBy(date(o.verifiedAt))}</span>}
                       </span>
                     </Link>
                   </li>
@@ -248,8 +252,12 @@ export function ClosingSection({ lowData }: { lowData: boolean }) {
         <div className="pb-2 md:self-center md:pb-24">
           <DisplayHeading id="closing-title" before={h.finalBefore} highlight={h.finalHighlight} className="text-4xl sm:text-5xl" />
           <p className="mt-4 max-w-md text-white/80">{h.finalBody}</p>
-          <div className="mt-6 inline-flex flex-wrap items-center gap-3 rounded-full border border-white/15 bg-white/5 p-2 pl-5">
-            <span className="text-sm text-white/80">{t.pub.home.how[0].title}</span>
+          <div className="mt-6 inline-flex flex-wrap items-center gap-3 rounded-full border border-white/15 bg-white/5 p-2 pl-4">
+            {/* A label, not a field: the clock icon and bold text keep it from reading as an email box. */}
+            <span className="inline-flex items-center gap-2 text-sm font-semibold text-white">
+              <Icon name="clock" size={18} className="text-gold-400" />
+              {t.pub.home.how[0].title}
+            </span>
             <Link href="/join" className="btn-pill btn-gold">
               {h.ctaJoin}
             </Link>
@@ -262,6 +270,138 @@ export function ClosingSection({ lowData }: { lowData: boolean }) {
             <Star className="absolute left-2 top-[20%] size-8 text-gold-500" />
           </div>
         )}
+      </div>
+    </section>
+  );
+}
+
+interface CommunityCard {
+  name: string;
+  role: string;
+  quote: string;
+  pillar: Pillar | undefined;
+  photo?: string;
+  placeholder: boolean;
+}
+
+/**
+ * Meet the community: member cards in the arch photo style. Real stories come from h.communityStories (added only
+ * with the member's consent). Until there are any, the demo site shows clearly marked placeholders and production
+ * leaves the section out, so no invented person or quote ever reaches a real visitor.
+ */
+export function CommunitySection({ pillars, demo }: { pillars: Pillar[]; demo: boolean }) {
+  const real: CommunityCard[] = h.communityStories.map((x) => ({ ...x, pillar: pillars.find((p) => p.slug === x.pillarSlug), placeholder: false }));
+  const cards: CommunityCard[] = real.length
+    ? real
+    : demo
+      ? pillars.slice(0, 4).map((p) => ({ name: h.communityPlaceholderName, role: h.communityPlaceholderRole, quote: h.communityPlaceholderQuote, pillar: p, placeholder: true }))
+      : [];
+  if (!cards.length) return null;
+  const placeholders = cards.some((c) => c.placeholder);
+  return (
+    <section className="px-5 py-20 sm:px-8 lg:py-24" aria-labelledby="community-title">
+      <div className="mx-auto max-w-6xl">
+        <DisplayHeading id="community-title" before={h.communityBefore} highlight={h.communityHighlight} className="text-3xl sm:text-4xl" />
+        <p className="mt-4 max-w-xl text-white/80">{h.communityIntro}</p>
+        {placeholders && (
+          <p className="mt-3 inline-flex max-w-xl items-start gap-2 rounded-2xl border border-gold-500/40 px-4 py-2 text-sm text-gold-200">
+            <Icon name="info" size={18} className="mt-0.5 shrink-0" />
+            {h.communityPlaceholderNote}
+          </p>
+        )}
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+          {cards.map((c, i) => (
+            <li key={`${c.name}-${i}`} className="flex h-full flex-col rounded-[1.5rem] bg-white p-5 text-navy-900">
+              <div className="flex items-end gap-4">
+                <div className="arch relative flex h-28 w-20 shrink-0 items-end justify-center overflow-hidden bg-gold-500" aria-hidden={c.placeholder || undefined}>
+                  {c.photo ? (
+                    <img src={c.photo} alt="" width={160} height={224} loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
+                  ) : (
+                    <Icon name="user" size={40} className="mb-4 text-navy-900/80" />
+                  )}
+                </div>
+                <div className="min-w-0 pb-1">
+                  {c.placeholder && <span className="mb-2 inline-flex rounded-full border border-gold-500 px-2 py-0.5 text-[11px] font-bold text-navy-900">{h.communityPlaceholderBadge}</span>}
+                  <p className="font-display font-bold leading-snug">{c.name}</p>
+                  <p className="text-sm text-slate-600">{c.role}</p>
+                </div>
+              </div>
+              {c.pillar && (
+                <span className="mt-4">
+                  <PillarChip pillar={c.pillar} />
+                </span>
+              )}
+              <blockquote className="mt-3 text-sm leading-relaxed text-slate-700">{c.quote}</blockquote>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export interface PlanTier {
+  key: string;
+  name: string;
+  eligibility: string;
+  priceRwf: number;
+  benefits: string[];
+  isFree: boolean;
+  selfCheckout: boolean;
+}
+
+/** Free vs Member: the two plans most visitors choose between, read from the same tier data as /membership. */
+export function PlansSection({ tiers }: { tiers: PlanTier[] }) {
+  const free = tiers.find((x) => x.isFree);
+  const member = tiers.find((x) => x.key === 'member');
+  if (!free || !member) return null;
+  const price = member.selfCheckout && member.priceRwf > 0 ? rwf(member.priceRwf) : null;
+  const tick = (b: string, dark: boolean) => (
+    <li key={b} className="flex gap-2">
+      <span className={dark ? 'mt-0.5 text-gold-400' : 'mt-0.5 text-green-600'}>
+        <Icon name="check" size={18} />
+      </span>
+      {b}
+    </li>
+  );
+  return (
+    <section className="px-5 pb-16 sm:px-8" aria-labelledby="plans-title">
+      <div className="mx-auto max-w-4xl">
+        <DisplayHeading id="plans-title" before={h.plansBefore} highlight={h.plansHighlight} className="text-center text-3xl sm:text-4xl" />
+        <ul className="mt-8 grid gap-4 md:grid-cols-2">
+          <li className="flex h-full flex-col rounded-[1.5rem] bg-white p-6 text-navy-900">
+            <p className="text-xs font-bold uppercase tracking-wide text-teal-700">{h.plansPlan(free.name)}</p>
+            <h3 className="font-display mt-1 text-2xl font-extrabold text-navy-900">{h.plansFreeTitle}</h3>
+            {free.eligibility && (
+              <p className="mt-1 text-sm text-slate-600">
+                {h.plansFor}: {free.eligibility}
+              </p>
+            )}
+            <ul className="mt-4 space-y-2 text-sm text-slate-700">{(free.benefits.length ? free.benefits : h.plansFreeFallback).map((b) => tick(b, false))}</ul>
+            <div className="mt-auto pt-6">
+              <Link href="/join" className="btn-pill btn-outline-navy">
+                {t.common.joinFree}
+              </Link>
+            </div>
+          </li>
+          <li className="flex h-full flex-col rounded-[1.5rem] border border-white/10 bg-navy-500 p-6 text-white">
+            <p className="text-xs font-bold uppercase tracking-wide text-gold-300">{h.plansPlan(member.name)}</p>
+            <h3 className="font-display tabular mt-1 text-2xl font-extrabold text-white">{price ?? h.plansPriceSoon}</h3>
+            {price && <p className="text-sm font-semibold text-white/75">{t.pub.membership.perYear}</p>}
+            {member.eligibility && (
+              <p className="mt-1 text-sm text-white/75">
+                {h.plansFor}: {member.eligibility}
+              </p>
+            )}
+            <ul className="mt-4 space-y-2 text-sm text-white/90">{member.benefits.map((b) => tick(b, true))}</ul>
+            <div className="mt-auto pt-6">
+              <Link href="/membership" className="btn-pill btn-gold">
+                {h.plansSeeMembership}
+                <Icon name="chevron" size={18} />
+              </Link>
+            </div>
+          </li>
+        </ul>
       </div>
     </section>
   );
