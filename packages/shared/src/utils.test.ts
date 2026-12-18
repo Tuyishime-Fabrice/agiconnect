@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatRwf, detectNetwork, normaliseRwPhone, findRedFlags, canTransition, profileCompleteness, kigaliMidnightAfter, isQuietHours } from './utils';
+import { formatRwf, detectNetwork, normaliseRwPhone, findRedFlags, canTransition, profileCompleteness, kigaliMidnightAfter, kigaliMonthKey, isQuietHours } from './utils';
 import { permissionsFor } from './constants';
 
 test('formatRwf uses whole numbers with grouping', () => {
@@ -63,4 +63,10 @@ test('permission matrix: only super admin manages roles', () => {
   assert.ok(!permissionsFor(['administrator']).has('settings.payments'));
   assert.ok(!permissionsFor(['moderator']).has('members.manage'));
   assert.equal(permissionsFor([]).size, 0);
+});
+
+test('kigali month key rolls over at Kigali midnight', () => {
+  // 2027-01-31 22:30 UTC is 00:30 on 1 February in Kigali
+  assert.equal(kigaliMonthKey(new Date('2027-01-31T22:30:00Z')), '2027-02');
+  assert.equal(kigaliMonthKey(new Date('2027-01-31T21:59:00Z')), '2027-01');
 });

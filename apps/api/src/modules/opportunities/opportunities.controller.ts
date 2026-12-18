@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
 import { z } from 'zod';
-import { opportunitySubmitSchema, outcomeSchema, reportSchema } from '@agi/shared';
-import { Auth, ClientIp, MaybeAuth, OptionalAuth, Perm } from '../../common/decorators';
+import { opportunityEditSchema, opportunitySubmitSchema, outcomeSchema, reportSchema } from '@agi/shared';
+import { Auth, ClientIp, MaybeAuth, OptionalAuth, Perm, Public } from '../../common/decorators';
 import { ZodPipe } from '../../common/zod.pipe';
 import type { AuthContext } from '../../common/auth.types';
 import { PrismaService } from '../../common/prisma.service';
@@ -18,6 +18,12 @@ export class OpportunitiesController {
     private readonly opps: OpportunitiesService,
     private readonly prisma: PrismaService,
   ) {}
+
+  @Public()
+  @Get('opportunities/facets')
+  facets(@Query('type') type?: string) {
+    return this.opps.facets(type && type.length <= 30 ? type : undefined);
+  }
 
   @OptionalAuth()
   @Get('opportunities')
@@ -81,7 +87,7 @@ export class OpportunitiesController {
 
   @Perm('opportunities.review')
   @Put('admin/opportunities/:id')
-  edit(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(opportunitySubmitSchema)) b: z.infer<typeof opportunitySubmitSchema>, @ClientIp() ip?: string) {
+  edit(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(opportunityEditSchema)) b: z.infer<typeof opportunityEditSchema>, @ClientIp() ip?: string) {
     return this.opps.edit(auth, id, b, ip);
   }
 

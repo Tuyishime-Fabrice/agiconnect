@@ -37,6 +37,8 @@ export declare function profileCompleteness(p: Record<string, unknown>): {
 };
 /** Start of the given day in Kigali (UTC+2, no daylight saving) as a UTC Date. */
 export declare function kigaliMidnightAfter(date: Date): Date;
+/** Calendar month in Kigali as "YYYY-MM", used to count a member's sessions per month. */
+export declare function kigaliMonthKey(date: Date): string;
 /** True when the time falls within quiet hours (21:00 to 07:00 Kigali). */
 export declare function isQuietHours(at: Date): boolean;
 /** Next 07:00 Kigali after the given time. */

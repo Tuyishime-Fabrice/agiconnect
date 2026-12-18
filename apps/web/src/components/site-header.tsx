@@ -21,16 +21,16 @@ const groups: NavGroup[] = [
   {
     label: pub.opportunities,
     links: [
-      { href: '/opportunities?type=job&remote=true', label: g.opportunities.remoteJobs },
-      { href: '/opportunities?type=internship', label: g.opportunities.internships },
-      { href: '/opportunities?type=scholarship', label: g.opportunities.scholarships },
+      { href: '/opportunities/remote-jobs', label: g.opportunities.remoteJobs },
+      { href: '/opportunities/internships', label: g.opportunities.internships },
+      { href: '/opportunities/scholarships', label: g.opportunities.scholarships },
       { href: '/opportunities', label: g.opportunities.all },
     ],
   },
   {
     label: pub.events,
     links: [
-      { href: '/events?type=webinar', label: g.events.webinars },
+      { href: '/events/webinars', label: g.events.webinars },
       { href: '/events', label: g.events.all },
     ],
   },
@@ -217,11 +217,11 @@ function MemberBar({ me, lowData, unread }: { me: Me; lowData: boolean; unread: 
         <Link
           href="/notifications"
           className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-white hover:bg-white/10"
-          aria-label={unread ? `${t.member.notifications.title} (${unread})` : t.member.notifications.title}
         >
+          <span className="sr-only">{unread ? `${t.member.notifications.title} (${unread})` : t.member.notifications.title}</span>
           <Icon name="bell" size={22} />
           {unread > 0 && (
-            <span className="absolute right-1.5 top-1.5 min-w-5 rounded-full bg-terracotta-500 px-1 text-center text-[11px] font-bold text-forest-900">
+            <span aria-hidden="true" className="absolute right-1.5 top-1.5 min-w-5 rounded-full bg-terracotta-500 px-1 text-center text-[11px] font-bold text-forest-900">
               {unread > 9 ? '9+' : unread}
             </span>
           )}

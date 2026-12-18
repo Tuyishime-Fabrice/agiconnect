@@ -171,6 +171,12 @@ export function kigaliMidnightAfter(date: Date): Date {
   return new Date(next - kigaliOffsetMs);
 }
 
+/** Calendar month in Kigali as "YYYY-MM", used to count a member's sessions per month. */
+export function kigaliMonthKey(date: Date): string {
+  const local = new Date(date.getTime() + 2 * 60 * 60 * 1000);
+  return `${local.getUTCFullYear()}-${String(local.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
 /** True when the time falls within quiet hours (21:00 to 07:00 Kigali). */
 export function isQuietHours(at: Date): boolean {
   const h = (at.getUTCHours() + 2) % 24;

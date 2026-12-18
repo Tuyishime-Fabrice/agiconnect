@@ -14,7 +14,8 @@ import { M } from '../../i18n/messages';
 import { PAYMENT_PROVIDER, type PaymentProvider } from './provider';
 import { MockPaymentProvider } from './mock.provider';
 
-export type Fulfilment = (payment: Payment, tx: Prisma.TransactionClient) => Promise<{ label: string; link: string }>;
+/** `after` runs once the payment is committed and the receipt sent, for follow-up messages such as an event confirmation. */
+export type Fulfilment = (payment: Payment, tx: Prisma.TransactionClient) => Promise<{ label: string; link: string; after?: () => Promise<void> }>;
 export type Reversal = (payment: Payment) => Promise<void>;
 
 export interface CreatePaymentInput {
@@ -290,6 +291,7 @@ export class PaymentsService {
         urgent: true,
       });
     }
+    if (what.after) await what.after().catch(() => undefined);
     await this.analytics.track('payment_success', p.userId, { purpose: p.purpose, method: p.method, amount: p.amountRwf });
     return true;
   }

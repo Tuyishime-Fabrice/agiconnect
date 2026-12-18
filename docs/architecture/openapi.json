@@ -1444,6 +1444,37 @@
         ]
       }
     },
+    "/api/admin/events/{id}/speakers/{speakerId}/photo": {
+      "post": {
+        "operationId": "EventsController_speakerPhoto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "speakerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Events"
+        ]
+      }
+    },
     "/api/admin/events/{id}/materials": {
       "put": {
         "operationId": "EventsController_materials",
@@ -1579,6 +1610,29 @@
         },
         "tags": [
           "Events"
+        ]
+      }
+    },
+    "/api/opportunities/facets": {
+      "get": {
+        "operationId": "OpportunitiesController_facets",
+        "parameters": [
+          {
+            "name": "type",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Opportunities"
         ]
       }
     },
@@ -4202,6 +4256,118 @@
         },
         "tags": [
           "Site"
+        ]
+      }
+    },
+    "/api/me/sessions": {
+      "get": {
+        "operationId": "MemberSessionsController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MemberSessions"
+        ]
+      },
+      "post": {
+        "operationId": "MemberSessionsController_request",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MemberSessions"
+        ]
+      }
+    },
+    "/api/me/sessions/{id}/cancel": {
+      "post": {
+        "operationId": "MemberSessionsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MemberSessions"
+        ]
+      }
+    },
+    "/api/me/alerts": {
+      "get": {
+        "operationId": "MemberSessionsController_alerts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MemberSessions"
+        ]
+      },
+      "put": {
+        "operationId": "MemberSessionsController_setAlerts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MemberSessions"
+        ]
+      }
+    },
+    "/api/admin/sessions": {
+      "get": {
+        "operationId": "MemberSessionsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MemberSessions"
+        ]
+      }
+    },
+    "/api/admin/sessions/{id}": {
+      "put": {
+        "operationId": "MemberSessionsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MemberSessions"
         ]
       }
     }

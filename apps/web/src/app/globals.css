@@ -322,7 +322,9 @@ body:has([data-fullbleed]) > header, body:has(main > [data-hero]:first-child) > 
 @media (min-width: 40rem) { body:has([data-fullbleed]) > header, body:has(main > [data-hero]:first-child) > header { margin-bottom: -4.75rem; } }
 
 /* Page heroes (components/page-hero.tsx) run edge to edge from inside the centred main column, under the header. */
-.bleed { margin-inline: calc(50% - 50vw); }
+.bleed { margin-inline: calc(50% - 50vw + var(--rail, 0px) / 2); }
+/* Signed-in members have a 6rem side rail on large screens; full-width sections stop at its edge. */
+@media (min-width: 64rem) { .has-rail { --rail: 6rem; } }
 body { overflow-x: clip; }
 main:has(> [data-hero]:first-child) { padding-top: 0; }
 .hl-forest { background: var(--color-forest-500); color: #fff; }

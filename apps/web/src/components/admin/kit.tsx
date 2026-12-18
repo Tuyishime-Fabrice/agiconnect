@@ -123,7 +123,7 @@ export function Table<T>({ rows, columns, rowKey, empty, label }: { rows: T[]; c
   if (!rows.length) return <p className="rounded-3xl border border-dashed border-forest-200 bg-white p-8 text-center text-sm text-sage-600">{empty ?? t.admin.common.empty}</p>;
   return (
     // Focusable and named, so keyboard users can scroll a wide table sideways (WCAG 2.1.1).
-    <div role="region" aria-label={label ?? t.admin.common.tableRegion} tabIndex={0} className="overflow-x-auto rounded-3xl border border-forest-100/70 bg-white">
+    <div role="region" aria-label={label ?? t.admin.common.tableRegion} tabIndex={0} className="relative overflow-x-auto rounded-3xl border border-forest-100/70 bg-white">
       <table className="w-full text-sm">
         <thead className="bg-paper text-left text-xs uppercase tracking-wide text-sage-600">
           <tr>

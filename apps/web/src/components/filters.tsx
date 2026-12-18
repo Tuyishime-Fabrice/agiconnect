@@ -20,12 +20,13 @@ export function FilterBar({ action, children, clearHref }: { action: string; chi
   );
 }
 
-export function FilterSelect({ name, label, value, options }: { name: string; label: string; value?: string; options: { value: string; label: string }[] }) {
+/** `allLabel` names the empty choice when "All" would be wrong, for example "Remote or hybrid" on the remote jobs page. */
+export function FilterSelect({ name, label, value, options, allLabel }: { name: string; label: string; value?: string; options: { value: string; label: string }[]; allLabel?: string }) {
   return (
     <label className="block text-sm font-semibold">
       {label}
       <select name={name} defaultValue={value ?? ''} className="mt-1 block min-h-11 w-full rounded-full border border-forest-200 bg-white px-3 font-normal">
-        <option value="">{t.common.all}</option>
+        <option value="">{allLabel ?? t.common.all}</option>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}

@@ -3,12 +3,13 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { t } from '@/i18n';
 import { Alert, Button, LinkButton, Select, TextArea } from '@/components/ui';
+import { Icon } from '@/components/icons';
 import { MoMoForm, useEventPay } from '@/components/pay';
 import { call, useSubmit } from '@/lib/client-api';
 import { dateTime, rwf } from '@/lib/format';
 import type { EventDetail } from '@/lib/types';
 
-export function EventActions({ e, signedIn, past, phone }: { e: EventDetail; signedIn: boolean; past: boolean; phone: string | null }) {
+export function EventActions({ e, signedIn, past, phone, googleUrl }: { e: EventDetail; signedIn: boolean; past: boolean; phone: string | null; googleUrl: string }) {
   const s = t.pub.events;
   const router = useRouter();
   const reg = e.myRegistration;
@@ -41,7 +42,7 @@ export function EventActions({ e, signedIn, past, phone }: { e: EventDetail; sig
       {e.slidesUrl && <LinkButton href={e.slidesUrl} variant="secondary" className="w-full">{s.slides}</LinkButton>}
       {e.materialsLocked && (
         <Alert tone="info">
-          {s.materialsLocked} <a href="/membership">{t.member.upgrade.cta}</a>
+          {t.listings.event.materialsLocked} <a href="/membership">{t.member.upgrade.cta}</a>
         </Alert>
       )}
 
@@ -68,9 +69,23 @@ export function EventActions({ e, signedIn, past, phone }: { e: EventDetail; sig
 
       {going && !past && (
         <>
-          <LinkButton href={`/api/events/${e.slug}/calendar.ics`} variant="secondary" className="w-full">
-            {s.addToCalendar}
-          </LinkButton>
+          <div className="rounded-2xl bg-paper p-4">
+            <p className="mb-2 text-sm font-bold">{t.listings.event.calendarTitle}</p>
+            <ul className="space-y-1 text-sm">
+              <li>
+                <a href={googleUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 font-semibold">
+                  <Icon name="calendar" size={16} />
+                  {t.listings.event.google}
+                </a>
+              </li>
+              <li>
+                <a href={`/api/events/${e.slug}/calendar.ics`} className="inline-flex min-h-11 items-center gap-2 font-semibold">
+                  <Icon name="download" size={16} />
+                  {t.listings.event.ics}
+                </a>
+              </li>
+            </ul>
+          </div>
           {e.type !== 'webinar' && (
             <Button
               variant="secondary"

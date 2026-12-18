@@ -19,6 +19,10 @@ type Detail = {
   pillarIds: string[];
   locationText: string | null;
   remote: boolean;
+  hybrid: boolean;
+  pay: string;
+  salaryText: string | null;
+  eligibleCountries: string[];
   country: string | null;
   eligibility: string | null;
   deadline: string | null;
@@ -116,8 +120,12 @@ export default function OppReview({ params }: { params: Promise<{ id: string }> 
                   { name: 'deadline', label: t.admin.f.deadline, type: 'date' },
                   { name: 'rolling', label: t.admin.f.rolling, type: 'checkbox' },
                   { name: 'remote', label: t.admin.f.remote, type: 'checkbox' },
+                  { name: 'hybrid', label: t.benefits.admin.hybrid, type: 'checkbox' },
+                  { name: 'pay', label: t.benefits.admin.pay, type: 'select', options: Object.entries(t.benefits.admin.payOptions).map(([value, label]) => ({ value, label })) },
+                  { name: 'salaryText', label: t.benefits.admin.salaryText, nullable: true },
                   { name: 'locationText', label: t.admin.f.location, nullable: true },
                   { name: 'country', label: t.admin.f.country, nullable: true },
+                  { name: 'eligibleCountries', label: t.benefits.admin.eligibleCountries, type: 'list' },
                   { name: 'contact', label: t.admin.f.contact, nullable: true },
                   { name: 'pillarIds', label: t.admin.f.pillars, type: 'multi', options: pillars.map((p) => ({ value: p.id, label: p.name })) },
                   { name: 'eligibility', label: t.admin.f.eligibility, type: 'textarea', nullable: true },
@@ -144,7 +152,11 @@ export default function OppReview({ params }: { params: Promise<{ id: string }> 
                 <dt className="font-semibold">{t.admin.f.deadline}</dt>
                 <dd>{o.rolling ? t.admin.f.rolling : date(o.deadline)}</dd>
                 <dt className="font-semibold">{t.admin.f.location}</dt>
-                <dd>{[o.locationText, o.country, o.remote && t.admin.f.remote].filter(Boolean).join(', ')}</dd>
+                <dd>{[o.locationText, o.country, o.remote && t.admin.f.remote, o.hybrid && t.benefits.admin.hybrid].filter(Boolean).join(', ')}</dd>
+                <dt className="font-semibold">{t.benefits.admin.pay}</dt>
+                <dd>{[t.benefits.admin.payOptions[o.pay] ?? o.pay, o.salaryText].filter(Boolean).join(', ')}</dd>
+                <dt className="font-semibold">{t.listings.card.countries}</dt>
+                <dd>{o.eligibleCountries.join(', ')}</dd>
                 <dt className="font-semibold">{t.admin.f.contact}</dt>
                 <dd>{o.contact}</dd>
                 <dt className="font-semibold">{s.submitter}</dt>

@@ -186,6 +186,10 @@ model MemberProfile {
   directoryVisible      Boolean      @default(false)
   showOrganisation      Boolean      @default(true)
   personalisation       Boolean      @default(true)
+  /// Email alerts for new listings in chosen fields (pillars) and types. Off until the member turns them on.
+  alertsEnabled         Boolean      @default(false)
+  alertPillarIds        String[]     @default([]) @db.Uuid
+  alertTypes            String[]     @default([])
   lowDataMode           Boolean?
   mentorStatus          MentorStatus @default(none)
   mentorTopics          String[]     @default([])
@@ -294,6 +298,8 @@ model MembershipTier {
   active               Boolean  @default(true)
   selfCheckout         Boolean  @default(true)
   isFree               Boolean  @default(false)
+  /// One-to-one sessions a member can book each calendar month (Kigali time). 0 means none.
+  sessionsPerMonth     Int      @default(0)
   order                Int      @default(0)
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
@@ -551,6 +557,10 @@ model Event {
   recordingUrl          String?
   slidesUrl             String?
   audioUrl              String?
+  /// Short written summary shown after the event, under the same access rule as the recording.
+  recap                 String?
+  /// Language the event is held in, for example "English" or "Kinyarwanda".
+  language              String              @default("English")
   feedbackSentAt        DateTime?
   attendanceFinalisedAt DateTime?
   createdBy             String?             @db.Uuid
@@ -568,6 +578,11 @@ model EventSpeaker {
   eventId   String   @db.Uuid
   contactId String?  @db.Uuid
   userId    String?  @db.Uuid
+  /// A speaker entered directly (no contact or member record): name, job title, short bio and photo.
+  name      String?
+  title     String?
+  bio       String?
+  photoKey  String?
   role      String   @default("speaker")
   order     Int      @default(0)
   createdAt DateTime @default(now())
@@ -650,43 +665,49 @@ model CircleMembership {
 // ---------------------------------------------------------------- opportunities
 
 model Opportunity {
-  id               String               @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
-  slug             String               @unique
-  title            String
-  organisationName String
-  organisationId   String?              @db.Uuid
-  type             String
-  pillarIds        String[]             @default([]) @db.Uuid
-  level            String               @default("any")
-  locationText     String?
-  remote           Boolean              @default(false)
-  country          String?
-  eligibility      String?
-  deadline         DateTime?            @db.Date
-  rolling          Boolean              @default(false)
-  officialUrl      String
-  description      String
-  contact          String?
-  status           String               @default("submitted")
-  sourceTrustLevel Int                  @default(3)
-  checklist        Json                 @default("{}")
-  checklistBy      String?              @db.Uuid
-  checklistAt      DateTime?
-  secondCheckBy    String?              @db.Uuid
-  secondCheckAt    DateTime?
-  redFlags         Json                 @default("[]")
-  verifiedBy       String?              @db.Uuid
-  verifiedAt       DateTime?
-  rejectionReason  String?
-  submittedBy      String?              @db.Uuid
-  submittedVia     String               @default("member")
-  reportCount      Int                  @default(0)
-  publishedAt      DateTime?
-  archivedAt       DateTime?
-  outcomePromptAt  DateTime?
-  createdAt        DateTime             @default(now())
-  updatedAt        DateTime             @updatedAt
-  outcomes         OpportunityOutcome[]
+  id                String               @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  slug              String               @unique
+  title             String
+  organisationName  String
+  organisationId    String?              @db.Uuid
+  type              String
+  pillarIds         String[]             @default([]) @db.Uuid
+  level             String               @default("any")
+  locationText      String?
+  remote            Boolean              @default(false)
+  hybrid            Boolean              @default(false)
+  /// "paid" or "unpaid" only once the team has confirmed it; "unknown" shows no label.
+  pay               String               @default("unknown")
+  salaryText        String?
+  /// Countries whose residents can apply. Empty means the listing does not say.
+  eligibleCountries String[]             @default([])
+  country           String?
+  eligibility       String?
+  deadline          DateTime?            @db.Date
+  rolling           Boolean              @default(false)
+  officialUrl       String
+  description       String
+  contact           String?
+  status            String               @default("submitted")
+  sourceTrustLevel  Int                  @default(3)
+  checklist         Json                 @default("{}")
+  checklistBy       String?              @db.Uuid
+  checklistAt       DateTime?
+  secondCheckBy     String?              @db.Uuid
+  secondCheckAt     DateTime?
+  redFlags          Json                 @default("[]")
+  verifiedBy        String?              @db.Uuid
+  verifiedAt        DateTime?
+  rejectionReason   String?
+  submittedBy       String?              @db.Uuid
+  submittedVia      String               @default("member")
+  reportCount       Int                  @default(0)
+  publishedAt       DateTime?
+  archivedAt        DateTime?
+  outcomePromptAt   DateTime?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  outcomes          OpportunityOutcome[]
 
   @@index([status, deadline])
   @@map("opportunity")
@@ -1204,4 +1225,27 @@ model NewsletterSubscriber {
 
   @@index([status])
   @@map("newsletter_subscriber")
+}
+
+/// One-to-one session (application help, interview practice or career guidance) requested by a member.
+/// Counts towards the tier's sessionsPerMonth in the calendar month (Kigali time) it was requested.
+model MemberSession {
+  id             String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId         String    @db.Uuid
+  kind           String
+  topic          String
+  preferredTimes String?
+  status         String    @default("requested")
+  monthKey       String
+  scheduledAt    DateTime?
+  meetingUrl     String?
+  staffNote      String?
+  handledBy      String?   @db.Uuid
+  handledAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([userId, monthKey])
+  @@index([status])
+  @@map("member_session")
 }

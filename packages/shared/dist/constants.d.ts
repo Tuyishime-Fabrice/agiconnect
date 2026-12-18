@@ -14,7 +14,7 @@ export type Permission = (typeof PERMISSIONS)[number];
 export declare const ROLE_PERMISSIONS: Record<Role, Permission[]>;
 export declare function permissionsFor(roles: Role[]): Set<Permission>;
 /** Entitlements granted by a membership tier. */
-export declare const ENTITLEMENTS: readonly ["library.full", "events.member", "circles.join", "circles.priority", "directory.search", "introductions.send", "certificates", "cpd", "mentor.apply"];
+export declare const ENTITLEMENTS: readonly ["library.full", "events.member", "circles.join", "circles.priority", "directory.search", "introductions.send", "certificates", "cpd", "mentor.apply", "alerts.early", "sessions.book"];
 export type Entitlement = (typeof ENTITLEMENTS)[number];
 export declare const TIER_KEYS: readonly ["explorer", "member", "professional", "organisation"];
 export type TierKey = (typeof TIER_KEYS)[number];

@@ -1,7 +1,8 @@
 import { t } from '@/i18n';
 import { api, getPillars } from '@/lib/server-api';
 import Link from 'next/link';
-import { Empty, LinkButton, Pager, Tabs } from '@/components/ui';
+import { Empty, LinkButton, Pager } from '@/components/ui';
+import { EventTabs } from '@/components/listings';
 import { PageHero } from '@/components/page-hero';
 import { Icon } from '@/components/icons';
 import { dateTime, dayBlock, rwf } from '@/lib/format';
@@ -25,7 +26,7 @@ export default async function Events({ searchParams }: { searchParams: Promise<R
   return (
     <>
       <PageHero eyebrow={h.eyebrow} title={h.title} highlight={h.highlight} intro={e.intro} aside={next && <NextUp ev={next} />} />
-      <Tabs current={when === 'past' ? '/events?when=past' : '/events'} items={[{ href: '/events', label: e.upcoming }, { href: '/events?when=past', label: e.past }]} />
+      <EventTabs current={when === 'past' ? '/events?when=past' : '/events'} />
       <FilterBar action="/events" clearHref={when === 'past' ? '/events?when=past' : '/events'}>
         {when === 'past' && <input type="hidden" name="when" value="past" />}
         <FilterSelect name="pillar" label={e.filterPillar} value={sp.pillar} options={pillars.map((p) => ({ value: p.id, label: p.name }))} />

@@ -9,17 +9,17 @@ import { call, useSubmit } from '@/lib/client-api';
 /**
  * Newsletter sign-up: email, topics, explicit consent (unticked by default), then a confirmation email
  * (double opt-in). The reply is the same for new and known addresses. Tone "dark" sits on forest sections,
- * tone "terracotta" in the footer (forest text, never white).
+ * tone "terracotta" in the footer and "light" on white cards (forest text, never white).
  */
-type NewsletterTopic = keyof typeof t.site.newsletter.topics;
+export type NewsletterTopic = keyof typeof t.site.newsletter.topics;
 // Same list as NEWSLETTER_TOPICS in @agi/shared (the API rejects anything else); read from the strings to keep zod out of this bundle.
 const TOPICS = Object.keys(t.site.newsletter.topics) as NewsletterTopic[];
 
-export function NewsletterForm({ tone, source }: { tone: 'dark' | 'terracotta'; source: 'home' | 'footer' }) {
+export function NewsletterForm({ tone, source, initialTopics = ['jobs'] }: { tone: 'dark' | 'terracotta' | 'light'; source: 'home' | 'footer' | 'listing'; initialTopics?: NewsletterTopic[] }) {
   const n = t.site.newsletter;
   const id = `nl-${source}`;
   const { busy, error, fields, run } = useSubmit();
-  const [topics, setTopics] = useState<NewsletterTopic[]>(['jobs']);
+  const [topics, setTopics] = useState<NewsletterTopic[]>(initialTopics);
   const [consent, setConsent] = useState(false);
   const [local, setLocal] = useState<{ topics?: string; consent?: string }>({});
   const [done, setDone] = useState(false);

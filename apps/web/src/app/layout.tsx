@@ -8,10 +8,15 @@ import { MemberNav, ServiceWorker } from '@/components/client-bits';
 import { Motion } from '@/components/motion';
 import { getMe, apiOrNull } from '@/lib/server-api';
 import { t } from '@/i18n';
+import { siteUrl } from '@/lib/site-url';
 
 export const metadata: Metadata = {
+  // Link previews (WhatsApp, LinkedIn, X): absolute addresses, the brand image from opengraph-image.png.
+  metadataBase: new URL(siteUrl()),
   title: { default: t.common.brand, template: `%s | ${t.common.brand}` },
   description: t.pub.home.heroBody,
+  openGraph: { siteName: t.common.brand, type: 'website', locale: 'en_GB', title: t.common.brand, description: t.pub.home.heroBody },
+  twitter: { card: 'summary_large_image' },
   applicationName: t.common.brandShort,
   manifest: '/manifest.webmanifest',
   icons: { icon: '/mark.svg', apple: '/apple-touch-icon.png' },
@@ -28,7 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const memberShell = !!me && me.onboarded;
   return (
     <html lang="en" className={[display.variable, body.variable, lowData ? 'low-data' : ''].filter(Boolean).join(' ')}>
-      <body className={memberShell ? 'pb-24 lg:pb-0 lg:pl-24' : undefined}>
+      <body className={memberShell ? 'has-rail pb-24 lg:pb-0 lg:pl-24' : undefined}>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:p-3">
           {t.common.skipToContent}
         </a>

@@ -1,4 +1,5 @@
 import { t } from '@/i18n';
+import { og } from '@/lib/og';
 import { apiPage, getMe, getPillars } from '@/lib/server-api';
 import { Alert, Badge, Card, PageHeader, PillarChips } from '@/components/ui';
 import { Icon } from '@/components/icons';
@@ -6,12 +7,17 @@ import { dateTime, dayBlock, hours, rwf, time } from '@/lib/format';
 import Link from 'next/link';
 import { EventActions } from './actions';
 import type { EventDetail } from '@/lib/types';
+import { LocalTime } from '@/components/local-time';
+import { SpeakerAvatar } from '@/components/webinars';
+import { WhatsAppShare } from '@/components/share';
+import { googleCalendarUrl } from '@/lib/calendar';
+import { siteUrl } from '@/lib/site-url';
 
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const e = await apiPage<EventDetail>(`/events/${slug}`);
-  return { title: e.title, description: e.summary };
+  return { title: e.title, description: e.summary, openGraph: og(e.title, e.summary, `/events/${e.slug}`) };
 }
 
 export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -47,16 +53,25 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <h2 className="display mb-4 text-xl">{s.speakers}</h2>
             <ul className="grid gap-4 sm:grid-cols-2">
               {e.speakers.map((sp) => (
-                <Card as="li" key={sp.name}>
-                  <span className="display mb-3 inline-flex size-12 items-center justify-center rounded-full bg-forest-500 text-terracotta-300" aria-hidden="true">
-                    {sp.name.slice(0, 1)}
-                  </span>
-                  <p className="font-bold">{sp.name}</p>
+                <Card as="li" key={sp.id}>
+                  <div className="mb-3 flex items-center gap-3">
+                    <SpeakerAvatar s={sp} size={56} />
+                    <p className="min-w-0">
+                      <span className="block font-bold">{sp.name}</span>
+                      {t.listings.roles[sp.role] && <span className="block text-xs font-bold uppercase tracking-wide text-green-700">{t.listings.roles[sp.role]}</span>}
+                    </p>
+                  </div>
                   {sp.title && <p className="text-sm text-sage-600">{sp.title}</p>}
                   {sp.bio && <p className="mt-2 text-sm">{sp.bio}</p>}
                 </Card>
               ))}
             </ul>
+          </section>
+        )}
+        {e.recap && (
+          <section className="mt-8">
+            <h2 className="display mb-4 text-xl">{t.listings.event.recap}</h2>
+            <div className="whitespace-pre-line rounded-[2rem] border border-green-100 bg-green-50 p-6 leading-relaxed sm:p-8">{e.recap}</div>
           </section>
         )}
       </div>
@@ -69,7 +84,17 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 <span className="sr-only">{s.when}</span>
               </dt>
               <dd className="font-semibold">{s.range(dateTime(e.startsAt), time(e.endsAt))}</dd>
-              <dd className="text-white/65">{s.kigaliTime}</dd>
+              <dd className="text-white/70">
+                {s.kigaliTime}
+                <LocalTime at={e.startsAt} className="mt-1 block text-white/85" />
+              </dd>
+            </div>
+            <div className={row}>
+              <dt>
+                <Icon name="globe" className="text-green-600" />
+                <span className="sr-only">{t.listings.event.language}</span>
+              </dt>
+              <dd>{e.language}</dd>
             </div>
             <div className={row}>
               <dt>
@@ -87,10 +112,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
               {e.seatsLeft != null && !past && <dd className="text-white/65">{s.seatsLeft(e.seatsLeft)}</dd>}
             </div>
           </dl>
-          <div className="relative border-t-2 border-dashed border-forest-200 p-6">
-            <EventActions e={e} signedIn={!!me} past={past} phone={me?.phone ?? null} />
+          <div id="register" className="relative scroll-mt-28 border-t-2 border-dashed border-forest-200 p-6">
+            <EventActions e={e} signedIn={!!me} past={past} phone={me?.phone ?? null} googleUrl={googleCalendarUrl(e, `${siteUrl()}/events/${e.slug}`)} />
           </div>
         </Card>
+        <WhatsAppShare path={`/events/${e.slug}`} title={e.title} className="mt-3 px-2" />
       </aside>
     </div>
   );

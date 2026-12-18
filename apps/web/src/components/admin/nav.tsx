@@ -17,6 +17,7 @@ export const ADMIN_NAV: { href: string; label: string; perm: string }[] = [
   { href: '/admin/organisations', label: n.organisations, perm: 'organisations.manage' },
   { href: '/admin/payments', label: n.payments, perm: 'payments.read' },
   { href: '/admin/tiers', label: n.tiers, perm: 'members.manage' },
+  { href: '/admin/sessions', label: t.benefits.admin.sessionsNav, perm: 'members.read' },
   { href: '/admin/announcements', label: n.announcements, perm: 'announcements.send' },
   { href: '/admin/reports', label: n.reports, perm: 'reports.read' },
   { href: '/admin/content', label: n.pages, perm: 'pages.manage' },

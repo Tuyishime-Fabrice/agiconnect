@@ -7,14 +7,18 @@ import { ZodPipe } from '../../common/zod.pipe';
 import type { AuthContext } from '../../common/auth.types';
 import { PrismaService } from '../../common/prisma.service';
 import { StorageService } from '../../infra/storage.service';
-import { EventsService, payForEventSchema } from './events.service';
+import { EventsService, payForEventSchema, speakerInputSchema } from './events.service';
 import { upload } from '../profiles/profiles.controller';
 
 const listSchema = z.object({ when: z.enum(['upcoming', 'past']).optional(), pillar: z.string().uuid().optional(), type: z.string().max(30).optional(), page: z.coerce.number().int().min(1).default(1) });
-const speakersSchema = z.object({ speakers: z.array(z.object({ contactId: z.string().uuid().optional().nullable(), userId: z.string().uuid().optional().nullable(), role: z.string().max(30).optional() })).max(20) });
+const speakersSchema = z.object({ speakers: z.array(speakerInputSchema).max(20) });
 const checkinSchema = z.object({ token: z.string().max(80).optional(), userId: z.string().uuid().optional() });
 const attendanceSchema = z.object({ emails: z.array(z.string().email()).max(5000) });
-const materialsSchema = z.object({ recordingUrl: z.string().url().optional().nullable().or(z.literal('')), slidesUrl: z.string().url().optional().nullable().or(z.literal('')) });
+const materialsSchema = z.object({
+  recordingUrl: z.string().url().optional().nullable().or(z.literal('')),
+  slidesUrl: z.string().url().optional().nullable().or(z.literal('')),
+  recap: z.string().max(4000).optional().nullable(),
+});
 
 @Controller()
 export class EventsController {
@@ -80,8 +84,10 @@ export class EventsController {
 
   @Perm('events.manage')
   @Get('admin/events/:id')
-  one(@Param('id', ParseUUIDPipe) id: string) {
-    return this.prisma.event.findUniqueOrThrow({ where: { id }, include: { speakers: true } });
+  async one(@Param('id', ParseUUIDPipe) id: string) {
+    const e = await this.prisma.event.findUniqueOrThrow({ where: { id }, include: { speakers: { orderBy: { order: 'asc' } } } });
+    const speakers = await Promise.all(e.speakers.map(async (sp) => ({ ...sp, photoUrl: sp.photoKey ? await this.storage.signedUrl(sp.photoKey, 3600) : null })));
+    return { ...e, speakers };
   }
 
   @Perm('events.manage')
@@ -110,14 +116,28 @@ export class EventsController {
 
   @Perm('events.manage')
   @Put('admin/events/:id/speakers')
-  speakers(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(speakersSchema)) b: z.infer<typeof speakersSchema>) {
-    return this.events.setSpeakers(auth, id, b.speakers);
+  speakers(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(speakersSchema)) b: z.infer<typeof speakersSchema>, @ClientIp() ip?: string) {
+    return this.events.setSpeakers(auth, id, b.speakers, ip);
+  }
+
+  @Perm('events.manage')
+  @Post('admin/events/:id/speakers/:speakerId/photo')
+  @UseInterceptors(upload(3))
+  async speakerPhoto(@Param('id', ParseUUIDPipe) id: string, @Param('speakerId', ParseUUIDPipe) speakerId: string, @UploadedFile() file?: Express.Multer.File) {
+    if (!file) throw new BadRequestException({ title: 'Choose a file to upload.' });
+    const err = this.storage.validate('photo', file.mimetype, file.buffer);
+    if (err) throw new BadRequestException({ title: err });
+    const sp = await this.prisma.eventSpeaker.findFirst({ where: { id: speakerId, eventId: id } });
+    if (!sp) throw new BadRequestException({ title: 'Save the speaker list first, then add a photo.' });
+    const key = await this.storage.put('photo', null, file.mimetype, file.buffer, file.mimetype.split('/')[1]);
+    await this.prisma.eventSpeaker.update({ where: { id: speakerId }, data: { photoKey: key } });
+    return { ok: true };
   }
 
   @Perm('events.manage')
   @Put('admin/events/:id/materials')
   materials(@Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(materialsSchema)) b: z.infer<typeof materialsSchema>) {
-    return this.prisma.event.update({ where: { id }, data: { recordingUrl: b.recordingUrl || null, slidesUrl: b.slidesUrl || null } });
+    return this.prisma.event.update({ where: { id }, data: { recordingUrl: b.recordingUrl || null, slidesUrl: b.slidesUrl || null, recap: b.recap?.trim() || null } });
   }
 
   @Perm('events.manage')

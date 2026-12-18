@@ -7,6 +7,27 @@ export const events = {
   already: 'You are already registered.',
   registeredTitle: (t: string) => `You are registered: ${t}`,
   registeredBody: (when: string) => `See you on ${when}. We will remind you before it starts.`,
+  confirmOnline: 'Online. The join link appears on the event page 30 minutes before the start.',
+  confirmVenue: (v: string) => `Venue: ${v}.`,
+  confirmEmail: (x: { title: string; when: string; where: string; page: string; ics: string; google: string }) =>
+    [
+      `You have a place at ${x.title}.`,
+      '',
+      `When: ${x.when}`,
+      x.where,
+      '',
+      'Add it to your calendar:',
+      `Google Calendar: ${x.google}`,
+      `Other calendars (.ics file): ${x.ics}`,
+      '',
+      'We will remind you one day before and one hour before it starts.',
+      '',
+      `Event page: ${x.page}`,
+      '',
+      'AGI Community',
+    ]
+      .filter((l, i, a) => !(l === '' && a[i - 1] === ''))
+      .join('\n'),
   waitlistedTitle: (t: string) => `You are on the waiting list: ${t}`,
   waitlistedBody: 'The event is full. We will tell you if a place opens.',
   promotedTitle: (t: string) => `A place opened: ${t}`,

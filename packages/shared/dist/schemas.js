@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.faqItemSchema = exports.FAQ_PLACEMENTS = exports.teamMemberSchema = exports.newsletterTokenSchema = exports.newsletterSchema = exports.NEWSLETTER_TOPICS = exports.tierSchema = exports.pillarSchema = exports.announcementSchema = exports.waiverCodeSchema = exports.newsSchema = exports.pageSchema = exports.contactSchema = exports.organisationSchema = exports.circleSchema = exports.introRequestSchema = exports.resourceSchema = exports.feedbackSchema = exports.eventSchema = exports.reportSchema = exports.outcomeSchema = exports.opportunitySubmitSchema = exports.checkoutSchema = exports.preferencesSchema = exports.privacySchema = exports.profileSchema = exports.onboardingSchema = exports.totpEnableSchema = exports.otpVerifySchema = exports.otpSendSchema = exports.verifyEmailSchema = exports.passwordResetSchema = exports.passwordResetRequestSchema = exports.loginSchema = exports.registerSchema = exports.passwordSchema = void 0;
+exports.sessionUpdateSchema = exports.sessionRequestSchema = exports.SESSION_COUNTED = exports.SESSION_STATUSES = exports.SESSION_KINDS = exports.alertsSchema = exports.faqItemSchema = exports.FAQ_PLACEMENTS = exports.teamMemberSchema = exports.newsletterTokenSchema = exports.newsletterSchema = exports.NEWSLETTER_TOPICS = exports.tierSchema = exports.pillarSchema = exports.announcementSchema = exports.waiverCodeSchema = exports.newsSchema = exports.pageSchema = exports.contactSchema = exports.organisationSchema = exports.circleSchema = exports.introRequestSchema = exports.resourceSchema = exports.feedbackSchema = exports.eventSchema = exports.reportSchema = exports.outcomeSchema = exports.opportunityEditSchema = exports.OPPORTUNITY_PAY = exports.opportunitySubmitSchema = exports.checkoutSchema = exports.preferencesSchema = exports.privacySchema = exports.profileSchema = exports.onboardingSchema = exports.totpEnableSchema = exports.otpVerifySchema = exports.otpSendSchema = exports.verifyEmailSchema = exports.passwordResetSchema = exports.passwordResetRequestSchema = exports.loginSchema = exports.registerSchema = exports.passwordSchema = void 0;
 const zod_1 = require("zod");
 const constants_1 = require("./constants");
 const email = zod_1.z.string().trim().toLowerCase().email().max(254);
@@ -92,7 +92,11 @@ exports.opportunitySubmitSchema = zod_1.z.object({
     level: zod_1.z.enum(constants_1.OPPORTUNITY_LEVELS).default('any'),
     locationText: shortText(120).optional().nullable(),
     remote: zod_1.z.boolean().default(false),
+    hybrid: zod_1.z.boolean().default(false),
     country: shortText(80).optional().nullable(),
+    /** Countries whose residents can apply; empty when the listing does not say. */
+    eligibleCountries: zod_1.z.array(shortText(60).min(2)).max(60).default([]),
+    salaryText: shortText(160).optional().nullable(),
     eligibility: shortText(2000).optional().nullable(),
     deadline: zod_1.z.string().date().optional().nullable(),
     rolling: zod_1.z.boolean().default(false),
@@ -100,6 +104,9 @@ exports.opportunitySubmitSchema = zod_1.z.object({
     description: shortText(5000).min(10),
     contact: shortText(200).optional().nullable(),
 });
+/** "paid" or "unpaid" is set by staff only, once confirmed with the organisation; members cannot set it. */
+exports.OPPORTUNITY_PAY = ['paid', 'unpaid', 'unknown'];
+exports.opportunityEditSchema = exports.opportunitySubmitSchema.extend({ pay: zod_1.z.enum(exports.OPPORTUNITY_PAY).default('unknown') });
 exports.outcomeSchema = zod_1.z.object({ outcome: zod_1.z.enum(['applied', 'shortlisted', 'won', 'not_selected']) });
 exports.reportSchema = zod_1.z.object({ reason: shortText(80).min(2), details: shortText(1000).optional() });
 exports.eventSchema = zod_1.z.object({
@@ -119,6 +126,7 @@ exports.eventSchema = zod_1.z.object({
     audienceTierKeys: zod_1.z.array(zod_1.z.string()).default([]),
     priceRwf: zod_1.z.number().int().min(0).default(0),
     cpdMinutes: zod_1.z.number().int().min(0).max(6000).default(0),
+    language: shortText(40).min(2).default('English'),
     sponsorOrganisationId: uuid.optional().nullable(),
     circleId: uuid.optional().nullable(),
     status: zod_1.z.enum(['draft', 'published', 'cancelled', 'completed']).default('draft'),
@@ -244,6 +252,7 @@ exports.tierSchema = zod_1.z.object({
     active: zod_1.z.boolean().default(true),
     selfCheckout: zod_1.z.boolean().default(true),
     order: zod_1.z.number().int().default(0),
+    sessionsPerMonth: zod_1.z.number().int().min(0).max(31).default(0),
 });
 // ---------------------------------------------------------------- site content (Phase 1)
 /** Newsletter topics a visitor can choose. Labels live in the web locale files. */
@@ -252,7 +261,7 @@ exports.newsletterSchema = zod_1.z.object({
     email,
     topics: zod_1.z.array(zod_1.z.enum(exports.NEWSLETTER_TOPICS)).min(1).max(exports.NEWSLETTER_TOPICS.length),
     consent: zod_1.z.literal(true),
-    source: zod_1.z.enum(['home', 'footer']).default('home'),
+    source: zod_1.z.enum(['home', 'footer', 'listing']).default('home'),
     website: zod_1.z.string().max(0).optional(), // honeypot: must stay empty
 });
 exports.newsletterTokenSchema = zod_1.z.object({ token: zod_1.z.string().min(20).max(200) });
@@ -271,4 +280,31 @@ exports.faqItemSchema = zod_1.z.object({
     order: zod_1.z.coerce.number().int().min(0).max(999).default(0),
     published: zod_1.z.boolean().default(true),
 });
+// ---------------------------------------------------------------- Phase 2: alerts and sessions
+/** Email alerts for new listings: fields are pillar ids, types are opportunity types. */
+exports.alertsSchema = zod_1.z.object({
+    alertsEnabled: zod_1.z.boolean(),
+    alertPillarIds: zod_1.z.array(uuid).max(6).default([]),
+    alertTypes: zod_1.z.array(zod_1.z.enum(constants_1.OPPORTUNITY_TYPES)).max(constants_1.OPPORTUNITY_TYPES.length).default([]),
+});
+/** One-to-one sessions included in Member and Professional (up to the tier's sessionsPerMonth). */
+exports.SESSION_KINDS = ['application_help', 'interview_practice', 'career_guidance'];
+exports.SESSION_STATUSES = ['requested', 'scheduled', 'completed', 'cancelled', 'declined'];
+/** Statuses that use up one of the month's sessions. */
+exports.SESSION_COUNTED = ['requested', 'scheduled', 'completed'];
+exports.sessionRequestSchema = zod_1.z.object({
+    kind: zod_1.z.enum(exports.SESSION_KINDS),
+    topic: shortText(1000).min(10),
+    preferredTimes: shortText(300).optional().nullable(),
+});
+exports.sessionUpdateSchema = zod_1.z
+    .object({
+    status: zod_1.z.enum(exports.SESSION_STATUSES),
+    scheduledAt: zod_1.z.string().datetime({ offset: true }).optional().nullable(),
+    meetingUrl: zod_1.z.string().trim().url().max(500).optional().nullable().or(zod_1.z.literal('')),
+    staffNote: shortText(1000).optional().nullable(),
+    reason: shortText(500).optional().nullable(),
+})
+    .refine((v) => v.status !== 'scheduled' || !!v.scheduledAt, { path: ['scheduledAt'], message: 'Choose a date and time.' })
+    .refine((v) => !['declined', 'cancelled'].includes(v.status) || !!v.reason?.trim(), { path: ['reason'], message: 'Give a reason; the member sees it.' });
 //# sourceMappingURL=schemas.js.map

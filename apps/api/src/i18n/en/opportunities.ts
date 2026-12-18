@@ -4,6 +4,8 @@ export const opportunities = {
   submittedBody: 'Our team will check it before it goes live. We will tell you when it is published.',
   publishedTitle: 'Your shared opportunity is live',
   publishedBody: (t: string) => `"${t}" passed our checks and is now published. Thank you.`,
+  alertTitle: (t: string) => `New listing for you: ${t}`,
+  alertBody: (org: string, deadline: string | null) => `${org} has a new listing in a field you follow.${deadline ? ` Apply by ${deadline}.` : ''} As a member you hear about it as soon as it is checked and published.`,
   rejectedTitle: 'We could not publish an opportunity you shared',
   rejectedBody: (t: string, reason: string) => `"${t}" was not published. Reason: ${reason}`,
   checklistIncomplete: 'Complete every item on the verification checklist first.',

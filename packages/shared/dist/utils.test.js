@@ -62,4 +62,9 @@ const constants_1 = require("./constants");
     strict_1.default.ok(!(0, constants_1.permissionsFor)(['moderator']).has('members.manage'));
     strict_1.default.equal((0, constants_1.permissionsFor)([]).size, 0);
 });
+(0, node_test_1.test)('kigali month key rolls over at Kigali midnight', () => {
+    // 2027-01-31 22:30 UTC is 00:30 on 1 February in Kigali
+    strict_1.default.equal((0, utils_1.kigaliMonthKey)(new Date('2027-01-31T22:30:00Z')), '2027-02');
+    strict_1.default.equal((0, utils_1.kigaliMonthKey)(new Date('2027-01-31T21:59:00Z')), '2027-01');
+});
 //# sourceMappingURL=utils.test.js.map

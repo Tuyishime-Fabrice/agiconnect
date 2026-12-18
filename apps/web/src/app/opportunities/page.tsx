@@ -6,6 +6,7 @@ import { Icon } from '@/components/icons';
 import { Grid, OpportunityItem } from '@/components/cards';
 import { FilterBar, FilterSelect } from '@/components/filters';
 import type { OpportunityCard, Paged } from '@/lib/types';
+import { OpportunityTabs } from '@/components/listings';
 
 export const metadata = { title: 'Opportunities' };
 
@@ -45,6 +46,7 @@ export default async function Opportunities({ searchParams }: { searchParams: Pr
           </ul>
         }
       />
+      <OpportunityTabs current="/opportunities" />
       <FilterBar action="/opportunities" clearHref="/opportunities">
         <label className="block text-sm font-semibold sm:col-span-2">
           {o.searchLabel}

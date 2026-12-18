@@ -55,6 +55,11 @@ export interface OpportunityCard {
   level: string;
   locationText: string | null;
   remote: boolean;
+  hybrid?: boolean;
+  pay?: 'paid' | 'unpaid' | 'unknown';
+  salaryText?: string | null;
+  officialUrl?: string;
+  eligibleCountries?: string[];
   country: string | null;
   deadline: string | null;
   rolling: boolean;
@@ -62,6 +67,15 @@ export interface OpportunityCard {
   sourceTrustLevel: number;
   saved?: boolean;
   reason?: string;
+}
+
+export interface Speaker {
+  id: string;
+  name: string;
+  title: string | null;
+  bio: string | null;
+  role: string;
+  photoUrl: string | null;
 }
 
 export interface EventCard {
@@ -80,6 +94,12 @@ export interface EventCard {
   seatsLeft?: number | null;
   myStatus?: string | null;
   reason?: string;
+  language?: string;
+  speakers?: Speaker[];
+  hasRecording?: boolean;
+  hasSlides?: boolean;
+  hasRecap?: boolean;
+  materialsOpen?: boolean;
 }
 
 export interface PaymentView {
@@ -144,7 +164,9 @@ export interface EventDetail {
   recordingUrl: string | null;
   slidesUrl: string | null;
   materialsLocked: boolean;
-  speakers: { name: string; title: string | null; bio: string | null }[];
+  recap: string | null;
+  language: string;
+  speakers: Speaker[];
 }
 
 export interface ResourceCard {

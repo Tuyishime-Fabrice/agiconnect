@@ -1,10 +1,13 @@
 import { t } from '@/i18n';
+import { og } from '@/lib/og';
 import { apiPage, getMe, getPillars } from '@/lib/server-api';
 import { Alert, Badge, Card, Deadline, PageHeader, PillarChips, TrustBadge } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { OppActions, OutcomeForm, ReportForm } from './actions';
 import Link from 'next/link';
 import type { OpportunityCard } from '@/lib/types';
+import { WhatsAppShare } from '@/components/share';
+import { date } from '@/lib/format';
 
 interface Detail extends OpportunityCard {
   description: string;
@@ -22,7 +25,8 @@ interface Detail extends OpportunityCard {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const o = await apiPage<Detail>(`/opportunities/${slug}`);
-  return { title: o.title };
+  const description = `${o.organisationName}. ${t.listings.card.checked}: ${o.verifiedAt ? t.listings.card.checkedBy(date(o.verifiedAt)) : t.listings.card.notChecked}.`;
+  return { title: o.title, description, openGraph: og(o.title, description, `/opportunities/${o.slug}`) };
 }
 
 export default async function OpportunityPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -44,6 +48,9 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
           <Badge tone="green">{t.labels.opportunityType[o.type] ?? o.type}</Badge>
           <Badge>{t.labels.level[o.level] ?? o.level}</Badge>
           {o.remote && <Badge tone="green">{t.common.remote}</Badge>}
+          {o.hybrid && <Badge tone="green">{t.listings.card.hybrid}</Badge>}
+          {o.pay === 'paid' && <Badge tone="terracotta" icon="check">{t.listings.card.paid}</Badge>}
+          {o.pay === 'unpaid' && <Badge>{t.listings.card.unpaid}</Badge>}
         </div>
         <PageHeader title={o.title} intro={`${o.organisationName}${o.locationText ? ` · ${o.locationText}` : ''}${o.country ? ` · ${o.country}` : ''}`} />
         {o.closed && (
@@ -54,6 +61,22 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
         <div className="mb-6 flex flex-col gap-2 rounded-3xl bg-white p-5">
           <Deadline deadline={o.deadline} rolling={o.rolling} />
           <TrustBadge level={o.sourceTrustLevel} verifiedAt={o.verifiedAt} />
+          {(o.salaryText || o.eligibleCountries?.length) && (
+            <dl className="grid gap-x-3 gap-y-1 text-sm sm:grid-cols-[9rem_1fr]">
+              {o.salaryText && (
+                <>
+                  <dt className="text-sage-600">{o.type === 'scholarship' ? t.listings.card.funding : o.type === 'internship' ? t.listings.card.stipend : t.listings.card.salary}</dt>
+                  <dd className="font-semibold">{o.salaryText}</dd>
+                </>
+              )}
+              {!!o.eligibleCountries?.length && (
+                <>
+                  <dt className="text-sage-600">{t.listings.card.countries}</dt>
+                  <dd className="font-semibold">{o.eligibleCountries.join(', ')}</dd>
+                </>
+              )}
+            </dl>
+          )}
           <PillarChips ids={o.pillarIds} pillars={pillars} />
         </div>
         <h2 className="display mb-3 mt-8 text-lg">{s.description}</h2>
@@ -91,12 +114,22 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
             <OutcomeForm id={o.id} current={o.myOutcome} />
           </section>
         )}
-        <div className="mt-8">{me && <ReportForm id={o.id} />}</div>
+        <div id="report" className="mt-8 scroll-mt-28">
+          {me ? (
+            <ReportForm id={o.id} />
+          ) : (
+            <Link href={`/login?next=${encodeURIComponent(`/opportunities/${o.slug}#report`)}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-sage-600 underline">
+              <Icon name="flag" size={16} />
+              {s.reportSignIn}
+            </Link>
+          )}
+        </div>
       </article>
       <aside className="lg:sticky lg:top-24 lg:self-start">
         <Card className="border-t-[6px] border-t-terracotta-500">
           <OppActions o={{ id: o.id, slug: o.slug, saved: o.saved, officialUrl: o.officialUrl, closed: o.closed }} signedIn={!!me} />
         </Card>
+        <WhatsAppShare path={`/opportunities/${o.slug}`} title={o.title} className="mt-3 px-2" />
       </aside>
     </div>
   );

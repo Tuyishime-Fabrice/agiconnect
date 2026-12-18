@@ -26,7 +26,8 @@ test('J1 join, onboard and pay with MTN MoMo', async ({ page, context, baseURL }
   await page.waitForURL(/\/home/);
 
   await page.goto('/membership');
-  await page.getByRole('link', { name: /Professional/ }).click();
+  // The plan cards come first; the comparison table below repeats the same links.
+  await page.getByRole('link', { name: /Professional/ }).first().click();
   await page.waitForURL(/checkout/);
   await page.getByLabel('Mobile money number').fill('078 123 4560');
   await page.getByRole('button', { name: /^Pay / }).click();

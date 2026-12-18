@@ -111,10 +111,10 @@ export async function login(app: NestExpressApplication, email: string, totp = f
 export async function seedReference(prisma: PrismaService) {
   const tiers = [
     { key: 'explorer', name: 'Explorer', priceRwf: 0, isFree: true, selfCheckout: false, order: 0, entitlements: [] as string[] },
-    { key: 'member', name: 'Member', priceRwf: 10000, requiresVerification: true, order: 1, entitlements: ['library.full', 'events.member', 'circles.join', 'directory.search', 'introductions.send', 'certificates', 'cpd'] },
-    { key: 'professional', name: 'Professional', priceRwf: 50000, order: 2, entitlements: ['library.full', 'events.member', 'circles.join', 'circles.priority', 'directory.search', 'introductions.send', 'certificates', 'cpd', 'mentor.apply'] },
+    { key: 'member', name: 'Member', priceRwf: 10000, requiresVerification: true, order: 1, sessionsPerMonth: 4, entitlements: ['library.full', 'events.member', 'circles.join', 'directory.search', 'introductions.send', 'certificates', 'cpd', 'alerts.early', 'sessions.book'] },
+    { key: 'professional', name: 'Professional', priceRwf: 50000, order: 2, sessionsPerMonth: 4, entitlements: ['library.full', 'events.member', 'circles.join', 'circles.priority', 'directory.search', 'introductions.send', 'certificates', 'cpd', 'mentor.apply', 'alerts.early', 'sessions.book'] },
   ];
-  for (const t of tiers) await prisma.membershipTier.upsert({ where: { key: t.key }, create: t, update: {} });
+  for (const t of tiers) await prisma.membershipTier.upsert({ where: { key: t.key }, create: t, update: { entitlements: t.entitlements, sessionsPerMonth: 'sessionsPerMonth' in t ? t.sessionsPerMonth : 0 } });
   await prisma.pillar.upsert({ where: { slug: 'data-science-ai' }, create: { slug: 'data-science-ai', name: 'Data Science & AI', colour: '#0F2E25', icon: 'cpu' }, update: {} });
 }
 

@@ -13,7 +13,7 @@ type Code = { id: string; code: string; kind: string; value: number; maxUses: nu
 export default function TiersPage() {
   const tiers = useApi<Tier[]>('/admin/tiers').data ?? [];
   return (
-    <div className="grid gap-10">
+    <div className="grid grid-cols-1 gap-10">
       <section>
         <Crud<Tier>
           title={t.nav.admin.tiers}

@@ -2,6 +2,7 @@ import type { SVGProps } from 'react';
 
 // A small inline icon set (no icon font or library download, to protect the data budget).
 const paths: Record<string, string> = {
+  chat: 'M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5z',
   home: 'M3 11.5 12 4l9 7.5M5.5 10v9.5h5v-6h3v6h5V10',
   briefcase: 'M4 8h16v11H4zM9 8V5.5h6V8M4 13h16',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3.5v4M16 3.5v4',

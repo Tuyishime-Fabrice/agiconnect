@@ -118,6 +118,8 @@ export const ENTITLEMENTS = [
   'certificates',
   'cpd',
   'mentor.apply',
+  'alerts.early',
+  'sessions.book',
 ] as const;
 export type Entitlement = (typeof ENTITLEMENTS)[number];
 

@@ -85,6 +85,13 @@ Story IDs refer to [BACKLOG.md](BACKLOG.md).
 | CMS-10 | About page Team section and FAQ (home and Membership), both managed in admin without code changes | Session user request, Forest and Terracotta Phase 1 (2026-12-18) | MVP | Phase 1 |
 | NTF-09 | Newsletter sign-up (home and footer) with topics, explicit consent, double opt-in and one-click unsubscribe (RFC 8058); subscribers included in data export and deletion | Session user request, Phase 1 | MVP | Phase 1 |
 | RPT-06 | Home page numbers (members, events, partners) counted without demo data, hidden until an admin turns them on | Session user request, Phase 1 | MVP | Phase 1 |
+| EVT-10 | Webinars page inside Events: speakers with photo and role, language, price and Register; Kigali time and the visitor's own time zone; confirmation email with Google Calendar and .ics links; reminders 1 day and 1 hour before; past webinars with recording, slides and summary under the existing access rule | Session user request, Forest and Terracotta Phase 2 (2026-12-18) | MVP | Phase 2 |
+| OPP-12 | Remote jobs page inside Opportunities with filters for country, field, level, remote or hybrid, and paid or unpaid; each listing shows employer, salary, eligible countries, deadline, who checked it and when, and the official apply link | Session user request, Phase 2 | MVP | Phase 2 |
+| OPP-13 | Separate Internships and Scholarships pages. An internship is labelled "Paid" only when staff mark the pay as confirmed | Session user request, Phase 2 | MVP | Phase 2 |
+| OPP-14 | "Report this listing" on every opportunity (sign-in link for visitors), WhatsApp share links on jobs and events, and link previews (Open Graph and Twitter cards) | Session user request, Phase 2 | MVP | Phase 2 |
+| MEM-07 | Monthly session allowance set per tier in admin (Member and Professional: 4 a month). Members request a session; staff schedule, complete or decline it with a reason; the dashboard shows "2 of 4" | Session user request, Phase 2 | MVP | Phase 2 |
+| MEM-08 | Membership benefits section and a comparison table of all plans with a working button for each plan. Listings stay free for everyone; nothing promises a job; features not live yet say "Coming soon" | Session user request, Phase 2 | MVP | Phase 2 |
+| NTF-10 | Email alerts for chosen fields and listing types. Members whose plan includes early alerts get new listings on the day they are published; everyone else gets them in the weekly digest | Session user request, Phase 2 | MVP | Phase 2 |
 
 ## 3. Roles (SRS section 3)
 

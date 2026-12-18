@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { t } from '@/i18n';
-import { api, requireMember } from '@/lib/server-api';
+import { api, apiOrNull, requireMember } from '@/lib/server-api';
+import { SessionsCard, type SessionsData } from '@/components/sessions-card';
 import { Alert, Badge, Card, Deadline, Empty, LinkButton, Section } from '@/components/ui';
 import { PanelHero } from '@/components/page-hero';
 import { Reason } from '@/components/cards';
@@ -26,7 +27,7 @@ interface HomeData {
 
 export default async function Home() {
   const me = await requireMember('/home');
-  const d = await api<HomeData>('/home');
+  const [d, sessions] = await Promise.all([api<HomeData>('/home'), apiOrNull<SessionsData>('/me/sessions')]);
   const h = t.member.home;
   const steps = [
     { key: 'profile', done: d.completeness >= 70, link: '/me/profile' },
@@ -70,6 +71,15 @@ export default async function Home() {
         )}
         {!d.personalisation && <Alert tone="info">{h.personalisationOff}</Alert>}
       </div>
+
+      {sessions?.eligible && sessions.limit > 0 && (
+        <section id="sessions" className="mt-6 scroll-mt-28" aria-labelledby="sessions-title">
+          <h2 id="sessions-title" className="display mb-3 text-lg sm:text-xl">
+            {t.benefits.sessions.title}
+          </h2>
+          <SessionsCard data={sessions} />
+        </section>
+      )}
 
       {d.completeness < 70 && (
         <Section title={h.firstSteps} className="mt-6">

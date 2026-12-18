@@ -5,12 +5,13 @@ import { t } from '@/i18n';
 import { call, useApi, useSubmit } from '@/lib/client-api';
 import { ActionButton, AdminHeader, Loading, ReasonAction, SpecForm, Table, UploadButton } from '@/components/admin/kit';
 import { eventFields } from '@/components/admin/specs';
+import { SpeakersEditor, type SpeakerRecord } from '@/components/admin/speakers-editor';
 import { Alert, Badge, Button, Card, Input, Section, TextArea } from '@/components/ui';
 import { dateTime } from '@/lib/format';
 import type { Pillar } from '@/lib/types';
 
 const s = t.admin.events;
-type Ev = Record<string, unknown> & { id: string; slug: string; title: string; status: string; recordingUrl: string | null; slidesUrl: string | null; attendanceFinalisedAt: string | null; startsAt: string };
+type Ev = Record<string, unknown> & { id: string; slug: string; title: string; status: string; recordingUrl: string | null; slidesUrl: string | null; recap: string | null; attendanceFinalisedAt: string | null; startsAt: string; speakers: SpeakerRecord[] };
 type Reg = { id: string; userId: string; status: string; checkedInAt: string | null; user: { email: string; profile: { firstName: string; lastName: string; organisation: string | null } | null } };
 
 function CheckIn({ id, onDone }: { id: string; onDone: () => void }) {
@@ -127,6 +128,7 @@ export default function AdminEvent({ params }: { params: Promise<{ id: string }>
               fields={[
                 { name: 'recordingUrl', label: s.recordingUrl, type: 'url', nullable: true },
                 { name: 'slidesUrl', label: s.slidesUrl, type: 'url', nullable: true },
+                { name: 'recap', label: t.benefits.admin.recap, type: 'textarea', nullable: true },
               ]}
               initial={ev}
               onSubmit={(b) => call('PUT', `/admin/events/${id}/materials`, b).then(reload)}
@@ -142,6 +144,12 @@ export default function AdminEvent({ params }: { params: Promise<{ id: string }>
           )}
         </div>
       </div>
+
+      <Section title={t.benefits.admin.speakers} className="mt-8">
+        <Card>
+          <SpeakersEditor key={ev.speakers.map((x) => `${x.id}${x.photoUrl ? 1 : 0}`).join()} eventId={id} initial={ev.speakers} onSaved={reload} />
+        </Card>
+      </Section>
 
       <Section title={t.admin.common.edit} className="mt-8">
         {saved && <Alert tone="success">{t.admin.common.saved}</Alert>}

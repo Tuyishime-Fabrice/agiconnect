@@ -114,6 +114,8 @@ exports.ENTITLEMENTS = [
     'certificates',
     'cpd',
     'mentor.apply',
+    'alerts.early',
+    'sessions.book',
 ];
 exports.TIER_KEYS = ['explorer', 'member', 'professional', 'organisation'];
 exports.CAREER_STAGES = ['student', 'graduate', 'early_career', 'professional', 'senior'];

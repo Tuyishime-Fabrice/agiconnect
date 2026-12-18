@@ -20,6 +20,8 @@ export function OpportunityItem({ o, pillars }: { o: OpportunityCard; pillars: P
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="green">{t.labels.opportunityType[o.type] ?? o.type}</Badge>
         {o.remote && <Badge tone="green">{t.common.remote}</Badge>}
+        {o.hybrid && <Badge tone="green">{t.listings.card.hybrid}</Badge>}
+        {o.pay === 'paid' && <Badge tone="terracotta" icon="check">{t.listings.card.paid}</Badge>}
         {o.saved && <Badge tone="green" icon="bookmark">{t.common.saved}</Badge>}
       </div>
       <h3 className="text-lg font-bold leading-snug">

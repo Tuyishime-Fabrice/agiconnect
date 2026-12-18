@@ -111,7 +111,11 @@ export const opportunitySubmitSchema = z.object({
   level: z.enum(OPPORTUNITY_LEVELS).default('any'),
   locationText: shortText(120).optional().nullable(),
   remote: z.boolean().default(false),
+  hybrid: z.boolean().default(false),
   country: shortText(80).optional().nullable(),
+  /** Countries whose residents can apply; empty when the listing does not say. */
+  eligibleCountries: z.array(shortText(60).min(2)).max(60).default([]),
+  salaryText: shortText(160).optional().nullable(),
   eligibility: shortText(2000).optional().nullable(),
   deadline: z.string().date().optional().nullable(),
   rolling: z.boolean().default(false),
@@ -120,6 +124,10 @@ export const opportunitySubmitSchema = z.object({
   contact: shortText(200).optional().nullable(),
 });
 export type OpportunitySubmitInput = z.infer<typeof opportunitySubmitSchema>;
+
+/** "paid" or "unpaid" is set by staff only, once confirmed with the organisation; members cannot set it. */
+export const OPPORTUNITY_PAY = ['paid', 'unpaid', 'unknown'] as const;
+export const opportunityEditSchema = opportunitySubmitSchema.extend({ pay: z.enum(OPPORTUNITY_PAY).default('unknown') });
 
 export const outcomeSchema = z.object({ outcome: z.enum(['applied', 'shortlisted', 'won', 'not_selected']) });
 export const reportSchema = z.object({ reason: shortText(80).min(2), details: shortText(1000).optional() });
@@ -141,6 +149,7 @@ export const eventSchema = z.object({
   audienceTierKeys: z.array(z.string()).default([]),
   priceRwf: z.number().int().min(0).default(0),
   cpdMinutes: z.number().int().min(0).max(6000).default(0),
+  language: shortText(40).min(2).default('English'),
   sponsorOrganisationId: uuid.optional().nullable(),
   circleId: uuid.optional().nullable(),
   status: z.enum(['draft', 'published', 'cancelled', 'completed']).default('draft'),
@@ -278,6 +287,7 @@ export const tierSchema = z.object({
   active: z.boolean().default(true),
   selfCheckout: z.boolean().default(true),
   order: z.number().int().default(0),
+  sessionsPerMonth: z.number().int().min(0).max(31).default(0),
 });
 
 // ---------------------------------------------------------------- site content (Phase 1)
@@ -290,7 +300,7 @@ export const newsletterSchema = z.object({
   email,
   topics: z.array(z.enum(NEWSLETTER_TOPICS)).min(1).max(NEWSLETTER_TOPICS.length),
   consent: z.literal(true),
-  source: z.enum(['home', 'footer']).default('home'),
+  source: z.enum(['home', 'footer', 'listing']).default('home'),
   website: z.string().max(0).optional(), // honeypot: must stay empty
 });
 
@@ -312,3 +322,35 @@ export const faqItemSchema = z.object({
   order: z.coerce.number().int().min(0).max(999).default(0),
   published: z.boolean().default(true),
 });
+
+// ---------------------------------------------------------------- Phase 2: alerts and sessions
+
+/** Email alerts for new listings: fields are pillar ids, types are opportunity types. */
+export const alertsSchema = z.object({
+  alertsEnabled: z.boolean(),
+  alertPillarIds: z.array(uuid).max(6).default([]),
+  alertTypes: z.array(z.enum(OPPORTUNITY_TYPES)).max(OPPORTUNITY_TYPES.length).default([]),
+});
+
+/** One-to-one sessions included in Member and Professional (up to the tier's sessionsPerMonth). */
+export const SESSION_KINDS = ['application_help', 'interview_practice', 'career_guidance'] as const;
+export const SESSION_STATUSES = ['requested', 'scheduled', 'completed', 'cancelled', 'declined'] as const;
+/** Statuses that use up one of the month's sessions. */
+export const SESSION_COUNTED: readonly string[] = ['requested', 'scheduled', 'completed'];
+
+export const sessionRequestSchema = z.object({
+  kind: z.enum(SESSION_KINDS),
+  topic: shortText(1000).min(10),
+  preferredTimes: shortText(300).optional().nullable(),
+});
+
+export const sessionUpdateSchema = z
+  .object({
+    status: z.enum(SESSION_STATUSES),
+    scheduledAt: z.string().datetime({ offset: true }).optional().nullable(),
+    meetingUrl: z.string().trim().url().max(500).optional().nullable().or(z.literal('')),
+    staffNote: shortText(1000).optional().nullable(),
+    reason: shortText(500).optional().nullable(),
+  })
+  .refine((v) => v.status !== 'scheduled' || !!v.scheduledAt, { path: ['scheduledAt'], message: 'Choose a date and time.' })
+  .refine((v) => !['declined', 'cancelled'].includes(v.status) || !!v.reason?.trim(), { path: ['reason'], message: 'Give a reason; the member sees it.' });

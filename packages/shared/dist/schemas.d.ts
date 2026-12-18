@@ -247,7 +247,11 @@ export declare const opportunitySubmitSchema: z.ZodObject<{
     level: z.ZodDefault<z.ZodEnum<["student", "entry", "mid", "senior", "any"]>>;
     locationText: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     remote: z.ZodDefault<z.ZodBoolean>;
+    hybrid: z.ZodDefault<z.ZodBoolean>;
     country: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    /** Countries whose residents can apply; empty when the listing does not say. */
+    eligibleCountries: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    salaryText: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     eligibility: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     deadline: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     rolling: z.ZodDefault<z.ZodBoolean>;
@@ -255,17 +259,20 @@ export declare const opportunitySubmitSchema: z.ZodObject<{
     description: z.ZodString;
     contact: z.ZodNullable<z.ZodOptional<z.ZodString>>;
 }, "strip", z.ZodTypeAny, {
+    hybrid: boolean;
     pillarIds: string[];
     type: "job" | "internship" | "scholarship" | "fellowship" | "grant" | "competition" | "consulting" | "freelance" | "certification";
     title: string;
     organisationName: string;
     level: "student" | "senior" | "entry" | "mid" | "any";
     remote: boolean;
+    eligibleCountries: string[];
     rolling: boolean;
     officialUrl: string;
     description: string;
     country?: string | null | undefined;
     locationText?: string | null | undefined;
+    salaryText?: string | null | undefined;
     eligibility?: string | null | undefined;
     deadline?: string | null | undefined;
     contact?: string | null | undefined;
@@ -275,17 +282,82 @@ export declare const opportunitySubmitSchema: z.ZodObject<{
     organisationName: string;
     officialUrl: string;
     description: string;
+    hybrid?: boolean | undefined;
     country?: string | null | undefined;
     pillarIds?: string[] | undefined;
     level?: "student" | "senior" | "entry" | "mid" | "any" | undefined;
     locationText?: string | null | undefined;
     remote?: boolean | undefined;
+    eligibleCountries?: string[] | undefined;
+    salaryText?: string | null | undefined;
     eligibility?: string | null | undefined;
     deadline?: string | null | undefined;
     rolling?: boolean | undefined;
     contact?: string | null | undefined;
 }>;
 export type OpportunitySubmitInput = z.infer<typeof opportunitySubmitSchema>;
+/** "paid" or "unpaid" is set by staff only, once confirmed with the organisation; members cannot set it. */
+export declare const OPPORTUNITY_PAY: readonly ["paid", "unpaid", "unknown"];
+export declare const opportunityEditSchema: z.ZodObject<{
+    title: z.ZodString;
+    organisationName: z.ZodString;
+    type: z.ZodEnum<["job", "internship", "scholarship", "fellowship", "grant", "competition", "consulting", "freelance", "certification"]>;
+    pillarIds: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    level: z.ZodDefault<z.ZodEnum<["student", "entry", "mid", "senior", "any"]>>;
+    locationText: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    remote: z.ZodDefault<z.ZodBoolean>;
+    hybrid: z.ZodDefault<z.ZodBoolean>;
+    country: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    /** Countries whose residents can apply; empty when the listing does not say. */
+    eligibleCountries: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    salaryText: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    eligibility: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    deadline: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    rolling: z.ZodDefault<z.ZodBoolean>;
+    officialUrl: z.ZodString;
+    description: z.ZodString;
+    contact: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+} & {
+    pay: z.ZodDefault<z.ZodEnum<["paid", "unpaid", "unknown"]>>;
+}, "strip", z.ZodTypeAny, {
+    hybrid: boolean;
+    pillarIds: string[];
+    type: "job" | "internship" | "scholarship" | "fellowship" | "grant" | "competition" | "consulting" | "freelance" | "certification";
+    title: string;
+    organisationName: string;
+    level: "student" | "senior" | "entry" | "mid" | "any";
+    remote: boolean;
+    eligibleCountries: string[];
+    rolling: boolean;
+    officialUrl: string;
+    description: string;
+    pay: "unknown" | "paid" | "unpaid";
+    country?: string | null | undefined;
+    locationText?: string | null | undefined;
+    salaryText?: string | null | undefined;
+    eligibility?: string | null | undefined;
+    deadline?: string | null | undefined;
+    contact?: string | null | undefined;
+}, {
+    type: "job" | "internship" | "scholarship" | "fellowship" | "grant" | "competition" | "consulting" | "freelance" | "certification";
+    title: string;
+    organisationName: string;
+    officialUrl: string;
+    description: string;
+    hybrid?: boolean | undefined;
+    country?: string | null | undefined;
+    pillarIds?: string[] | undefined;
+    level?: "student" | "senior" | "entry" | "mid" | "any" | undefined;
+    locationText?: string | null | undefined;
+    remote?: boolean | undefined;
+    eligibleCountries?: string[] | undefined;
+    salaryText?: string | null | undefined;
+    eligibility?: string | null | undefined;
+    deadline?: string | null | undefined;
+    rolling?: boolean | undefined;
+    contact?: string | null | undefined;
+    pay?: "unknown" | "paid" | "unpaid" | undefined;
+}>;
 export declare const outcomeSchema: z.ZodObject<{
     outcome: z.ZodEnum<["applied", "shortlisted", "won", "not_selected"]>;
 }, "strip", z.ZodTypeAny, {
@@ -320,6 +392,7 @@ export declare const eventSchema: z.ZodObject<{
     audienceTierKeys: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
     priceRwf: z.ZodDefault<z.ZodNumber>;
     cpdMinutes: z.ZodDefault<z.ZodNumber>;
+    language: z.ZodDefault<z.ZodString>;
     sponsorOrganisationId: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     circleId: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     status: z.ZodDefault<z.ZodEnum<["draft", "published", "cancelled", "completed"]>>;
@@ -337,6 +410,7 @@ export declare const eventSchema: z.ZodObject<{
     audienceTierKeys: string[];
     priceRwf: number;
     cpdMinutes: number;
+    language: string;
     summary?: string | null | undefined;
     venue?: string | null | undefined;
     videoUrl?: string | null | undefined;
@@ -361,6 +435,7 @@ export declare const eventSchema: z.ZodObject<{
     audienceTierKeys?: string[] | undefined;
     priceRwf?: number | undefined;
     cpdMinutes?: number | undefined;
+    language?: string | undefined;
     sponsorOrganisationId?: string | null | undefined;
     circleId?: string | null | undefined;
 }>;
@@ -699,6 +774,7 @@ export declare const tierSchema: z.ZodObject<{
     active: z.ZodDefault<z.ZodBoolean>;
     selfCheckout: z.ZodDefault<z.ZodBoolean>;
     order: z.ZodDefault<z.ZodNumber>;
+    sessionsPerMonth: z.ZodDefault<z.ZodNumber>;
 }, "strip", z.ZodTypeAny, {
     key: string;
     eligibility: string;
@@ -712,6 +788,7 @@ export declare const tierSchema: z.ZodObject<{
     benefits: string[];
     entitlements: string[];
     selfCheckout: boolean;
+    sessionsPerMonth: number;
 }, {
     key: string;
     priceRwf: number;
@@ -725,6 +802,7 @@ export declare const tierSchema: z.ZodObject<{
     benefits?: string[] | undefined;
     entitlements?: string[] | undefined;
     selfCheckout?: boolean | undefined;
+    sessionsPerMonth?: number | undefined;
 }>;
 /** Newsletter topics a visitor can choose. Labels live in the web locale files. */
 export declare const NEWSLETTER_TOPICS: readonly ["jobs", "webinars", "hackathons", "courses"];
@@ -733,20 +811,20 @@ export declare const newsletterSchema: z.ZodObject<{
     email: z.ZodString;
     topics: z.ZodArray<z.ZodEnum<["jobs", "webinars", "hackathons", "courses"]>, "many">;
     consent: z.ZodLiteral<true>;
-    source: z.ZodDefault<z.ZodEnum<["home", "footer"]>>;
+    source: z.ZodDefault<z.ZodEnum<["home", "footer", "listing"]>>;
     website: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     email: string;
     topics: ("jobs" | "webinars" | "hackathons" | "courses")[];
     consent: true;
-    source: "home" | "footer";
+    source: "home" | "footer" | "listing";
     website?: string | undefined;
 }, {
     email: string;
     topics: ("jobs" | "webinars" | "hackathons" | "courses")[];
     consent: true;
     website?: string | undefined;
-    source?: "home" | "footer" | undefined;
+    source?: "home" | "footer" | "listing" | undefined;
 }>;
 export declare const newsletterTokenSchema: z.ZodObject<{
     token: z.ZodString;
@@ -793,4 +871,79 @@ export declare const faqItemSchema: z.ZodObject<{
     published?: boolean | undefined;
     order?: number | undefined;
     placements?: ("membership" | "home")[] | undefined;
+}>;
+/** Email alerts for new listings: fields are pillar ids, types are opportunity types. */
+export declare const alertsSchema: z.ZodObject<{
+    alertsEnabled: z.ZodBoolean;
+    alertPillarIds: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    alertTypes: z.ZodDefault<z.ZodArray<z.ZodEnum<["job", "internship", "scholarship", "fellowship", "grant", "competition", "consulting", "freelance", "certification"]>, "many">>;
+}, "strip", z.ZodTypeAny, {
+    alertsEnabled: boolean;
+    alertPillarIds: string[];
+    alertTypes: ("job" | "internship" | "scholarship" | "fellowship" | "grant" | "competition" | "consulting" | "freelance" | "certification")[];
+}, {
+    alertsEnabled: boolean;
+    alertPillarIds?: string[] | undefined;
+    alertTypes?: ("job" | "internship" | "scholarship" | "fellowship" | "grant" | "competition" | "consulting" | "freelance" | "certification")[] | undefined;
+}>;
+/** One-to-one sessions included in Member and Professional (up to the tier's sessionsPerMonth). */
+export declare const SESSION_KINDS: readonly ["application_help", "interview_practice", "career_guidance"];
+export declare const SESSION_STATUSES: readonly ["requested", "scheduled", "completed", "cancelled", "declined"];
+/** Statuses that use up one of the month's sessions. */
+export declare const SESSION_COUNTED: readonly string[];
+export declare const sessionRequestSchema: z.ZodObject<{
+    kind: z.ZodEnum<["application_help", "interview_practice", "career_guidance"]>;
+    topic: z.ZodString;
+    preferredTimes: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+}, "strip", z.ZodTypeAny, {
+    topic: string;
+    kind: "application_help" | "interview_practice" | "career_guidance";
+    preferredTimes?: string | null | undefined;
+}, {
+    topic: string;
+    kind: "application_help" | "interview_practice" | "career_guidance";
+    preferredTimes?: string | null | undefined;
+}>;
+export declare const sessionUpdateSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
+    status: z.ZodEnum<["requested", "scheduled", "completed", "cancelled", "declined"]>;
+    scheduledAt: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    meetingUrl: z.ZodUnion<[z.ZodNullable<z.ZodOptional<z.ZodString>>, z.ZodLiteral<"">]>;
+    staffNote: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    reason: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+}, "strip", z.ZodTypeAny, {
+    status: "cancelled" | "completed" | "requested" | "scheduled" | "declined";
+    reason?: string | null | undefined;
+    scheduledAt?: string | null | undefined;
+    meetingUrl?: string | null | undefined;
+    staffNote?: string | null | undefined;
+}, {
+    status: "cancelled" | "completed" | "requested" | "scheduled" | "declined";
+    reason?: string | null | undefined;
+    scheduledAt?: string | null | undefined;
+    meetingUrl?: string | null | undefined;
+    staffNote?: string | null | undefined;
+}>, {
+    status: "cancelled" | "completed" | "requested" | "scheduled" | "declined";
+    reason?: string | null | undefined;
+    scheduledAt?: string | null | undefined;
+    meetingUrl?: string | null | undefined;
+    staffNote?: string | null | undefined;
+}, {
+    status: "cancelled" | "completed" | "requested" | "scheduled" | "declined";
+    reason?: string | null | undefined;
+    scheduledAt?: string | null | undefined;
+    meetingUrl?: string | null | undefined;
+    staffNote?: string | null | undefined;
+}>, {
+    status: "cancelled" | "completed" | "requested" | "scheduled" | "declined";
+    reason?: string | null | undefined;
+    scheduledAt?: string | null | undefined;
+    meetingUrl?: string | null | undefined;
+    staffNote?: string | null | undefined;
+}, {
+    status: "cancelled" | "completed" | "requested" | "scheduled" | "declined";
+    reason?: string | null | undefined;
+    scheduledAt?: string | null | undefined;
+    meetingUrl?: string | null | undefined;
+    staffNote?: string | null | undefined;
 }>;

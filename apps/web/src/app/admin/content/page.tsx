@@ -17,7 +17,7 @@ export default function Content() {
     { label: t.admin.common.updated, render: (r: Page) => dateTime(r.updatedAt) },
   ];
   return (
-    <div className="grid gap-10">
+    <div className="grid grid-cols-1 gap-10">
       <section>
         <Crud<Page> title={t.admin.content.pages} intro={t.admin.content.bodyHint} listPath="/admin/pages" createPath="/admin/pages" updatePath={(r) => `/admin/pages/${r.id}`} fields={pageFields} columns={cols} />
       </section>

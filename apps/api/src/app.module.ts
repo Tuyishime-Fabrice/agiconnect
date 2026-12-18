@@ -19,6 +19,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { PrivacyModule } from './modules/privacy/privacy.module';
 import { SiteModule } from './modules/site/site.module';
+import { MemberSessionsModule } from './modules/member-sessions/member-sessions.module';
 import { DigestService } from './jobs/digest.service';
 import { SystemController } from './modules/system/system.controller';
 
@@ -42,6 +43,7 @@ import { SystemController } from './modules/system/system.controller';
     ReportsModule,
     PrivacyModule,
     SiteModule,
+    MemberSessionsModule,
   ],
   controllers: [SystemController],
   providers: [{ provide: APP_GUARD, useClass: AuthGuard }, DigestService],

@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
-import type { Event, Payment, Prisma } from '@prisma/client';
+import type { Event, EventSpeaker, Payment, Prisma } from '@prisma/client';
 import QRCode from 'qrcode';
 import { z } from 'zod';
 import { eventSchema, detectNetwork, normaliseRwPhone, slugify } from '@agi/shared';
@@ -18,6 +18,19 @@ import { M } from '../../i18n/messages';
 const HOUR = 3600_000;
 export const fmtWhen = (d: Date) =>
   d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Kigali' }) + ' (Kigali)';
+
+export const speakerInputSchema = z
+  .object({
+    id: z.string().uuid().optional(),
+    contactId: z.string().uuid().optional().nullable(),
+    userId: z.string().uuid().optional().nullable(),
+    name: z.string().max(120).optional().nullable(),
+    title: z.string().max(160).optional().nullable(),
+    bio: z.string().max(1000).optional().nullable(),
+    role: z.string().max(30).optional(),
+  })
+  .refine((s) => !!(s.contactId || s.userId || s.name?.trim()), { message: 'Give the speaker a name, or link a contact or member.', path: ['name'] });
+export type SpeakerInput = z.infer<typeof speakerInputSchema>;
 
 export const payForEventSchema = z.object({ method: z.enum(['mtn_momo', 'airtel_money', 'card']).optional(), phone: z.string().max(20).optional() });
 
@@ -42,7 +55,11 @@ export class EventsService implements OnModuleInit {
         const taken = await tx.eventRegistration.count({ where: { eventId: ev.id, status: { in: ['registered', 'attended'] } } });
         const status = ev.capacity && taken >= ev.capacity ? 'waitlisted' : 'registered';
         await tx.eventRegistration.update({ where: { id: reg.id }, data: { status, waitlistedAt: status === 'waitlisted' ? new Date() : null, paymentId: p.id } });
-        return { label: `Event: ${ev.title}`, link: `/events/${ev.slug}` };
+        return {
+          label: `Event: ${ev.title}`,
+          link: `/events/${ev.slug}`,
+          after: status === 'registered' ? () => this.sendConfirmation(reg.userId, ev, reg.id) : undefined,
+        };
       },
       async (p: Payment) => {
         if (p.registrationId) await this.prisma.eventRegistration.updateMany({ where: { id: p.registrationId }, data: { status: 'cancelled' } });
@@ -68,10 +85,12 @@ export class EventsService implements OnModuleInit {
       ...(q.type ? { type: q.type } : {}),
     };
     const page = q.page ?? 1;
-    const items = await this.prisma.event.findMany({ where, orderBy: { startsAt: past ? 'desc' : 'asc' }, take: 20, skip: (page - 1) * 20 });
+    const items = await this.prisma.event.findMany({ where, orderBy: { startsAt: past ? 'desc' : 'asc' }, take: 20, skip: (page - 1) * 20, include: { speakers: { orderBy: { order: 'asc' } } } });
+    const speakerMap = await this.resolveSpeakers(items.flatMap((i) => i.speakers));
     const mine = auth ? await this.prisma.eventRegistration.findMany({ where: { userId: auth.userId, eventId: { in: items.map((i) => i.id) } } }) : [];
     const counts = await this.prisma.eventRegistration.groupBy({ by: ['eventId'], where: { eventId: { in: items.map((i) => i.id) }, status: { in: ['registered', 'attended'] } }, _count: true });
     const countMap = new Map(counts.map((c) => [c.eventId, c._count]));
+    const canSeeAll = !!auth?.entitlements.has('library.full');
     return {
       items: items.map((e) => ({
         id: e.id,
@@ -86,8 +105,14 @@ export class EventsService implements OnModuleInit {
         audience: e.audience,
         priceRwf: e.priceRwf,
         cpdMinutes: e.cpdMinutes,
+        language: e.language,
+        speakers: e.speakers.map((sp) => speakerMap.get(sp.id)).filter(Boolean),
         seatsLeft: e.capacity ? Math.max(0, e.capacity - (countMap.get(e.id) ?? 0)) : null,
         myStatus: mine.find((m) => m.eventId === e.id)?.status ?? null,
+        hasRecording: !!e.recordingUrl,
+        hasSlides: !!e.slidesUrl,
+        hasRecap: !!e.recap,
+        materialsOpen: canSeeAll || ['registered', 'attended'].includes(mine.find((m) => m.eventId === e.id)?.status ?? ''),
       })),
       page,
     };
@@ -102,8 +127,7 @@ export class EventsService implements OnModuleInit {
     const now = Date.now();
     const going = reg && ['registered', 'attended'].includes(reg.status);
     const revealAt = e.startsAt.getTime() - e.linkRevealMinutes * 60_000;
-    const contacts = await this.prisma.organisationContact.findMany({ where: { id: { in: e.speakers.map((s) => s.contactId).filter(Boolean) as string[] }, consentToPublish: true } });
-    const speakerUsers = await this.prisma.memberProfile.findMany({ where: { userId: { in: e.speakers.map((s) => s.userId).filter(Boolean) as string[] } } });
+    const speakerMap = await this.resolveSpeakers(e.speakers);
     const canSeeMaterials = !!auth?.entitlements.has('library.full') || !!going;
     const access = this.visibleTo(e, auth);
     return {
@@ -121,6 +145,7 @@ export class EventsService implements OnModuleInit {
       audience: e.audience,
       priceRwf: e.priceRwf,
       cpdMinutes: e.cpdMinutes,
+      language: e.language,
       status: e.status,
       coverUrl: e.coverKey ? await this.storage.signedUrl(e.coverKey, 3600) : null,
       capacity: e.capacity,
@@ -132,12 +157,74 @@ export class EventsService implements OnModuleInit {
       joinLinkFrom: going && e.videoUrl ? new Date(revealAt) : null,
       recordingUrl: canSeeMaterials ? e.recordingUrl : null,
       slidesUrl: canSeeMaterials ? e.slidesUrl : null,
-      materialsLocked: !!(e.recordingUrl || e.slidesUrl) && !canSeeMaterials,
-      speakers: [
-        ...contacts.map((c) => ({ name: c.name, title: c.title, bio: c.bio })),
-        ...speakerUsers.map((p) => ({ name: `${p.firstName} ${p.lastName}`, title: p.headline, bio: null })),
-      ],
+      recap: canSeeMaterials ? e.recap : null,
+      materialsLocked: !!(e.recordingUrl || e.slidesUrl || e.recap) && !canSeeMaterials,
+      speakers: e.speakers.map((sp) => speakerMap.get(sp.id)).filter(Boolean),
     };
+  }
+
+  /**
+   * Speakers in display order. A speaker is entered directly (name, title, photo), or linked to an
+   * organisation contact who consented to be published, or to a member profile.
+   */
+  private async resolveSpeakers(rows: EventSpeaker[]) {
+    const contactIds = rows.map((r) => r.contactId).filter(Boolean) as string[];
+    const userIds = rows.map((r) => r.userId).filter(Boolean) as string[];
+    const [contacts, profiles] = await Promise.all([
+      contactIds.length ? this.prisma.organisationContact.findMany({ where: { id: { in: contactIds }, consentToPublish: true } }) : [],
+      userIds.length ? this.prisma.memberProfile.findMany({ where: { userId: { in: userIds } } }) : [],
+    ]);
+    const out = new Map<string, { id: string; name: string; title: string | null; bio: string | null; role: string; photoUrl: string | null }>();
+    for (const r of rows) {
+      let base: { name: string; title: string | null; bio: string | null; photoKey: string | null } | null = null;
+      if (r.name) base = { name: r.name, title: r.title, bio: r.bio, photoKey: r.photoKey };
+      else if (r.contactId) {
+        const c = contacts.find((x) => x.id === r.contactId);
+        if (c) base = { name: c.name, title: r.title ?? c.title, bio: r.bio ?? c.bio, photoKey: r.photoKey };
+      } else if (r.userId) {
+        const pr = profiles.find((x) => x.userId === r.userId);
+        if (pr) base = { name: `${pr.firstName} ${pr.lastName}`, title: r.title ?? pr.headline, bio: r.bio, photoKey: r.photoKey ?? pr.photoKey };
+      }
+      if (!base) continue;
+      out.set(r.id, { id: r.id, name: base.name, title: base.title, bio: base.bio, role: r.role, photoUrl: base.photoKey ? await this.storage.signedUrl(base.photoKey, 3600) : null });
+    }
+    return out;
+  }
+
+  /** Google Calendar "add event" link for an event. */
+  static googleCalendarUrl(e: Pick<Event, 'title' | 'summary' | 'slug' | 'startsAt' | 'endsAt' | 'venue'>) {
+    const f = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const q = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: e.title,
+      dates: `${f(e.startsAt)}/${f(e.endsAt)}`,
+      details: `${e.summary ?? ''}\n${config().APP_URL}/events/${e.slug}`.trim(),
+      ...(e.venue ? { location: e.venue } : {}),
+    });
+    return `https://calendar.google.com/calendar/render?${q.toString()}`;
+  }
+
+  /** Confirmation for a registered place (free now, paid after the payment clears): Kigali time and calendar links. */
+  async sendConfirmation(userId: string, e: Event, registrationId: string) {
+    const app = config().APP_URL;
+    const where = e.videoUrl ? M.events.confirmOnline : e.venue ? M.events.confirmVenue(e.venue) : '';
+    const text = M.events.confirmEmail({
+      title: e.title,
+      when: fmtWhen(e.startsAt),
+      where,
+      page: `${app}/events/${e.slug}`,
+      ics: `${config().API_PUBLIC_URL.replace(/\/$/, '')}/api/events/${e.slug}/calendar.ics`,
+      google: EventsService.googleCalendarUrl(e),
+    });
+    await this.notify.notify(userId, {
+      category: 'events',
+      type: 'event_registered',
+      title: M.events.registeredTitle(e.title),
+      body: M.events.registeredBody(fmtWhen(e.startsAt)),
+      link: `/events/${e.slug}`,
+      email: { subject: M.events.registeredTitle(e.title), text },
+      dedupeKey: `evconf:${registrationId}`,
+    });
   }
 
   async register(auth: AuthContext, eventId: string, pay: z.infer<typeof payForEventSchema>) {
@@ -179,13 +266,15 @@ export class EventsService implements OnModuleInit {
         : tx.eventRegistration.create({ data: { eventId, userId: auth.userId, qrToken: randomToken(18), ...data } });
     });
     const going = reg.status === 'registered';
-    await this.notify.notify(auth.userId, {
-      category: 'events',
-      type: going ? 'event_registered' : 'event_waitlisted',
-      title: going ? M.events.registeredTitle(e.title) : M.events.waitlistedTitle(e.title),
-      body: going ? M.events.registeredBody(fmtWhen(e.startsAt)) : M.events.waitlistedBody,
-      link: `/events/${e.slug}`,
-    });
+    if (going) await this.sendConfirmation(auth.userId, e, reg.id);
+    else
+      await this.notify.notify(auth.userId, {
+        category: 'events',
+        type: 'event_waitlisted',
+        title: M.events.waitlistedTitle(e.title),
+        body: M.events.waitlistedBody,
+        link: `/events/${e.slug}`,
+      });
     await this.analytics.track('event_registered', auth.userId, { eventId, status: reg.status });
     return { registration: { id: reg.id, status: reg.status } };
   }
@@ -271,11 +360,27 @@ export class EventsService implements OnModuleInit {
     return e;
   }
 
-  async setSpeakers(actor: AuthContext, eventId: string, speakers: { contactId?: string | null; userId?: string | null; role?: string }[]) {
+  /** Replaces the speaker list. A speaker sent with its id keeps its uploaded photo. */
+  async setSpeakers(actor: AuthContext, eventId: string, speakers: SpeakerInput[], ip?: string) {
+    const before = await this.prisma.eventSpeaker.findMany({ where: { eventId } });
+    const keep = new Map(before.map((b) => [b.id, b.photoKey]));
     await this.prisma.$transaction([
       this.prisma.eventSpeaker.deleteMany({ where: { eventId } }),
-      this.prisma.eventSpeaker.createMany({ data: speakers.map((s, i) => ({ eventId, contactId: s.contactId ?? null, userId: s.userId ?? null, role: s.role ?? 'speaker', order: i })) }),
+      this.prisma.eventSpeaker.createMany({
+        data: speakers.map((s, i) => ({
+          ...(s.id && keep.has(s.id) ? { id: s.id, photoKey: keep.get(s.id) ?? null } : {}),
+          eventId,
+          contactId: s.contactId ?? null,
+          userId: s.userId ?? null,
+          name: s.name?.trim() || null,
+          title: s.title?.trim() || null,
+          bio: s.bio?.trim() || null,
+          role: s.role ?? 'speaker',
+          order: i,
+        })),
+      }),
     ]);
+    await this.audit.log({ actorId: actor.userId, action: 'event.speakers', entity: 'event', entityId: eventId, after: { count: speakers.length }, ip });
     return this.prisma.eventSpeaker.findMany({ where: { eventId }, orderBy: { order: 'asc' } });
   }
 

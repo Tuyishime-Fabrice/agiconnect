@@ -10,6 +10,7 @@ exports.canTransition = canTransition;
 exports.findRedFlags = findRedFlags;
 exports.profileCompleteness = profileCompleteness;
 exports.kigaliMidnightAfter = kigaliMidnightAfter;
+exports.kigaliMonthKey = kigaliMonthKey;
 exports.isQuietHours = isQuietHours;
 exports.nextQuietHoursEnd = nextQuietHoursEnd;
 /** Whole RWF with comma grouping, for example "RWF 15,000". Never decimals (build prompt 3.4). */
@@ -170,6 +171,11 @@ function kigaliMidnightAfter(date) {
     const local = new Date(date.getTime() + kigaliOffsetMs);
     const next = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + 1);
     return new Date(next - kigaliOffsetMs);
+}
+/** Calendar month in Kigali as "YYYY-MM", used to count a member's sessions per month. */
+function kigaliMonthKey(date) {
+    const local = new Date(date.getTime() + 2 * 60 * 60 * 1000);
+    return `${local.getUTCFullYear()}-${String(local.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 /** True when the time falls within quiet hours (21:00 to 07:00 Kigali). */
 function isQuietHours(at) {

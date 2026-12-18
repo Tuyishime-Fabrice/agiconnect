@@ -2,7 +2,7 @@
 
 Generated from `apps/api/prisma/schema.prisma` by `python3 tools/erd.py`. Do not edit by hand.
 
-56 tables. Conventions: UUID v7 keys, `createdAt` and `updatedAt` on every table, money as whole RWF integers, timestamps in UTC, deletion by anonymisation. Relationships drawn below are the ones enforced by foreign keys; other `...Id` columns (marked FK) are soft references kept so that modules do not share tables.
+60 tables. Conventions: UUID v7 keys, `createdAt` and `updatedAt` on every table, money as whole RWF integers, timestamps in UTC, deletion by anonymisation. Relationships drawn below are the ones enforced by foreign keys; other `...Id` columns (marked FK) are soft references kept so that modules do not share tables.
 
 ```mermaid
 erDiagram
@@ -107,6 +107,9 @@ erDiagram
         Boolean directoryVisible
         Boolean showOrganisation
         Boolean personalisation
+        Boolean alertsEnabled
+        String alertPillarIds
+        String alertTypes
         Boolean lowDataMode
         enum mentorStatus
         String mentorTopics
@@ -179,6 +182,7 @@ erDiagram
         Boolean active
         Boolean selfCheckout
         Boolean isFree
+        Int sessionsPerMonth
         Int order
         DateTime createdAt
         DateTime updatedAt
@@ -363,6 +367,8 @@ erDiagram
         String recordingUrl
         String slidesUrl
         String audioUrl
+        String recap
+        String language
         DateTime feedbackSentAt
         DateTime attendanceFinalisedAt
         String createdBy
@@ -374,6 +380,10 @@ erDiagram
         String eventId FK
         String contactId FK
         String userId FK
+        String name
+        String title
+        String bio
+        String photoKey
         String role
         Int order
         DateTime createdAt
@@ -441,6 +451,10 @@ erDiagram
         String level
         String locationText
         Boolean remote
+        Boolean hybrid
+        String pay
+        String salaryText
+        String eligibleCountries
         String country
         String eligibility
         DateTime deadline
@@ -670,6 +684,7 @@ erDiagram
         Int costMicroUsd
         Int costRwf
         String pricingCategory
+        Json headers
         DateTime createdAt
         DateTime updatedAt
     }
@@ -796,6 +811,58 @@ erDiagram
         String error
         Json payload
         DateTime resolvedAt
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    TeamMember {
+        String id PK
+        String name
+        String role
+        String bio
+        String photoKey
+        Int order
+        Boolean published
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    FaqItem {
+        String id PK
+        String question
+        String answer
+        String placements
+        Int order
+        Boolean published
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    NewsletterSubscriber {
+        String id PK
+        String email UK
+        String topics
+        String status
+        String confirmTokenHash UK
+        String unsubscribeTokenHash UK
+        String consentText
+        DateTime consentAt
+        DateTime confirmedAt
+        DateTime unsubscribedAt
+        String source
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    MemberSession {
+        String id PK
+        String userId FK
+        String kind
+        String topic
+        String preferredTimes
+        String status
+        String monthKey
+        DateTime scheduledAt
+        String meetingUrl
+        String staffNote
+        String handledBy
+        DateTime handledAt
         DateTime createdAt
         DateTime updatedAt
     }

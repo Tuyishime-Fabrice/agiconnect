@@ -4,6 +4,7 @@ import { z } from 'zod';
 import {
   findRedFlags,
   DEFAULT_RED_FLAG_RULES,
+  opportunityEditSchema,
   opportunitySubmitSchema,
   slugify,
   TRUST_LEVEL_TARGET_HOURS,
@@ -19,11 +20,14 @@ import { NotificationService } from '../../infra/notifications.service';
 import { AnalyticsService } from '../../infra/analytics.service';
 import { RecognitionService } from '../recognition/recognition.service';
 import { randomToken } from '../../common/crypto';
+import { SessionService } from '../../common/session.service';
 import type { AuthContext } from '../../common/auth.types';
 import { M } from '../../i18n/messages';
 
 const DAY = 86400_000;
 const fmtDay = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+/** "south africa" to "South Africa": eligible countries are stored as typed in admin, usually in title case. */
+const titleCase = (v: string) => v.trim().toLowerCase().replace(/(^|[\s-])\p{L}/gu, (c) => c.toUpperCase());
 
 export const listSchema = z.object({
   q: z.string().trim().max(120).optional(),
@@ -31,6 +35,12 @@ export const listSchema = z.object({
   pillar: z.string().uuid().optional(),
   level: z.string().max(20).optional(),
   remote: z.enum(['true', 'false']).optional(),
+  /** remote, hybrid, or both (remote_or_hybrid); onsite means neither. */
+  mode: z.enum(['remote', 'hybrid', 'remote_or_hybrid', 'onsite']).optional(),
+  /** Paid or unpaid, as confirmed by the team. */
+  pay: z.enum(['paid', 'unpaid']).optional(),
+  /** Country where it is based, or a country whose residents can apply. */
+  country: z.string().trim().max(60).optional(),
   closingDays: z.coerce.number().int().min(1).max(365).optional(),
   page: z.coerce.number().int().min(1).default(1),
 });
@@ -50,6 +60,7 @@ export class OpportunitiesService {
     private readonly notify: NotificationService,
     private readonly analytics: AnalyticsService,
     private readonly rec: RecognitionService,
+    private readonly sessions: SessionService,
   ) {}
 
   async rules(): Promise<RedFlagRule[]> {
@@ -69,6 +80,9 @@ export class OpportunitiesService {
         q.pillar ? { pillarIds: { has: q.pillar } } : {},
         q.level ? { level: { in: [q.level, 'any'] } } : {},
         q.remote ? { remote: q.remote === 'true' } : {},
+        q.mode === 'remote' ? { remote: true } : q.mode === 'hybrid' ? { hybrid: true } : q.mode === 'remote_or_hybrid' ? { OR: [{ remote: true }, { hybrid: true }] } : q.mode === 'onsite' ? { remote: false, hybrid: false } : {},
+        q.pay ? { pay: q.pay } : {},
+        q.country ? { OR: [{ country: { equals: q.country, mode: 'insensitive' } }, { eligibleCountries: { hasSome: [q.country, titleCase(q.country)] } }] } : {},
         q.closingDays ? { deadline: { lte: new Date(todayUtc().getTime() + q.closingDays * DAY), gte: todayUtc() } } : {},
       ],
     };
@@ -101,12 +115,28 @@ export class OpportunitiesService {
       level: o.level,
       locationText: o.locationText,
       remote: o.remote,
+      hybrid: o.hybrid,
+      pay: o.pay,
+      salaryText: o.salaryText,
+      officialUrl: o.officialUrl,
+      eligibleCountries: o.eligibleCountries,
       country: o.country,
       deadline: o.deadline,
       rolling: o.rolling,
       verifiedAt: o.verifiedAt,
       sourceTrustLevel: o.sourceTrustLevel,
     };
+  }
+
+  /** Countries that appear on open listings of a type, for the country filter (no fixed list to keep up to date). */
+  async facets(type?: string) {
+    const rows = await this.prisma.opportunity.findMany({ where: { AND: [this.openWhere(), type ? { type } : {}] }, select: { country: true, eligibleCountries: true } });
+    const set = new Set<string>();
+    for (const r of rows) {
+      if (r.country) set.add(r.country);
+      for (const c of r.eligibleCountries) set.add(c);
+    }
+    return { countries: [...set].sort((a, b) => a.localeCompare(b)) };
   }
 
   async detail(auth: AuthContext | undefined, slug: string) {
@@ -263,7 +293,7 @@ export class OpportunitiesService {
     return { ...o, checklistItems: VERIFICATION_CHECKLIST, reports, submitter, dueAt: new Date(o.createdAt.getTime() + TRUST_LEVEL_TARGET_HOURS[o.sourceTrustLevel as TrustLevel] * 3600_000) };
   }
 
-  async edit(actor: AuthContext, id: string, input: z.infer<typeof opportunitySubmitSchema>, ip?: string) {
+  async edit(actor: AuthContext, id: string, input: z.infer<typeof opportunityEditSchema>, ip?: string) {
     const before = await this.prisma.opportunity.findUniqueOrThrow({ where: { id } });
     const redFlags = findRedFlags(input, await this.rules());
     const o = await this.prisma.opportunity.update({
@@ -303,8 +333,43 @@ export class OpportunitiesService {
       await this.notify.notify(o.submittedBy, { category: 'opportunities', type: 'opportunity_published', title: M.opportunities.publishedTitle, body: M.opportunities.publishedBody(o.title), link: `/opportunities/${o.slug}` });
       await this.rec.awardPoints(o.submittedBy, 'opportunity_submitted', 'opportunity', o.id);
     }
+    if (!o.publishedAt) await this.earlyAlerts(upd);
     await this.analytics.track('opportunity_published', actor.userId, { id, trust: o.sourceTrustLevel, hours: Math.round((now.getTime() - o.createdAt.getTime()) / 3600_000) });
     return upd;
+  }
+
+  /**
+   * Early alerts (members only): an email as soon as a listing is published in a field and type the member chose.
+   * Everyone else sees new listings on the board and in the weekly digest; the listing itself stays free for all.
+   */
+  async earlyAlerts(o: Opportunity) {
+    const profiles = await this.prisma.memberProfile.findMany({
+      where: {
+        alertsEnabled: true,
+        user: { status: 'active', emailVerifiedAt: { not: null } },
+        AND: [
+          { OR: [{ alertTypes: { isEmpty: true } }, { alertTypes: { has: o.type } }] },
+          o.pillarIds.length ? { OR: [{ alertPillarIds: { isEmpty: true } }, { alertPillarIds: { hasSome: o.pillarIds } }] } : {},
+        ],
+      },
+      select: { userId: true },
+      take: 5000,
+    });
+    let sent = 0;
+    for (const p of profiles) {
+      const { entitlements } = await this.sessions.entitlementsFor(p.userId);
+      if (!entitlements.has('alerts.early')) continue;
+      await this.notify.notify(p.userId, {
+        category: 'opportunities',
+        type: 'opportunity_alert',
+        title: M.opportunities.alertTitle(o.title),
+        body: M.opportunities.alertBody(o.organisationName, o.deadline ? fmtDay(o.deadline) : null),
+        link: `/opportunities/${o.slug}`,
+        dedupeKey: `alert:${o.id}:${p.userId}`,
+      });
+      sent++;
+    }
+    return sent;
   }
 
   async reject(actor: AuthContext, id: string, reason: string, ip?: string) {

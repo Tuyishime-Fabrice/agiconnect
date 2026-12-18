@@ -5,7 +5,8 @@ import { newMember } from './helpers';
 test('J3 find, save and report an outcome', async ({ page, context, baseURL }) => {
   await newMember(context, baseURL!, { prefix: 'j3' });
   await page.goto('/opportunities');
-  const first = page.locator('main a[href^="/opportunities/"]:not([href$="/submit"])').first();
+  // Skip the section tabs (Remote jobs, Internships, Scholarships) and open the first listing.
+  const first = page.locator('main a[href^="/opportunities/"]:not([href$="/submit"]):not(nav a)').first();
   await first.click();
   await page.waitForURL(/\/opportunities\/[^/]+$/);
   await expect(page.getByRole('link', { name: /Apply on the official website/ })).toBeVisible();

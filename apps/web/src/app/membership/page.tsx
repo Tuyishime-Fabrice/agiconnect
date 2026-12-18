@@ -6,6 +6,7 @@ import { Star } from '@/components/brand';
 import { Icon } from '@/components/icons';
 import { rwf } from '@/lib/format';
 import { FaqSection, type FaqEntry } from '@/components/site-content';
+import { BenefitsSection, PlanComparison, planHref } from '@/components/plan-compare';
 
 export const metadata = { title: 'Membership' };
 
@@ -20,6 +21,8 @@ interface Tier {
   benefits: string[];
   selfCheckout: boolean;
   isFree: boolean;
+  entitlements: string[];
+  sessionsPerMonth: number;
 }
 
 export default async function Membership() {
@@ -33,7 +36,7 @@ export default async function Membership() {
         {tiers.map((tier) => {
           const current = me?.tierKey === tier.key;
           const featured = tier.key === 'member';
-          const href = tier.isFree ? (me ? '/home' : '/join') : !tier.selfCheckout ? '/contact?topic=organisation' : me ? `/checkout?tier=${tier.key}` : `/join?next=${encodeURIComponent(`/checkout?tier=${tier.key}`)}`;
+          const href = planHref(tier, !!me);
           return (
             <li
               key={tier.key}
@@ -82,6 +85,8 @@ export default async function Membership() {
           );
         })}
       </ul>
+      <BenefitsSection />
+      <PlanComparison tiers={tiers} signedIn={!!me} currentKey={me?.tierKey} />
       <FaqSection items={faq} className="mt-16" />
     </>
   );
