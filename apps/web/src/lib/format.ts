@@ -18,6 +18,11 @@ export function time(d: string | Date): string {
   return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: TZ }).format(new Date(d));
 }
 
+/** Start and end in Kigali time: the end shows its date too when the event runs over more than one day. */
+export function dateTimeRange(start: string | Date, end: string | Date, join: (a: string, b: string) => string): string {
+  return join(dateTime(start), date(start) === date(end) ? time(end) : dateTime(end));
+}
+
 /** Whole days from now until the date (negative when past). */
 export function daysUntil(d: string | Date): number {
   return Math.ceil((new Date(d).getTime() - Date.now()) / 86_400_000);

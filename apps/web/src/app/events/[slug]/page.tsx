@@ -3,7 +3,7 @@ import { og } from '@/lib/og';
 import { apiPage, getMe, getPillars } from '@/lib/server-api';
 import { Alert, Badge, Card, PageHeader, PillarChips } from '@/components/ui';
 import { Icon } from '@/components/icons';
-import { dateTime, dayBlock, hours, rwf, time } from '@/lib/format';
+import { dateTime, dateTimeRange, dayBlock, hours, rwf, time } from '@/lib/format';
 import Link from 'next/link';
 import { EventActions } from './actions';
 import { ProjectForm } from './hackathon';
@@ -136,7 +136,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 <Icon name="calendar" className="text-green-600" />
                 <span className="sr-only">{s.when}</span>
               </dt>
-              <dd className="font-semibold">{s.range(dateTime(e.startsAt), time(e.endsAt))}</dd>
+              <dd className="font-semibold">{dateTimeRange(e.startsAt, e.endsAt, s.range)}</dd>
               <dd className="text-white/70">
                 {s.kigaliTime}
                 <LocalTime at={e.startsAt} className="mt-1 block text-white/85" />
