@@ -205,3 +205,55 @@ export interface ResourceCard {
   isLink: boolean;
   access: 'ok' | 'sign_in' | 'upgrade';
 }
+
+// Phase 4: courses.
+export type CourseProgress = {
+  started: boolean;
+  completedLessonIds: string[];
+  done: number;
+  total: number;
+  percent: number;
+  nextLessonId: string | null;
+  lastLessonId: string | null;
+  quizOpen: boolean;
+  bestScore: number | null;
+  passedAt: string | null;
+  certificateCode: string | null;
+};
+export type CourseCard = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  level: string;
+  pillarIds: string[];
+  accessLevel: 'explorer' | 'member';
+  estimatedMinutes: number;
+  cpdMinutes: number;
+  lessonCount: number;
+  questionCount: number;
+  status: string;
+  access?: 'ok' | 'sign_in' | 'upgrade';
+  progress: CourseProgress | null;
+};
+export type CourseDetail = CourseCard & {
+  description: string;
+  passMark: number;
+  access: 'ok' | 'sign_in' | 'upgrade';
+  lessons: { id: string; title: string; minutes: number; hasVideo: boolean }[];
+};
+export type LessonView = {
+  course: { id: string; slug: string; title: string };
+  lesson: { id: string; title: string; body: string; minutes: number; videoUrl: string | null; videoMb: number | null };
+  index: number;
+  total: number;
+  prevId: string | null;
+  nextId: string | null;
+  done: boolean;
+  hasQuiz: boolean;
+};
+export type QuizView = {
+  course: { id: string; slug: string; title: string; passMark: number };
+  progress: CourseProgress;
+  questions: { id: string; prompt: string; options: string[]; correctIndex?: number; explanation?: string }[];
+};

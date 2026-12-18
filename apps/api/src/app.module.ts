@@ -21,6 +21,7 @@ import { PrivacyModule } from './modules/privacy/privacy.module';
 import { SiteModule } from './modules/site/site.module';
 import { MemberSessionsModule } from './modules/member-sessions/member-sessions.module';
 import { StoriesModule } from './modules/stories/stories.module';
+import { CoursesModule } from './modules/courses/courses.module';
 import { SearchModule } from './modules/search/search.module';
 import { DigestService } from './jobs/digest.service';
 import { SystemController } from './modules/system/system.controller';
@@ -48,6 +49,7 @@ import { SystemController } from './modules/system/system.controller';
     MemberSessionsModule,
     StoriesModule,
     SearchModule,
+    CoursesModule,
   ],
   controllers: [SystemController],
   providers: [{ provide: APP_GUARD, useClass: AuthGuard }, DigestService],

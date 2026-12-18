@@ -401,3 +401,44 @@ export const storyStaffCreateSchema = storyStaffSchema.extend({
   consentConfirmed: z.literal(true, { errorMap: () => ({ message: 'Confirm that you hold the person’s written consent.' }) }),
   consentNote: shortText(500).min(10),
 });
+
+// Phase 4: courses, lessons, quizzes.
+export const COURSE_LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
+export const COURSE_STATUSES = ['draft', 'published', 'retired'] as const;
+/** Lessons stay small so they open quickly on a slow connection. */
+export const LESSON_MAX_CHARS = 50_000;
+
+export const courseSchema = z.object({
+  title: shortText(200).min(3),
+  summary: shortText(500).default(''),
+  description: shortText(8000).default(''),
+  pillarIds: z.array(uuid).max(3).default([]),
+  level: z.enum(COURSE_LEVELS).default('beginner'),
+  accessLevel: z.enum(['explorer', 'member']).default('explorer'),
+  estimatedMinutes: z.number().int().min(5).max(6000).default(30),
+  cpdMinutes: z.number().int().min(0).max(6000).default(0),
+  passMark: z.number().int().min(50).max(100).default(70),
+  status: z.enum(COURSE_STATUSES).default('draft'),
+});
+
+export const lessonSchema = z.object({
+  title: shortText(200).min(2),
+  order: z.number().int().min(0).max(999).default(0),
+  body: z.string().max(LESSON_MAX_CHARS, { message: `Keep a lesson under ${LESSON_MAX_CHARS.toLocaleString('en-GB')} characters so it opens quickly on a slow connection. Split it into two lessons.` }).default(''),
+  minutes: z.number().int().min(1).max(120).default(5),
+  videoUrl: z.string().url().startsWith('https://').optional().nullable().or(z.literal('')),
+  videoMb: z.number().int().min(1).max(2000).optional().nullable(),
+});
+
+export const questionSchema = z
+  .object({
+    prompt: shortText(500).min(5),
+    order: z.number().int().min(0).max(999).default(0),
+    options: z.array(shortText(300).min(1)).min(2).max(6),
+    /** Counted from 1, as staff see the answers listed. */
+    correctAnswer: z.number().int().min(1).max(6),
+    explanation: shortText(1000).default(''),
+  })
+  .refine((q) => q.correctAnswer <= q.options.length, { path: ['correctAnswer'], message: 'The right answer must be one of the answers listed (1 for the first line, 2 for the second, and so on).' });
+
+export const quizAnswersSchema = z.object({ answers: z.array(z.number().int().min(0).max(5)).min(1).max(100) });

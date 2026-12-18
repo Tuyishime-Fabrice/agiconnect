@@ -63,6 +63,8 @@ model User {
   channelConsents   ChannelConsent[]
   preferences       NotificationPreference[]
   seats             OrganisationSeat[]
+  courseEnrolments  CourseEnrolment[]
+  courseAttempts    CourseAttempt[]
 
   @@map("user")
 }
@@ -868,6 +870,7 @@ model Certificate {
   recipientName String
   eventId       String?   @db.Uuid
   circleId      String?   @db.Uuid
+  courseId      String?   @db.Uuid
   cpdMinutes    Int       @default(0)
   issuedAt      DateTime  @default(now())
   revokedAt     DateTime?
@@ -878,6 +881,7 @@ model Certificate {
 
   @@unique([userId, eventId])
   @@unique([userId, circleId])
+  @@unique([userId, courseId])
   @@map("certificate")
 }
 
@@ -1294,4 +1298,99 @@ model Story {
   @@index([status, publishedAt])
   @@index([userId])
   @@map("story")
+}
+
+/// Phase 4: short courses with lessons, a quiz, progress and a certificate on Verify.
+model Course {
+  id               String            @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  slug             String            @unique
+  title            String
+  summary          String            @default("")
+  description      String            @default("")
+  pillarIds        String[]          @db.Uuid
+  level            String            @default("beginner")
+  /// explorer: every signed-in member; member: plans with the library.full entitlement.
+  accessLevel      String            @default("explorer")
+  estimatedMinutes Int               @default(30)
+  cpdMinutes       Int               @default(0)
+  passMark         Int               @default(70)
+  status           String            @default("draft")
+  publishedAt      DateTime?
+  createdBy        String?           @db.Uuid
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  lessons          CourseLesson[]
+  questions        CourseQuestion[]
+  enrolments       CourseEnrolment[]
+  attempts         CourseAttempt[]
+
+  @@index([status, publishedAt])
+  @@map("course")
+}
+
+model CourseLesson {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  courseId  String   @db.Uuid
+  order     Int      @default(0)
+  title     String
+  /// Cleaned HTML, like articles. Kept under 50 KB for low-data reading.
+  body      String   @default("")
+  minutes   Int      @default(5)
+  videoUrl  String?
+  videoMb   Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId, order])
+  @@map("course_lesson")
+}
+
+model CourseQuestion {
+  id           String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  courseId     String   @db.Uuid
+  order        Int      @default(0)
+  prompt       String
+  options      String[]
+  correctIndex Int
+  explanation  String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId, order])
+  @@map("course_question")
+}
+
+model CourseEnrolment {
+  id                 String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  courseId           String    @db.Uuid
+  userId             String    @db.Uuid
+  completedLessonIds String[]  @db.Uuid
+  lastLessonId       String?   @db.Uuid
+  bestScore          Int?
+  passedAt           DateTime?
+  startedAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  course             Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, userId])
+  @@index([userId])
+  @@map("course_enrolment")
+}
+
+model CourseAttempt {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  courseId  String   @db.Uuid
+  userId    String   @db.Uuid
+  answers   Int[]
+  score     Int
+  passed    Boolean
+  createdAt DateTime @default(now())
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([courseId, userId])
+  @@map("course_attempt")
 }

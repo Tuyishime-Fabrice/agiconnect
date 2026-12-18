@@ -61,12 +61,14 @@ export class PrivacyService {
       this.prisma.verificationRequest.findMany({ where: { userId: id }, select: { kind: true, status: true, createdAt: true, decidedAt: true, reason: true } }),
     ]);
     const newsletter = await this.prisma.newsletterSubscriber.findUnique({ where: { email: user.email.toLowerCase() }, select: { email: true, topics: true, status: true, consentText: true, consentAt: true, confirmedAt: true, unsubscribedAt: true, source: true } });
-    const [oneToOneSessions, stories] = await Promise.all([
+    const [oneToOneSessions, stories, courses, quizAttempts] = await Promise.all([
       this.prisma.memberSession.findMany({ where: { userId: id }, select: { kind: true, topic: true, preferredTimes: true, status: true, monthKey: true, scheduledAt: true, staffNote: true, createdAt: true } }),
       this.prisma.story.findMany({ where: { userId: id }, select: { name: true, role: true, outcome: true, quote: true, body: true, status: true, consentAt: true, consentNote: true, consentWithdrawnAt: true, publishedAt: true, createdAt: true } }),
+      this.prisma.courseEnrolment.findMany({ where: { userId: id }, select: { course: { select: { title: true } }, completedLessonIds: true, bestScore: true, passedAt: true, startedAt: true } }),
+      this.prisma.courseAttempt.findMany({ where: { userId: id }, select: { course: { select: { title: true } }, score: true, passed: true, createdAt: true } }),
     ]);
     await this.prisma.dataSubjectRequest.create({ data: { userId: id, type: 'access', status: 'completed', dueAt: new Date(), completedAt: new Date(), outcome: 'Self-service export' } });
-    return { exportedAt: new Date(), user, profile, memberships, payments, receipts, registrations, saved, outcomes, submissions, introsSent, introsReceived, circles, certificates, cpd, points, notifications, preferences, consents, channelConsents, verifications, newsletter, oneToOneSessions, stories };
+    return { exportedAt: new Date(), user, profile, memberships, payments, receipts, registrations, saved, outcomes, submissions, introsSent, introsReceived, circles, certificates, cpd, points, notifications, preferences, consents, channelConsents, verifications, newsletter, oneToOneSessions, stories, courses, quizAttempts };
   }
 
   async consents(auth: AuthContext) {

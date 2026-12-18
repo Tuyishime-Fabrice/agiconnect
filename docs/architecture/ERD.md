@@ -2,7 +2,7 @@
 
 Generated from `apps/api/prisma/schema.prisma` by `python3 tools/erd.py`. Do not edit by hand.
 
-61 tables. Conventions: UUID v7 keys, `createdAt` and `updatedAt` on every table, money as whole RWF integers, timestamps in UTC, deletion by anonymisation. Relationships drawn below are the ones enforced by foreign keys; other `...Id` columns (marked FK) are soft references kept so that modules do not share tables.
+66 tables. Conventions: UUID v7 keys, `createdAt` and `updatedAt` on every table, money as whole RWF integers, timestamps in UTC, deletion by anonymisation. Relationships drawn below are the ones enforced by foreign keys; other `...Id` columns (marked FK) are soft references kept so that modules do not share tables.
 
 ```mermaid
 erDiagram
@@ -591,6 +591,7 @@ erDiagram
         String recipientName
         String eventId FK
         String circleId FK
+        String courseId FK
         Int cpdMinutes
         DateTime issuedAt
         DateTime revokedAt
@@ -899,7 +900,72 @@ erDiagram
         DateTime createdAt
         DateTime updatedAt
     }
+    Course {
+        String id PK
+        String slug UK
+        String title
+        String summary
+        String description
+        String pillarIds
+        String level
+        String accessLevel
+        Int estimatedMinutes
+        Int cpdMinutes
+        Int passMark
+        String status
+        DateTime publishedAt
+        String createdBy
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    CourseLesson {
+        String id PK
+        String courseId FK
+        Int order
+        String title
+        String body
+        Int minutes
+        String videoUrl
+        Int videoMb
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    CourseQuestion {
+        String id PK
+        String courseId FK
+        Int order
+        String prompt
+        String options
+        Int correctIndex
+        String explanation
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    CourseEnrolment {
+        String id PK
+        String courseId FK
+        String userId FK
+        String completedLessonIds
+        String lastLessonId FK
+        Int bestScore
+        DateTime passedAt
+        DateTime startedAt
+        DateTime updatedAt
+    }
+    CourseAttempt {
+        String id PK
+        String courseId FK
+        String userId FK
+        Int answers
+        Int score
+        Boolean passed
+        DateTime createdAt
+    }
     Circle ||--o{ CircleMembership : "circle"
+    Course ||--o{ CourseAttempt : "course"
+    Course ||--o{ CourseEnrolment : "course"
+    Course ||--o{ CourseLesson : "course"
+    Course ||--o{ CourseQuestion : "course"
     Event ||--o{ EventRegistration : "event"
     Event ||--o{ EventSpeaker : "event"
     Opportunity ||--o{ OpportunityOutcome : "opportunity"
@@ -914,6 +980,8 @@ erDiagram
     User ||--o{ ChannelConsent : "user"
     User ||--o{ CircleMembership : "user"
     User ||--o{ ConsentRecord : "user"
+    User ||--o{ CourseAttempt : "user"
+    User ||--o{ CourseEnrolment : "user"
     User ||--o{ CpdEntry : "user"
     User ||--o{ EventRegistration : "user"
     User ||--o{ IntroductionRequest : "recipient"

@@ -7,7 +7,7 @@ import { AnalyticsService } from '../../infra/analytics.service';
 import { ClientIp, Public } from '../../common/decorators';
 import { ZodPipe } from '../../common/zod.pipe';
 
-export const SEARCH_KINDS = ['opportunities', 'events', 'library', 'articles', 'stories'] as const;
+export const SEARCH_KINDS = ['opportunities', 'events', 'courses', 'library', 'articles', 'stories'] as const;
 type Kind = (typeof SEARCH_KINDS)[number];
 
 const searchSchema = z.object({
@@ -75,9 +75,10 @@ export class SearchService {
       status: 'published',
       AND: [{ OR: [{ publishAt: null }, { publishAt: { lte: new Date() } }] }, ...allWords<Prisma.NewsArticleWhereInput>(ws, ['title', 'summary'])],
     };
+    const courseWhere: Prisma.CourseWhereInput = { status: 'published', AND: allWords<Prisma.CourseWhereInput>(ws, ['title', 'summary']) };
     const storyWhere: Prisma.StoryWhereInput = { status: 'published', consentWithdrawnAt: null, AND: allWords<Prisma.StoryWhereInput>(ws, ['name', 'role', 'quote', 'body']) };
 
-    const [opps, oppN, events, evN, lib, libN, arts, artN, stories, storyN] = await Promise.all([
+    const [opps, oppN, events, evN, lib, libN, arts, artN, stories, storyN, courses, courseN] = await Promise.all([
       want('opportunities')
         ? this.prisma.opportunity
             .findMany({ where: oppWhere, orderBy: [{ deadline: { sort: 'asc', nulls: 'last' } }], take, select: { slug: true, title: true, description: true, organisationName: true, type: true, deadline: true } })
@@ -108,11 +109,17 @@ export class SearchService {
             .then((r) => r.map<SearchHit>((s) => ({ kind: 'stories', title: s.name, summary: s.quote, href: `/stories/${s.slug}`, meta: s.outcome, date: s.publishedAt })))
         : none,
       want('stories') ? this.prisma.story.count({ where: storyWhere }) : none0,
+      want('courses')
+        ? this.prisma.course
+            .findMany({ where: courseWhere, orderBy: { publishedAt: 'desc' }, take, select: { slug: true, title: true, summary: true, level: true, publishedAt: true } })
+            .then((r) => r.map<SearchHit>((c) => ({ kind: 'courses', title: c.title, summary: c.summary, href: `/courses/${c.slug}`, meta: c.level, date: c.publishedAt })))
+        : none,
+      want('courses') ? this.prisma.course.count({ where: courseWhere }) : none0,
     ]);
-    const counts = { opportunities: oppN, events: evN, library: libN, articles: artN, stories: storyN };
+    const counts = { opportunities: oppN, events: evN, courses: courseN, library: libN, articles: artN, stories: storyN };
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
     await this.analytics.track('site_search', null, { results: total, kind: q.kind ?? 'all' });
-    return { q: q.q, kind: q.kind ?? null, total, counts, groups: { opportunities: opps, events, library: lib, articles: arts, stories } };
+    return { q: q.q, kind: q.kind ?? null, total, counts, groups: { opportunities: opps, events, courses, library: lib, articles: arts, stories } };
   }
 }
 

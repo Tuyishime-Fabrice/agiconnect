@@ -4,6 +4,7 @@ import { hash } from '@node-rs/argon2';
 import { randomBytes } from 'node:crypto';
 import { encrypt } from '../common/crypto';
 import { config } from '../config';
+import { PILOT_COURSE } from './pilot-course';
 
 const prisma = new PrismaClient();
 
@@ -182,6 +183,22 @@ async function demo() {
   console.log('Demo opportunities, events, resources, a Circle and an organisation created.');
 }
 
+/** Creates the pilot course as a draft once. Staff review and publish it in Admin > Courses; the seed never changes it afterwards. */
+async function pilotCourse() {
+  if (await prisma.course.findUnique({ where: { slug: PILOT_COURSE.slug } })) return;
+  const { lessons, questions, pillarSlug, ...course } = PILOT_COURSE;
+  const pillar = await prisma.pillar.findUnique({ where: { slug: pillarSlug } });
+  await prisma.course.create({
+    data: {
+      ...course,
+      status: 'draft',
+      pillarIds: pillar ? [pillar.id] : [],
+      lessons: { create: lessons.map((l, i) => ({ ...l, order: i + 1 })) },
+      questions: { create: questions.map((q, i) => ({ ...q, order: i + 1 })) },
+    },
+  });
+}
+
 async function completeness() {
   const { profileCompleteness } = await import('@agi/shared');
   for (const p of await prisma.memberProfile.findMany()) {
@@ -192,6 +209,7 @@ async function completeness() {
 async function main() {
   await reference();
   await superAdmin();
+  await pilotCourse();
   if (process.env.SEED_DEMO === 'true') await demo();
   await completeness();
 }

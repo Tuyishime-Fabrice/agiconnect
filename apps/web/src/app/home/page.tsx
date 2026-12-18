@@ -6,6 +6,8 @@ import { Alert, Badge, Card, Deadline, Empty, LinkButton, Section } from '@/comp
 import { PanelHero } from '@/components/page-hero';
 import { Reason } from '@/components/cards';
 import { Icon } from '@/components/icons';
+import { ProgressBar } from '@/components/courses';
+import type { CourseCard } from '@/lib/types';
 import { dateTime, dayBlock, rwf } from '@/lib/format';
 
 export const metadata = { title: 'Home' };
@@ -27,7 +29,9 @@ interface HomeData {
 
 export default async function Home() {
   const me = await requireMember('/home');
-  const [d, sessions] = await Promise.all([api<HomeData>('/home'), apiOrNull<SessionsData>('/me/sessions')]);
+  const [d, sessions, myCourses] = await Promise.all([api<HomeData>('/home'), apiOrNull<SessionsData>('/me/sessions'), apiOrNull<CourseCard[]>('/me/courses')]);
+  // Courses started and not yet passed; the section stays hidden when there are none.
+  const learning = (myCourses ?? []).filter((c) => c.progress && !c.progress.passedAt).slice(0, 3);
   const h = t.member.home;
   const steps = [
     { key: 'profile', done: d.completeness >= 70, link: '/me/profile' },
@@ -100,6 +104,23 @@ export default async function Home() {
               ))}
             </ol>
           </Card>
+        </Section>
+      )}
+
+      {learning.length > 0 && (
+        <Section title={t.learn.dashboard.title} className="mt-6" action={<Link href="/courses">{t.learn.dashboard.browse}</Link>}>
+          <ul className="grid gap-4 md:grid-cols-3">
+            {learning.map((c) => (
+              <Card as="li" key={c.id} className="flex flex-col gap-3">
+                <p className="font-bold text-forest-900">{c.title}</p>
+                <ProgressBar percent={c.progress!.percent} label={t.learn.courses.progress(c.progress!.done, c.progress!.total)} />
+                <LinkButton href={c.progress!.nextLessonId ? `/courses/${c.slug}/lessons/${c.progress!.nextLessonId}` : c.progress!.quizOpen ? `/courses/${c.slug}/quiz` : `/courses/${c.slug}`} className="mt-auto self-start">
+                  {t.learn.dashboard.continue}
+                  <span className="sr-only">: {c.title}</span>
+                </LinkButton>
+              </Card>
+            ))}
+          </ul>
         </Section>
       )}
 

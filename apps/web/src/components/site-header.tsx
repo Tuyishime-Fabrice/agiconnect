@@ -38,6 +38,7 @@ const groups: NavGroup[] = [
   {
     label: t.nav.learn,
     links: [
+      { href: '/courses', label: t.learn.courses.eyebrow },
       { href: '/library', label: pub.library },
       { href: '/circles', label: pub.circles },
       { href: '/mentorship', label: t.community.mentorship.eyebrow },
@@ -267,6 +268,7 @@ export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
       links: [
         ['/partners', t.nav.public.partners],
         ['/news', t.nav.public.insights],
+        ['/courses', t.learn.courses.eyebrow],
         ['/library', t.nav.public.library],
         ['/circles', t.nav.public.circles],
         ['/contact', t.nav.public.contact],

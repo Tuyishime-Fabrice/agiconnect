@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.storyStaffCreateSchema = exports.storyStaffSchema = exports.storySubmitSchema = exports.STORY_STATUSES = exports.STORY_OUTCOMES = exports.sessionUpdateSchema = exports.sessionRequestSchema = exports.SESSION_COUNTED = exports.SESSION_STATUSES = exports.SESSION_KINDS = exports.alertsSchema = exports.faqItemSchema = exports.FAQ_PLACEMENTS = exports.teamMemberSchema = exports.newsletterTokenSchema = exports.newsletterSchema = exports.NEWSLETTER_TOPICS = exports.tierSchema = exports.pillarSchema = exports.announcementSchema = exports.waiverCodeSchema = exports.newsSchema = exports.pageSchema = exports.contactSchema = exports.organisationSchema = exports.circleSchema = exports.introRequestSchema = exports.resourceSchema = exports.feedbackSchema = exports.hackathonSubmissionSchema = exports.eventSchema = exports.reportSchema = exports.outcomeSchema = exports.opportunityEditSchema = exports.OPPORTUNITY_PAY = exports.opportunitySubmitSchema = exports.checkoutSchema = exports.preferencesSchema = exports.privacySchema = exports.profileSchema = exports.onboardingSchema = exports.totpEnableSchema = exports.otpVerifySchema = exports.otpSendSchema = exports.verifyEmailSchema = exports.passwordResetSchema = exports.passwordResetRequestSchema = exports.loginSchema = exports.registerSchema = exports.passwordSchema = void 0;
+exports.quizAnswersSchema = exports.questionSchema = exports.lessonSchema = exports.courseSchema = exports.LESSON_MAX_CHARS = exports.COURSE_STATUSES = exports.COURSE_LEVELS = void 0;
 const zod_1 = require("zod");
 const constants_1 = require("./constants");
 const email = zod_1.z.string().trim().toLowerCase().email().max(254);
@@ -349,4 +350,40 @@ exports.storyStaffCreateSchema = exports.storyStaffSchema.extend({
     consentConfirmed: zod_1.z.literal(true, { errorMap: () => ({ message: 'Confirm that you hold the person’s written consent.' }) }),
     consentNote: shortText(500).min(10),
 });
+// Phase 4: courses, lessons, quizzes.
+exports.COURSE_LEVELS = ['beginner', 'intermediate', 'advanced'];
+exports.COURSE_STATUSES = ['draft', 'published', 'retired'];
+/** Lessons stay small so they open quickly on a slow connection. */
+exports.LESSON_MAX_CHARS = 50_000;
+exports.courseSchema = zod_1.z.object({
+    title: shortText(200).min(3),
+    summary: shortText(500).default(''),
+    description: shortText(8000).default(''),
+    pillarIds: zod_1.z.array(uuid).max(3).default([]),
+    level: zod_1.z.enum(exports.COURSE_LEVELS).default('beginner'),
+    accessLevel: zod_1.z.enum(['explorer', 'member']).default('explorer'),
+    estimatedMinutes: zod_1.z.number().int().min(5).max(6000).default(30),
+    cpdMinutes: zod_1.z.number().int().min(0).max(6000).default(0),
+    passMark: zod_1.z.number().int().min(50).max(100).default(70),
+    status: zod_1.z.enum(exports.COURSE_STATUSES).default('draft'),
+});
+exports.lessonSchema = zod_1.z.object({
+    title: shortText(200).min(2),
+    order: zod_1.z.number().int().min(0).max(999).default(0),
+    body: zod_1.z.string().max(exports.LESSON_MAX_CHARS, { message: `Keep a lesson under ${exports.LESSON_MAX_CHARS.toLocaleString('en-GB')} characters so it opens quickly on a slow connection. Split it into two lessons.` }).default(''),
+    minutes: zod_1.z.number().int().min(1).max(120).default(5),
+    videoUrl: zod_1.z.string().url().startsWith('https://').optional().nullable().or(zod_1.z.literal('')),
+    videoMb: zod_1.z.number().int().min(1).max(2000).optional().nullable(),
+});
+exports.questionSchema = zod_1.z
+    .object({
+    prompt: shortText(500).min(5),
+    order: zod_1.z.number().int().min(0).max(999).default(0),
+    options: zod_1.z.array(shortText(300).min(1)).min(2).max(6),
+    /** Counted from 1, as staff see the answers listed. */
+    correctAnswer: zod_1.z.number().int().min(1).max(6),
+    explanation: shortText(1000).default(''),
+})
+    .refine((q) => q.correctAnswer <= q.options.length, { path: ['correctAnswer'], message: 'The right answer must be one of the answers listed (1 for the first line, 2 for the second, and so on).' });
+exports.quizAnswersSchema = zod_1.z.object({ answers: zod_1.z.array(zod_1.z.number().int().min(0).max(5)).min(1).max(100) });
 //# sourceMappingURL=schemas.js.map

@@ -14,7 +14,7 @@ export const benefits = {
       { key: 'internships', icon: 'briefcase', title: 'Access to paid internship opportunities', body: 'We mark an internship as paid only when the employer has confirmed it.', soon: false },
       { key: 'alerts', icon: 'bell', title: 'Early alerts for your fields', body: 'An email as soon as a listing in your fields is published, before the weekly round-up.', soon: false },
       { key: 'hackathons', icon: 'rocket', title: 'Hackathons with small prizes', body: 'Team challenges on real problems. Members can join every hackathon, including members-only ones. Prizes are announced with each hackathon.', soon: false },
-      { key: 'learning', icon: 'graduation', title: 'The learning platform', body: 'Short courses with quizzes and certificates you can verify. We are building it now.', soon: true },
+      { key: 'learning', icon: 'graduation', title: 'The learning platform', body: 'Short courses with quizzes and certificates you can verify. Some courses are free for everyone; members can take every course.', soon: true },
     ],
   },
   compare: {
@@ -45,6 +45,8 @@ export const benefits = {
     },
     free: 'Free for everyone',
     openHackathons: 'Open hackathons',
+    freeCourses: 'Free courses',
+    allCourses: 'Every course',
     allHackathons: 'All hackathons',
   },
   sessions: {

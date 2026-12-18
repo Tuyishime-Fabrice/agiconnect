@@ -1077,3 +1077,102 @@ export declare const storyStaffCreateSchema: z.ZodObject<{
     featured?: boolean | undefined;
     reviewNote?: string | null | undefined;
 }>;
+export declare const COURSE_LEVELS: readonly ["beginner", "intermediate", "advanced"];
+export declare const COURSE_STATUSES: readonly ["draft", "published", "retired"];
+/** Lessons stay small so they open quickly on a slow connection. */
+export declare const LESSON_MAX_CHARS = 50000;
+export declare const courseSchema: z.ZodObject<{
+    title: z.ZodString;
+    summary: z.ZodDefault<z.ZodString>;
+    description: z.ZodDefault<z.ZodString>;
+    pillarIds: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    level: z.ZodDefault<z.ZodEnum<["beginner", "intermediate", "advanced"]>>;
+    accessLevel: z.ZodDefault<z.ZodEnum<["explorer", "member"]>>;
+    estimatedMinutes: z.ZodDefault<z.ZodNumber>;
+    cpdMinutes: z.ZodDefault<z.ZodNumber>;
+    passMark: z.ZodDefault<z.ZodNumber>;
+    status: z.ZodDefault<z.ZodEnum<["draft", "published", "retired"]>>;
+}, "strip", z.ZodTypeAny, {
+    pillarIds: string[];
+    status: "draft" | "published" | "retired";
+    title: string;
+    level: "beginner" | "intermediate" | "advanced";
+    description: string;
+    summary: string;
+    cpdMinutes: number;
+    accessLevel: "explorer" | "member";
+    estimatedMinutes: number;
+    passMark: number;
+}, {
+    title: string;
+    pillarIds?: string[] | undefined;
+    status?: "draft" | "published" | "retired" | undefined;
+    level?: "beginner" | "intermediate" | "advanced" | undefined;
+    description?: string | undefined;
+    summary?: string | undefined;
+    cpdMinutes?: number | undefined;
+    accessLevel?: "explorer" | "member" | undefined;
+    estimatedMinutes?: number | undefined;
+    passMark?: number | undefined;
+}>;
+export declare const lessonSchema: z.ZodObject<{
+    title: z.ZodString;
+    order: z.ZodDefault<z.ZodNumber>;
+    body: z.ZodDefault<z.ZodString>;
+    minutes: z.ZodDefault<z.ZodNumber>;
+    videoUrl: z.ZodUnion<[z.ZodNullable<z.ZodOptional<z.ZodString>>, z.ZodLiteral<"">]>;
+    videoMb: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+}, "strip", z.ZodTypeAny, {
+    title: string;
+    body: string;
+    order: number;
+    minutes: number;
+    videoUrl?: string | null | undefined;
+    videoMb?: number | null | undefined;
+}, {
+    title: string;
+    videoUrl?: string | null | undefined;
+    body?: string | undefined;
+    order?: number | undefined;
+    minutes?: number | undefined;
+    videoMb?: number | null | undefined;
+}>;
+export declare const questionSchema: z.ZodEffects<z.ZodObject<{
+    prompt: z.ZodString;
+    order: z.ZodDefault<z.ZodNumber>;
+    options: z.ZodArray<z.ZodString, "many">;
+    /** Counted from 1, as staff see the answers listed. */
+    correctAnswer: z.ZodNumber;
+    explanation: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    options: string[];
+    order: number;
+    prompt: string;
+    correctAnswer: number;
+    explanation: string;
+}, {
+    options: string[];
+    prompt: string;
+    correctAnswer: number;
+    order?: number | undefined;
+    explanation?: string | undefined;
+}>, {
+    options: string[];
+    order: number;
+    prompt: string;
+    correctAnswer: number;
+    explanation: string;
+}, {
+    options: string[];
+    prompt: string;
+    correctAnswer: number;
+    order?: number | undefined;
+    explanation?: string | undefined;
+}>;
+export declare const quizAnswersSchema: z.ZodObject<{
+    answers: z.ZodArray<z.ZodNumber, "many">;
+}, "strip", z.ZodTypeAny, {
+    answers: number[];
+}, {
+    answers: number[];
+}>;

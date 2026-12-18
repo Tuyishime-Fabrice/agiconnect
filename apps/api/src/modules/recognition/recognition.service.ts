@@ -50,14 +50,15 @@ export class RecognitionService {
     return this.prisma.pointsLedger.create({ data: { userId, action, points, refType, refId, createdBy, reason } });
   }
 
-  async issueCertificate(userId: string, kind: 'event' | 'circle', title: string, ref: { eventId?: string; circleId?: string }, cpdMinutes: number) {
-    const existing = await this.prisma.certificate.findFirst({ where: { userId, ...(ref.eventId ? { eventId: ref.eventId } : { circleId: ref.circleId }) } });
+  async issueCertificate(userId: string, kind: 'event' | 'circle' | 'course', title: string, ref: { eventId?: string; circleId?: string; courseId?: string }, cpdMinutes: number) {
+    const key = ref.eventId ? { eventId: ref.eventId } : ref.circleId ? { circleId: ref.circleId } : { courseId: ref.courseId };
+    const existing = await this.prisma.certificate.findFirst({ where: { userId, ...key } });
     if (existing) return existing;
     const p = await this.prisma.memberProfile.findUniqueOrThrow({ where: { userId } });
     let code = shortCode();
     while (await this.prisma.certificate.findUnique({ where: { code } })) code = shortCode();
     const c = await this.prisma.certificate.create({
-      data: { code, userId, kind, title, recipientName: `${p.firstName} ${p.lastName}`.trim(), eventId: ref.eventId, circleId: ref.circleId, cpdMinutes },
+      data: { code, userId, kind, title, recipientName: `${p.firstName} ${p.lastName}`.trim(), eventId: ref.eventId, circleId: ref.circleId, courseId: ref.courseId, cpdMinutes },
     });
     await this.notify.notify(userId, { category: 'account', type: 'certificate_ready', title: M.recognition.certificateTitle, body: M.recognition.certificateBody(title), link: '/me/certificates' });
     return c;

@@ -9,10 +9,10 @@ import { Icon } from '@/components/icons';
 import { Tabs, btn } from '@/components/ui';
 
 const s = t.community.search;
-const KINDS = ['opportunities', 'events', 'library', 'articles', 'stories'] as const;
+const KINDS = ['opportunities', 'events', 'courses', 'library', 'articles', 'stories'] as const;
 type Kind = (typeof KINDS)[number];
-const ICON: Record<Kind, string> = { opportunities: 'briefcase', events: 'calendar', library: 'book', articles: 'flag', stories: 'heart' };
-const BROWSE: Record<Kind, string> = { opportunities: '/opportunities', events: '/events', library: '/library', articles: '/news', stories: '/stories' };
+const ICON: Record<Kind, string> = { opportunities: 'briefcase', events: 'calendar', courses: 'graduation', library: 'book', articles: 'flag', stories: 'heart' };
+const BROWSE: Record<Kind, string> = { opportunities: '/opportunities', events: '/events', courses: '/courses', library: '/library', articles: '/news', stories: '/stories' };
 
 interface Hit {
   kind: Kind;
@@ -133,10 +133,6 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
           </ul>
         </nav>
       )}
-      <p className="mt-10 flex items-start gap-2 text-sm text-sage-600">
-        <Icon name="info" size={16} className="mt-0.5 shrink-0" />
-        {s.courses}
-      </p>
     </>
   );
 }

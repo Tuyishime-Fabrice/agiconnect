@@ -13,6 +13,7 @@ export const ADMIN_NAV: { href: string; label: string; perm: string }[] = [
   { href: '/admin/opportunities', label: n.opportunities, perm: 'opportunities.review' },
   { href: '/admin/events', label: n.events, perm: 'events.checkin' },
   { href: '/admin/circles', label: n.circles, perm: 'circles.manage' },
+  { href: '/admin/courses', label: t.learn.admin.nav, perm: 'library.manage' },
   { href: '/admin/library', label: n.library, perm: 'library.manage' },
   { href: '/admin/organisations', label: n.organisations, perm: 'organisations.manage' },
   { href: '/admin/payments', label: n.payments, perm: 'payments.read' },

@@ -26,7 +26,8 @@ interface Tier {
 }
 
 export default async function Membership() {
-  const [tiers, me, faq] = await Promise.all([api<Tier[]>('/tiers'), getMe(), api<FaqEntry[]>('/faq?placement=membership').catch(() => [])]);
+  const [tiers, me, faq, courses] = await Promise.all([api<Tier[]>('/tiers'), getMe(), api<FaqEntry[]>('/faq?placement=membership').catch(() => []), api<unknown[]>('/courses').catch(() => [])]);
+  const coursesLive = courses.length > 0;
   const m = t.pub.membership;
   const h = t.pub.heroes.membership;
   return (
@@ -85,8 +86,8 @@ export default async function Membership() {
           );
         })}
       </ul>
-      <BenefitsSection />
-      <PlanComparison tiers={tiers} signedIn={!!me} currentKey={me?.tierKey} />
+      <BenefitsSection coursesLive={coursesLive} />
+      <PlanComparison tiers={tiers} signedIn={!!me} currentKey={me?.tierKey} coursesLive={coursesLive} />
       <FaqSection items={faq} className="mt-16" />
     </>
   );

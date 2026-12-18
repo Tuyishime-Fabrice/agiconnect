@@ -44,7 +44,7 @@ test.describe('accessibility (WCAG 2.1 AA, automated)', () => {
     await resetLimits(page.context(), baseURL!);
     await scanAll(
       page,
-      ['/', '/about', '/membership', '/join', '/login', '/forgot-password', '/check-email', '/contact', '/events', '/events/webinars', '/events/hackathons', '/mentorship', '/stories', '/search', '/search?q=data', '/opportunities', '/opportunities/remote-jobs', '/opportunities/internships', '/opportunities/scholarships', '/circles', '/library', '/news', '/partners', '/pillars', '/legal/privacy', '/legal/terms', '/verify', '/offline', '/newsletter/confirm?token=x', '/newsletter/unsubscribe?token=x'],
+      ['/', '/about', '/membership', '/join', '/login', '/forgot-password', '/check-email', '/contact', '/events', '/events/webinars', '/events/hackathons', '/mentorship', '/stories', '/search', '/search?q=data', '/opportunities', '/opportunities/remote-jobs', '/opportunities/internships', '/opportunities/scholarships', '/circles', '/courses', '/library', '/news', '/partners', '/pillars', '/legal/privacy', '/legal/terms', '/verify', '/offline', '/newsletter/confirm?token=x', '/newsletter/unsubscribe?token=x'],
       [['/events', '/events/'], ['/events/hackathons', '/events/'], ['/stories', '/stories/'], ['/opportunities', '/opportunities/'], ['/circles', '/circles/'], ['/library', '/library/'], ['/news', '/news/'], ['/pillars', '/pillars/']],
     );
   });
@@ -67,8 +67,8 @@ test.describe('accessibility (WCAG 2.1 AA, automated)', () => {
     await signInStaff(page);
     await scanAll(
       page,
-      ['/admin', '/admin/announcements', '/admin/audit', '/admin/circles', '/admin/content', '/admin/design', '/admin/events', '/admin/imports', '/admin/inbox', '/admin/library', '/admin/members', '/admin/messages', '/admin/moderation', '/admin/opportunities', '/admin/organisations', '/admin/payments', '/admin/payments/reconciliation', '/admin/pillars', '/admin/privacy', '/admin/reports', '/admin/settings', '/admin/sessions', '/admin/stories', '/admin/system', '/admin/tiers', '/admin/verifications'],
-      [['/admin/members', '/admin/members/'], ['/admin/events', '/admin/events/'], ['/admin/opportunities', '/admin/opportunities/'], ['/admin/payments', '/admin/payments/']],
+      ['/admin', '/admin/announcements', '/admin/audit', '/admin/circles', '/admin/content', '/admin/courses', '/admin/design', '/admin/events', '/admin/imports', '/admin/inbox', '/admin/library', '/admin/members', '/admin/messages', '/admin/moderation', '/admin/opportunities', '/admin/organisations', '/admin/payments', '/admin/payments/reconciliation', '/admin/pillars', '/admin/privacy', '/admin/reports', '/admin/settings', '/admin/sessions', '/admin/stories', '/admin/system', '/admin/tiers', '/admin/verifications'],
+      [['/admin/courses', '/admin/courses/'], ['/admin/members', '/admin/members/'], ['/admin/events', '/admin/events/'], ['/admin/opportunities', '/admin/opportunities/'], ['/admin/payments', '/admin/payments/']],
     );
   });
 });

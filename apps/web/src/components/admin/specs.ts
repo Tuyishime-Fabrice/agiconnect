@@ -177,3 +177,35 @@ export const storyFields = (pillars: P, creating: boolean): FieldSpec[] => [
       ] as FieldSpec[])
     : []),
 ];
+
+const c = t.learn.admin.f;
+
+export const courseFields = (pillars: P): FieldSpec[] => [
+  { name: 'title', label: f.title, required: true },
+  { name: 'status', label: f.status, type: 'select', options: opts(c.statuses) },
+  { name: 'level', label: c.level, type: 'select', options: opts(t.learn.courses.levels) },
+  { name: 'accessLevel', label: c.access, type: 'select', options: opts(c.accessOpts) },
+  { name: 'estimatedMinutes', label: c.estimatedMinutes, type: 'number' },
+  { name: 'cpdMinutes', label: c.cpdMinutes, type: 'number' },
+  { name: 'passMark', label: c.passMark, type: 'number', hint: c.passMarkHint },
+  { name: 'pillarIds', label: f.pillars, type: 'multi', options: pillars.map((p) => ({ value: p.id, label: p.name })) },
+  { name: 'summary', label: c.summary, type: 'textarea' },
+  { name: 'description', label: c.description, type: 'textarea', hint: c.descriptionHint },
+];
+
+export const lessonFields: FieldSpec[] = [
+  { name: 'title', label: f.title, required: true },
+  { name: 'order', label: c.order, type: 'number', hint: c.orderHint },
+  { name: 'minutes', label: c.minutes, type: 'number' },
+  { name: 'videoUrl', label: c.videoUrl, type: 'url', nullable: true, hint: c.videoUrlHint },
+  { name: 'videoMb', label: c.videoMb, type: 'number', nullable: true },
+  { name: 'body', label: c.body, type: 'textarea', hint: c.bodyHint },
+];
+
+export const questionFields: FieldSpec[] = [
+  { name: 'prompt', label: c.prompt, required: true },
+  { name: 'order', label: c.order, type: 'number', hint: c.orderHint },
+  { name: 'options', label: c.options, type: 'lines', hint: c.optionsHint },
+  { name: 'correctAnswer', label: c.correctAnswer, type: 'number', required: true, hint: c.correctAnswerHint },
+  { name: 'explanation', label: c.explanation, type: 'textarea', hint: c.explanationHint },
+];
