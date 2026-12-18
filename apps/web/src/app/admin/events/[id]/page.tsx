@@ -84,7 +84,7 @@ export default function AdminEvent({ params }: { params: Promise<{ id: string }>
       </p>
       <AdminHeader title={ev.title} intro={dateTime(ev.startsAt)} actions={<Link href={`/events/${ev.slug}`}>{t.admin.common.view}</Link>} />
       <div className="mb-4 flex flex-wrap gap-2">
-        <Badge tone="navy">{t.labels.contentStatus[ev.status] ?? ev.status}</Badge>
+        <Badge tone="forest">{t.labels.contentStatus[ev.status] ?? ev.status}</Badge>
         {Object.entries(counts).map(([k, v]) => (
           <Badge key={k}>{`${t.labels.regStatus[k] ?? k}: ${v}`}</Badge>
         ))}
@@ -100,7 +100,7 @@ export default function AdminEvent({ params }: { params: Promise<{ id: string }>
               rows={rows}
               rowKey={(r) => r.id}
               columns={[
-                { label: t.admin.members.name, render: (r) => <span><strong>{r.user.profile ? `${r.user.profile.firstName} ${r.user.profile.lastName}` : r.user.email}</strong><span className="block text-xs text-slate-500">{r.user.profile?.organisation}</span></span> },
+                { label: t.admin.members.name, render: (r) => <span><strong>{r.user.profile ? `${r.user.profile.firstName} ${r.user.profile.lastName}` : r.user.email}</strong><span className="block text-xs text-sage-500">{r.user.profile?.organisation}</span></span> },
                 { label: t.admin.common.status, render: (r) => t.labels.regStatus[r.status] ?? r.status },
                 {
                   label: s.checkin,
@@ -118,7 +118,7 @@ export default function AdminEvent({ params }: { params: Promise<{ id: string }>
             <Attendance id={id} onDone={regs.reload} />
           </Card>
           <Card>
-            <p className="mb-2 text-sm text-slate-600">{s.finaliseNote}</p>
+            <p className="mb-2 text-sm text-sage-600">{s.finaliseNote}</p>
             {ev.attendanceFinalisedAt ? <Badge tone="green">{dateTime(ev.attendanceFinalisedAt)}</Badge> : <ActionButton label={s.finalise} variant="primary" onClick={() => call('POST', `/admin/events/${id}/finalise`).then(() => Promise.all([reload(), regs.reload()]))} />}
           </Card>
           <Card>

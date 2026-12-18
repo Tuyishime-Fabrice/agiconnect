@@ -21,7 +21,7 @@ export default function Moderation() {
         rowKey={(r) => r.id}
         columns={[
           { label: t.admin.audit.entity, render: (r) => { const href = targetLink(r); return href ? <Link href={href}>{r.targetType}</Link> : r.targetType; } },
-          { label: t.admin.common.reason, render: (r) => <span><strong>{r.reason}</strong>{r.details && <span className="block text-slate-600">{r.details}</span>}</span> },
+          { label: t.admin.common.reason, render: (r) => <span><strong>{r.reason}</strong>{r.details && <span className="block text-sage-600">{r.details}</span>}</span> },
           { label: t.admin.audit.when, render: (r) => dateTime(r.createdAt), className: 'whitespace-nowrap' },
           {
             label: t.admin.common.actions,

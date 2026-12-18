@@ -14,7 +14,7 @@ export default async function Security({ searchParams }: { searchParams: Promise
   const sessions = await api<{ id: string; userAgent: string | null; lastSeenAt: string; current: boolean }[]>('/auth/sessions');
   const s = t.member.security;
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <PageHeader title={s.title} />
       {mfa && (
         <div className="mb-4">

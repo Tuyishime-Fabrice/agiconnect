@@ -64,7 +64,7 @@ export function Picture({
   );
 }
 
-/** Section heading in display type with an optional gold highlight on part of it. */
+/** Section heading in display type with an optional terracotta highlight on part of it. */
 export function DisplayHeading({
   as: As = 'h2',
   before,
@@ -94,14 +94,14 @@ export function DisplayHeading({
   );
 }
 
-/** Brand accent for each pillar: blue, teal and green are small accents, gold is the brand colour. */
+/** Accent for each pillar, from the Forest and Terracotta palette (no blue, navy or gold). */
 export const pillarAccent: Record<string, string> = {
   'finance-banking': 'var(--color-green-500)',
-  'data-science-ai': 'var(--color-blue-500)',
-  'entrepreneurship-innovation': 'var(--color-gold-500)',
-  'leadership-professional-excellence': 'var(--color-teal-500)',
-  opportunities: 'var(--color-green-500)',
-  'knowledge-research': 'var(--color-blue-500)',
+  'data-science-ai': 'var(--color-forest-500)',
+  'entrepreneurship-innovation': 'var(--color-terracotta-700)',
+  'leadership-professional-excellence': 'var(--color-sage-500)',
+  opportunities: 'var(--color-green-700)',
+  'knowledge-research': 'var(--color-terracotta-800)',
 };
 
 /** Pillars that have a photo in public/img/pillars (tools/images/process.py). A new pillar falls back to its icon. */

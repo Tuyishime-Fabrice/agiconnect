@@ -88,9 +88,9 @@ export function DeleteAccount() {
   const { busy, error, run } = useSubmit();
   const [confirm, setConfirm] = useState('');
   return (
-    <Card className="border-terracotta-200">
-      <h2 className="display text-lg text-terracotta-800">{s.deleteTitle}</h2>
-      <p className="mb-3 text-sm text-slate-600">{s.deleteBody}</p>
+    <Card className="border-red-200">
+      <h2 className="display text-lg text-red-800">{s.deleteTitle}</h2>
+      <p className="mb-3 text-sm text-sage-600">{s.deleteBody}</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();

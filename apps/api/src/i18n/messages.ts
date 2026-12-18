@@ -6,6 +6,7 @@ import { events } from './en/events';
 import { opportunities } from './en/opportunities';
 import { library, people, circles } from './en/community';
 import { documents } from './en/documents';
+import { site } from './en/site';
 
 /** All server-side strings, keyed by area. Locale switching arrives with French and Kinyarwanda in R2. */
-export const M = { auth, profile, payments, membership, recognition, events, opportunities, library, people, circles, documents };
+export const M = { auth, profile, payments, membership, recognition, events, opportunities, library, people, circles, documents, site };

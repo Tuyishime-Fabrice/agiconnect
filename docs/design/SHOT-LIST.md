@@ -9,11 +9,11 @@ Tool: Canva AI image generation (through the Canva connector), then Canva backgr
 - Realistic photography of Rwandan and other African professionals in Kigali offices, banks, campuses and co-working spaces.
 - Soft, even daylight from the left, warm but neutral grading, sharp focus on the face.
 - Cut-outs: full canvas 1320 x 1760 (3:4), the person framed from the head to the upper thighs, feet out of frame, same scale and position in every pose so they line up when cross-faded.
-- Supporting photos: 1600 x 1200, toned navy duotone by the script (near-black navy to warm white).
+- Supporting photos: 1600 x 1200, toned as a forest duotone by the script (deep forest to warm cream). Re-graded for the Forest and Terracotta palette with `tools/images/regrade.py`.
 
 ## Scroll story: one consistent person
 
-One woman, mid thirties, short natural hair, navy suit, white open-collar shirt. The first image was used as the reference for every later pose (`imageReferences`), so face, hair and clothes match.
+One woman, mid thirties, short natural hair, suit (generated navy, re-graded to dark green in December 2026), white open-collar shirt. The first image was used as the reference for every later pose (`imageReferences`), so face, hair and clothes match.
 
 | File | Pose | Prop | Used for | Alt text (in `i18n/en/public.ts`) |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ One woman, mid thirties, short natural hair, navy suit, white open-collar shirt.
 |---|---|---|
 | `closing` | A smiling young man in a teal polo shirt, pointing towards the Join free button on his right | closingAlt |
 
-## Pillars (navy duotone)
+## Pillars (forest duotone)
 
 | File | Scene |
 |---|---|

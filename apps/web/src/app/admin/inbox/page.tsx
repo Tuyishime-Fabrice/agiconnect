@@ -19,7 +19,7 @@ export default function Inbox() {
       <AdminHeader title={s.title} />
       <div className="mb-3 flex flex-wrap gap-2">
         {['new', 'replied', 'closed'].map((x) => (
-          <button key={x} type="button" onClick={() => setStatus(x)} aria-pressed={status === x} className={`rounded-full border px-3 py-1 text-sm font-semibold ${status === x ? 'border-navy-500 bg-navy-500 text-white' : 'border-slate-200 bg-white'}`}>
+          <button key={x} type="button" onClick={() => setStatus(x)} aria-pressed={status === x} className={`rounded-full border px-3 py-1 text-sm font-semibold ${status === x ? 'border-forest-500 bg-forest-500 text-white' : 'border-sage-200 bg-white'}`}>
             {t.labels.requestStatus[x]}
           </button>
         ))}
@@ -27,7 +27,7 @@ export default function Inbox() {
       {!data ? (
         <Loading error={error} />
       ) : !data.length ? (
-        <p className="text-sm text-slate-600">{t.admin.common.empty}</p>
+        <p className="text-sm text-sage-600">{t.admin.common.empty}</p>
       ) : (
         <ul className="grid gap-3">
           {data.map((m) => (
@@ -37,7 +37,7 @@ export default function Inbox() {
                   <strong>{m.subject}</strong>
                   <Badge>{t.labels.requestStatus[m.status] ?? m.status}</Badge>
                 </div>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-sage-600">
                   {`${m.name} · `}
                   <a href={`mailto:${m.email}`}>{m.email}</a>
                   {` · ${dateTime(m.createdAt)}`}

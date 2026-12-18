@@ -41,21 +41,21 @@ export function HeroStory({ facts, lowData }: { facts: Facts; lowData: boolean }
         {/* Hero text */}
         <div className="story-hero">
           <div className="story-head">
-            <p className="eyebrow enter text-teal-700" style={{ '--i': 0 } as CSSProperties}>
+            <p className="eyebrow enter text-green-700" style={{ '--i': 0 } as CSSProperties}>
               {t.common.tagline}
             </p>
-            <h1 id="hero-title" className="display enter mt-3 text-navy-900" style={{ '--i': 1 } as CSSProperties}>
+            <h1 id="hero-title" className="display enter mt-3 text-forest-900" style={{ '--i': 1 } as CSSProperties}>
               {h.heroTitleBefore} <span className="hl">{h.heroTitleHighlight}</span>
             </h1>
           </div>
           <div className="story-lead enter" style={{ '--i': 2 } as CSSProperties}>
-            <p className="text-base leading-relaxed text-slate-700 lg:text-[15px]">{h.heroBody}</p>
+            <p className="text-base leading-relaxed text-sage-700 lg:text-[15px]">{h.heroBody}</p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/join" className="btn-pill btn-gold">
+              <Link href="/join" className="btn-pill btn-primary on-light">
                 {h.ctaJoin}
                 <Icon name="chevron" size={18} />
               </Link>
-              <Link href="/membership" className="btn-pill btn-outline-navy">
+              <Link href="/membership" className="btn-pill btn-outline-forest">
                 {h.ctaMembership}
               </Link>
             </div>
@@ -65,12 +65,12 @@ export function HeroStory({ facts, lowData }: { facts: Facts; lowData: boolean }
               <Icon name="shield" size={20} />
             </span>
             <span>
-              <span className="block font-bold leading-snug text-navy-900">{h.heroChip}</span>
-              <span className="block text-sm text-slate-600">{h.heroChipBody}</span>
+              <span className="block font-bold leading-snug text-forest-900">{h.heroChip}</span>
+              <span className="block text-sm text-sage-600">{h.heroChipBody}</span>
             </span>
           </div>
-          <Asterisk className="story-asterisk text-gold-500" />
-          <Star className="story-star text-navy-500" />
+          <Asterisk className="story-asterisk text-terracotta-500" />
+          <Star className="story-star text-forest-500" />
         </div>
 
         {/* The professional, in front of the arch */}
@@ -106,7 +106,7 @@ export function HeroStory({ facts, lowData }: { facts: Facts; lowData: boolean }
             ).map(([k, n]) => (
               <div key={k} className="story-fact">
                 <dt className="order-2 text-[11px] leading-tight text-white/75 sm:text-xs">{h.facts[k]}</dt>
-                <dd className="font-display tabular order-1 text-xl font-extrabold text-gold-400 sm:text-2xl" data-count={n}>
+                <dd className="font-display tabular order-1 text-xl font-extrabold text-terracotta-400 sm:text-2xl" data-count={n}>
                   {n.toLocaleString('en-US')}
                 </dd>
               </div>
@@ -130,15 +130,15 @@ export function HeroStory({ facts, lowData }: { facts: Facts; lowData: boolean }
                 )}
                 <div className="story-panel-body">
                   <p className="flex items-center gap-3 text-sm">
-                    <span className="font-display text-gold-400" aria-hidden="true">
+                    <span className="font-display text-terracotta-400" aria-hidden="true">
                       {String(i + 1).padStart(2, '0')}
                     </span>
                     <span className="sr-only">{h.storyStep(i + 1, panels.length)}</span>
-                    {p.members && <span className="rounded-full border border-gold-500/40 px-2 py-0.5 text-xs font-semibold text-gold-300">{h.membersTag}</span>}
+                    {p.members && <span className="rounded-full border border-terracotta-500/40 px-2 py-0.5 text-xs font-semibold text-terracotta-300">{h.membersTag}</span>}
                   </p>
                   <h3 className="font-display mt-2 text-xl font-extrabold text-white sm:text-2xl lg:text-3xl">{p.title}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-white/80 sm:text-base">{p.body}</p>
-                  <Link href={p.href} className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-gold-300 no-underline hover:text-gold-200 hover:no-underline">
+                  <Link href={p.href} className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-terracotta-300 no-underline hover:text-terracotta-200 hover:no-underline">
                     {p.cta}
                     <Icon name="chevron" size={18} />
                   </Link>

@@ -36,12 +36,12 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
           <Avatar name={p.name} url={p.photoUrl} size={72} />
           <div>
             <h1 className="display text-2xl">{p.name}</h1>
-            <p className="text-slate-600">{[p.headline ?? p.jobTitle, p.organisation].filter(Boolean).join(', ')}</p>
-            <p className="text-sm text-slate-500">{[p.city, p.country].filter(Boolean).join(', ')}</p>
+            <p className="text-sage-600">{[p.headline ?? p.jobTitle, p.organisation].filter(Boolean).join(', ')}</p>
+            <p className="text-sm text-sage-500">{[p.city, p.country].filter(Boolean).join(', ')}</p>
           </div>
         </div>
         <div className="mt-3 flex flex-wrap gap-1">
-          {p.mentor && <Badge tone="navy">{s.mentor}</Badge>}
+          {p.mentor && <Badge tone="forest">{s.mentor}</Badge>}
           {p.openToIntros && <Badge tone="green">{s.open}</Badge>}
         </div>
         <div className="mt-3">

@@ -14,23 +14,23 @@ export default async function Privacy() {
   ]);
   const s = t.member.privacy;
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <PageHeader title={s.title} />
       <PrivacyForm p={p} />
       <Card className="mb-6">
         <h2 className="display text-lg">{s.exportTitle}</h2>
-        <p className="mb-3 text-sm text-slate-600">{s.exportBody}</p>
+        <p className="mb-3 text-sm text-sage-600">{s.exportBody}</p>
         <a href="/api/me/data-export" className={btn('secondary')}>
           {s.export}
         </a>
       </Card>
       <Section title={s.consentsTitle}>
-        <ul className="divide-y divide-navy-100/70 rounded-3xl border border-navy-100/70 bg-white text-sm">
+        <ul className="divide-y divide-forest-100/70 rounded-3xl border border-forest-100/70 bg-white text-sm">
           {[...c.consents.map((x) => ({ k: x.id, label: x.purpose, granted: x.granted, at: x.createdAt })), ...c.channels.map((x, i) => ({ k: `ch${i}`, label: t.labels.channel[x.channel] ?? x.channel, granted: x.granted, at: x.createdAt }))].map((x) => (
             <li key={x.k} className="flex gap-2 p-3">
               <span className="flex-1">{x.label}</span>
-              <span className={x.granted ? 'font-semibold text-green-700' : 'text-slate-500'}>{x.granted ? t.common.yes : t.common.no}</span>
-              <span className="text-slate-500">{date(x.at)}</span>
+              <span className={x.granted ? 'font-semibold text-green-700' : 'text-sage-500'}>{x.granted ? t.common.yes : t.common.no}</span>
+              <span className="text-sage-500">{date(x.at)}</span>
             </li>
           ))}
         </ul>

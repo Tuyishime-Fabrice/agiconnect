@@ -124,8 +124,8 @@ export class NotificationService {
   }
 
   /** Sends to an address that has no account (contact form replies, alerts). */
-  async emailAddress(to: string, subject: string, text: string, template = 'direct') {
-    await this.enqueue({ userId: null, channel: 'email', template, category: 'account', toAddress: to, subject, body: text, urgent: true });
+  async emailAddress(to: string, subject: string, text: string, template = 'direct', headers?: Record<string, string>) {
+    await this.enqueue({ userId: null, channel: 'email', template, category: 'account', toAddress: to, subject, body: text, urgent: true, headers });
   }
 
   private async enqueue(m: {
@@ -140,6 +140,7 @@ export class NotificationService {
     scheduledFor?: Date;
     pricingCategory?: string;
     dedupeKey?: string;
+    headers?: Record<string, string>;
   }) {
     try {
       await this.prisma.outboundMessage.create({ data: { ...m, scheduledFor: m.scheduledFor ?? new Date() } });
@@ -177,7 +178,7 @@ export class NotificationService {
       let r;
       let costMicroUsd = 0;
       let costRwf = 0;
-      if (m.channel === 'email') r = await this.email.send(m.toAddress, m.subject ?? 'AGI Community', m.body);
+      if (m.channel === 'email') r = await this.email.send(m.toAddress, m.subject ?? 'AGI Community', m.body, undefined, (m.headers as Record<string, string> | null) ?? undefined);
       else if (m.channel === 'sms') {
         r = await this.sms.send(m.toAddress, m.body);
         costRwf = smsCost;

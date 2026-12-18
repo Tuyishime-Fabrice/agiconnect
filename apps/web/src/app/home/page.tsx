@@ -41,9 +41,9 @@ export default async function Home() {
         highlight={d.firstName}
         actions={
           !d.isPaid ? (
-            <LinkButton href="/membership">{h.upgrade}</LinkButton>
+            <LinkButton href="/membership" variant="accent">{h.upgrade}</LinkButton>
           ) : (
-            <LinkButton href="/opportunities">{t.nav.member.opportunities}</LinkButton>
+            <LinkButton href="/opportunities" variant="accent">{t.nav.member.opportunities}</LinkButton>
           )
         }
       />
@@ -75,16 +75,16 @@ export default async function Home() {
         <Section title={h.firstSteps} className="mt-6">
           <Card>
             <p id="completeness-label" className="mb-2 text-sm font-semibold">{h.completeness(d.completeness)}</p>
-            <div className="mb-5 h-3 rounded-full bg-navy-50" role="progressbar" aria-labelledby="completeness-label" aria-valuenow={d.completeness} aria-valuemin={0} aria-valuemax={100}>
-              <div className="h-3 rounded-full bg-gold-500" style={{ width: `${d.completeness}%` }} />
+            <div className="mb-5 h-3 rounded-full bg-forest-50" role="progressbar" aria-labelledby="completeness-label" aria-valuenow={d.completeness} aria-valuemin={0} aria-valuemax={100}>
+              <div className="h-3 rounded-full bg-terracotta-500" style={{ width: `${d.completeness}%` }} />
             </div>
             <ol className="space-y-2">
               {steps.map((s, i) => (
                 <li key={s.key}>
-                  <Link href={s.link} className="flex min-h-12 items-center gap-3 rounded-2xl border border-navy-100 px-3 font-semibold text-navy-500 no-underline transition-colors hover:border-navy-300 hover:no-underline">
-                    <span className="inline-flex size-8 items-center justify-center rounded-full bg-navy-500 text-sm font-bold text-gold-300">{s.done ? <Icon name="check" size={16} /> : i + 1}</span>
+                  <Link href={s.link} className="flex min-h-12 items-center gap-3 rounded-2xl border border-forest-100 px-3 font-semibold text-forest-500 no-underline transition-colors hover:border-forest-300 hover:no-underline">
+                    <span className="inline-flex size-8 items-center justify-center rounded-full bg-forest-500 text-sm font-bold text-terracotta-300">{s.done ? <Icon name="check" size={16} /> : i + 1}</span>
                     {h.steps[s.key]}
-                    <Icon name="chevron" size={18} className="ml-auto text-slate-400" />
+                    <Icon name="chevron" size={18} className="ml-auto text-sage-500" />
                   </Link>
                 </li>
               ))}
@@ -98,11 +98,11 @@ export default async function Home() {
           <ul className="grid gap-4 md:grid-cols-3" data-stagger>
             {d.opportunities.map((o) => (
               <Card as="li" key={o.id} className="lift relative flex flex-col gap-2">
-                <Badge tone="blue">{t.labels.opportunityType[o.type] ?? o.type}</Badge>
-                <Link href={`/opportunities/${o.slug}`} className="font-bold text-navy-500 after:absolute after:inset-0 after:content-['']">
+                <Badge tone="green">{t.labels.opportunityType[o.type] ?? o.type}</Badge>
+                <Link href={`/opportunities/${o.slug}`} className="font-bold text-forest-500 after:absolute after:inset-0 after:content-['']">
                   {o.title}
                 </Link>
-                <p className="text-sm text-slate-600">{o.organisationName}</p>
+                <p className="text-sm text-sage-600">{o.organisationName}</p>
                 <Deadline deadline={o.deadline} rolling={o.rolling} />
                 <Reason text={o.reason} />
               </Card>
@@ -119,13 +119,13 @@ export default async function Home() {
             {d.events.map((e) => (
               <Card as="li" key={e.id} className="lift relative flex flex-col gap-2">
                 <span className="flex items-center gap-3">
-                  <span className="flex w-12 shrink-0 flex-col items-center rounded-2xl bg-gold-500 py-1.5 text-navy-900" aria-hidden="true">
+                  <span className="flex w-12 shrink-0 flex-col items-center rounded-2xl bg-terracotta-500 py-1.5 text-forest-900" aria-hidden="true">
                     <span className="display text-lg leading-none">{dayBlock(e.startsAt).day}</span>
                     <span className="text-[11px] font-bold uppercase">{dayBlock(e.startsAt).month}</span>
                   </span>
-                  <Badge tone="teal">{t.labels.eventType[e.type] ?? e.type}</Badge>
+                  <Badge tone="green">{t.labels.eventType[e.type] ?? e.type}</Badge>
                 </span>
-                <Link href={`/events/${e.slug}`} className="font-bold text-navy-500 after:absolute after:inset-0 after:content-['']">
+                <Link href={`/events/${e.slug}`} className="font-bold text-forest-500 after:absolute after:inset-0 after:content-['']">
                   {e.title}
                 </Link>
                 <p className="text-sm">
@@ -145,7 +145,7 @@ export default async function Home() {
           <ul className="grid gap-4 md:grid-cols-3">
             {d.circles.map((c) => (
               <Card as="li" key={c.slug}>
-                <Link href={`/circles/${c.slug}`} className="font-bold text-navy-500">
+                <Link href={`/circles/${c.slug}`} className="font-bold text-forest-500">
                   {c.title}
                 </Link>
                 {c.reason && <Reason text={c.reason} />}
@@ -157,14 +157,14 @@ export default async function Home() {
 
       {d.resources.length > 0 && (
         <Section title={h.resourcesTitle} action={<Link href="/library">{t.common.seeAll}</Link>}>
-          <ul className="divide-y divide-navy-100/70 overflow-hidden rounded-3xl border border-navy-100/70 bg-white">
+          <ul className="divide-y divide-forest-100/70 overflow-hidden rounded-3xl border border-forest-100/70 bg-white">
             {d.resources.map((r) => (
               <li key={r.slug} className="flex items-center gap-3 p-4">
-                <Icon name="book" className="text-teal-600" />
+                <Icon name="book" className="text-green-600" />
                 <Link href={`/library/${r.slug}`} className="font-semibold">
                   {r.title}
                 </Link>
-                <span className="ml-auto text-xs text-slate-500">{t.labels.resourceType[r.type]}</span>
+                <span className="ml-auto text-xs text-sage-500">{t.labels.resourceType[r.type]}</span>
               </li>
             ))}
           </ul>

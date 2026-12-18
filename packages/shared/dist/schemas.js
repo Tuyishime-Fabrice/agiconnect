@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.tierSchema = exports.pillarSchema = exports.announcementSchema = exports.waiverCodeSchema = exports.newsSchema = exports.pageSchema = exports.contactSchema = exports.organisationSchema = exports.circleSchema = exports.introRequestSchema = exports.resourceSchema = exports.feedbackSchema = exports.eventSchema = exports.reportSchema = exports.outcomeSchema = exports.opportunitySubmitSchema = exports.checkoutSchema = exports.preferencesSchema = exports.privacySchema = exports.profileSchema = exports.onboardingSchema = exports.totpEnableSchema = exports.otpVerifySchema = exports.otpSendSchema = exports.verifyEmailSchema = exports.passwordResetSchema = exports.passwordResetRequestSchema = exports.loginSchema = exports.registerSchema = exports.passwordSchema = void 0;
+exports.faqItemSchema = exports.FAQ_PLACEMENTS = exports.teamMemberSchema = exports.newsletterTokenSchema = exports.newsletterSchema = exports.NEWSLETTER_TOPICS = exports.tierSchema = exports.pillarSchema = exports.announcementSchema = exports.waiverCodeSchema = exports.newsSchema = exports.pageSchema = exports.contactSchema = exports.organisationSchema = exports.circleSchema = exports.introRequestSchema = exports.resourceSchema = exports.feedbackSchema = exports.eventSchema = exports.reportSchema = exports.outcomeSchema = exports.opportunitySubmitSchema = exports.checkoutSchema = exports.preferencesSchema = exports.privacySchema = exports.profileSchema = exports.onboardingSchema = exports.totpEnableSchema = exports.otpVerifySchema = exports.otpSendSchema = exports.verifyEmailSchema = exports.passwordResetSchema = exports.passwordResetRequestSchema = exports.loginSchema = exports.registerSchema = exports.passwordSchema = void 0;
 const zod_1 = require("zod");
 const constants_1 = require("./constants");
 const email = zod_1.z.string().trim().toLowerCase().email().max(254);
@@ -244,5 +244,31 @@ exports.tierSchema = zod_1.z.object({
     active: zod_1.z.boolean().default(true),
     selfCheckout: zod_1.z.boolean().default(true),
     order: zod_1.z.number().int().default(0),
+});
+// ---------------------------------------------------------------- site content (Phase 1)
+/** Newsletter topics a visitor can choose. Labels live in the web locale files. */
+exports.NEWSLETTER_TOPICS = ['jobs', 'webinars', 'hackathons', 'courses'];
+exports.newsletterSchema = zod_1.z.object({
+    email,
+    topics: zod_1.z.array(zod_1.z.enum(exports.NEWSLETTER_TOPICS)).min(1).max(exports.NEWSLETTER_TOPICS.length),
+    consent: zod_1.z.literal(true),
+    source: zod_1.z.enum(['home', 'footer']).default('home'),
+    website: zod_1.z.string().max(0).optional(), // honeypot: must stay empty
+});
+exports.newsletterTokenSchema = zod_1.z.object({ token: zod_1.z.string().min(20).max(200) });
+exports.teamMemberSchema = zod_1.z.object({
+    name: shortText(120).min(2),
+    role: shortText(160).min(2),
+    bio: zod_1.z.string().trim().max(600).default(''),
+    order: zod_1.z.coerce.number().int().min(0).max(999).default(0),
+    published: zod_1.z.boolean().default(false),
+});
+exports.FAQ_PLACEMENTS = ['home', 'membership'];
+exports.faqItemSchema = zod_1.z.object({
+    question: shortText(200).min(3),
+    answer: zod_1.z.string().trim().min(3).max(2000),
+    placements: zod_1.z.array(zod_1.z.enum(exports.FAQ_PLACEMENTS)).default([]),
+    order: zod_1.z.coerce.number().int().min(0).max(999).default(0),
+    published: zod_1.z.boolean().default(true),
 });
 //# sourceMappingURL=schemas.js.map

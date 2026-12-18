@@ -11,7 +11,7 @@ export default async function MyCircles() {
   const list = await api<{ id: string; status: string; circle: { id: string; slug: string; title: string; status: string; startsOn: string | null; endsOn: string | null } }[]>('/me/circles');
   const s = t.member.circles;
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <PageHeader title={s.title} />
       {list.length ? (
         <ul className="space-y-3">
@@ -23,7 +23,7 @@ export default async function MyCircles() {
                 </Link>
                 <Badge tone={m.status === 'completed' || m.status === 'active' ? 'green' : 'neutral'}>{t.labels.circleStatus[m.status] ?? m.status}</Badge>
               </div>
-              <p className="text-sm text-slate-600">{m.circle.startsOn && date(m.circle.startsOn)}</p>
+              <p className="text-sm text-sage-600">{m.circle.startsOn && date(m.circle.startsOn)}</p>
             </Card>
           ))}
         </ul>

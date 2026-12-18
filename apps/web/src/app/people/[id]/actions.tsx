@@ -62,7 +62,7 @@ export function PersonActions({ id, open, pending, canRequest }: { id: string; o
           </Button>
         </form>
       )}
-      <div className="flex gap-2 border-t border-navy-100/70 pt-3">
+      <div className="flex gap-2 border-t border-forest-100/70 pt-3">
         <Button
           variant="ghost"
           busy={other.busy}

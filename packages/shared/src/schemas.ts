@@ -279,3 +279,36 @@ export const tierSchema = z.object({
   selfCheckout: z.boolean().default(true),
   order: z.number().int().default(0),
 });
+
+// ---------------------------------------------------------------- site content (Phase 1)
+
+/** Newsletter topics a visitor can choose. Labels live in the web locale files. */
+export const NEWSLETTER_TOPICS = ['jobs', 'webinars', 'hackathons', 'courses'] as const;
+export type NewsletterTopic = (typeof NEWSLETTER_TOPICS)[number];
+
+export const newsletterSchema = z.object({
+  email,
+  topics: z.array(z.enum(NEWSLETTER_TOPICS)).min(1).max(NEWSLETTER_TOPICS.length),
+  consent: z.literal(true),
+  source: z.enum(['home', 'footer']).default('home'),
+  website: z.string().max(0).optional(), // honeypot: must stay empty
+});
+
+export const newsletterTokenSchema = z.object({ token: z.string().min(20).max(200) });
+
+export const teamMemberSchema = z.object({
+  name: shortText(120).min(2),
+  role: shortText(160).min(2),
+  bio: z.string().trim().max(600).default(''),
+  order: z.coerce.number().int().min(0).max(999).default(0),
+  published: z.boolean().default(false),
+});
+
+export const FAQ_PLACEMENTS = ['home', 'membership'] as const;
+export const faqItemSchema = z.object({
+  question: shortText(200).min(3),
+  answer: z.string().trim().min(3).max(2000),
+  placements: z.array(z.enum(FAQ_PLACEMENTS)).default([]),
+  order: z.coerce.number().int().min(0).max(999).default(0),
+  published: z.boolean().default(true),
+});

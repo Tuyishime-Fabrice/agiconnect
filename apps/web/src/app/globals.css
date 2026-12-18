@@ -5,84 +5,64 @@
   --font-sans: var(--font-montserrat), system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Ubuntu, sans-serif;
   /* Heavy, extra-wide display type for headings (Unbounded, self-hosted in src/fonts). */
   --font-display: var(--font-unbounded), 'Arial Black', system-ui, sans-serif;
-  --color-surface: #F6F3EC;
-  /* Warm off-white for light sections, and the near-black navy that replaces black in dark sections. */
-  --color-paper: #F6F3EC;
-  --color-ink: #0B111F;
+  --color-surface: #FAF6F0;
+  /* Cream for light sections; forest for dark sections, headings and main text. */
+  --color-paper: #FAF6F0;
+  --color-ink: #0F2E25;
   /* Shapes: big curved section edges, rounded cards, pill controls. */
   --radius-card: 1.5rem;
   --radius-section: 2.5rem;
   --radius-section-lg: 4.5rem;
-  --color-navy-50: #F1F2F3;
-  --color-navy-100: #DEE0E4;
-  --color-navy-200: #BEC1C9;
-  --color-navy-300: #969BA8;
-  --color-navy-400: #5C6478;
-  --color-navy-500: #16213E;
-  --color-navy-600: #131C35;
-  --color-navy-700: #0F162A;
-  --color-navy-800: #0B111F;
-  --color-navy-900: #070B15;
-  --color-blue-50: #F0F6FB;
-  --color-blue-100: #DDEBF6;
-  --color-blue-200: #BAD6ED;
-  --color-blue-300: #91BEE1;
-  --color-blue-400: #549AD1;
-  --color-blue-500: #0A6EBD;
-  --color-blue-600: #095EA1;
-  --color-blue-700: #074B81;
-  --color-blue-800: #05375F;
-  --color-blue-900: #032540;
-  --color-teal-50: #F1F7F8;
-  --color-teal-100: #DEEDEF;
-  --color-teal-200: #BDDADE;
-  --color-teal-300: #94C4CA;
-  --color-teal-400: #59A3AD;
-  --color-teal-500: #127C8A;
-  --color-teal-600: #0F6975;
-  --color-teal-700: #0C545E;
-  --color-teal-800: #093E45;
-  --color-teal-900: #062A2F;
-  --color-green-50: #F2F7F5;
-  --color-green-100: #E0EDE8;
-  --color-green-200: #C0DBD1;
-  --color-green-300: #9AC5B6;
-  --color-green-400: #62A58D;
+  --color-forest-50: #EEF3F1;
+  --color-forest-100: #DAE5E1;
+  --color-forest-200: #B6CBC4;
+  --color-forest-300: #8BA89F;
+  --color-forest-400: #4C6B62;
+  --color-forest-500: #0F2E25;
+  --color-forest-600: #0D2820;
+  --color-forest-700: #0B221B;
+  --color-forest-800: #081A15;
+  --color-forest-900: #05110D;
+  --color-green-50: #EEF6F2;
+  --color-green-100: #D9ECE3;
+  --color-green-200: #B2D8C7;
+  --color-green-300: #84BFA6;
+  --color-green-400: #4A9E7E;
   --color-green-500: #1E7F5C;
-  --color-green-600: #1A6C4E;
-  --color-green-700: #14563F;
-  --color-green-800: #0F402E;
-  --color-green-900: #0A2B1F;
-  --color-gold-50: #FEF9F1;
-  --color-gold-100: #FCF2DF;
-  --color-gold-200: #F9E5BE;
-  --color-gold-300: #F5D697;
-  --color-gold-400: #EFBF5D;
-  --color-gold-500: #E8A317;
-  --color-gold-600: #C58B14;
-  --color-gold-700: #9E6F10;
-  --color-gold-800: #74520C;
-  --color-gold-900: #4F3708;
-  --color-slate-50: #F4F5F6;
-  --color-slate-100: #E6E7EA;
-  --color-slate-200: #CCCFD5;
-  --color-slate-300: #AEB3BB;
-  --color-slate-400: #808895;
-  --color-slate-500: #4A5568;
-  --color-slate-600: #3F4858;
-  --color-slate-700: #323A47;
-  --color-slate-800: #252B34;
-  --color-slate-900: #191D23;
-  --color-terracotta-50: #FCF5F3;
-  --color-terracotta-100: #F7E7E4;
-  --color-terracotta-200: #F0CFC9;
-  --color-terracotta-300: #E6B3A8;
-  --color-terracotta-400: #D98877;
-  --color-terracotta-500: #C8553D;
-  --color-terracotta-600: #AA4834;
-  --color-terracotta-700: #883A29;
-  --color-terracotta-800: #642B1F;
-  --color-terracotta-900: #441D15;
+  --color-green-600: #1A6E50;
+  --color-green-700: #155A42;
+  --color-green-800: #104533;
+  --color-green-900: #0B3123;
+  --color-terracotta-50: #FDF3EF;
+  --color-terracotta-100: #FBE4DA;
+  --color-terracotta-200: #F6C8B6;
+  --color-terracotta-300: #F1A88E;
+  --color-terracotta-400: #EC8B6B;
+  --color-terracotta-500: #E8704A;
+  --color-terracotta-600: #CC5A36;
+  --color-terracotta-700: #B0452A;
+  --color-terracotta-800: #8A3520;
+  --color-terracotta-900: #5E2416;
+  --color-sage-50: #F3F5F4;
+  --color-sage-100: #E4E9E7;
+  --color-sage-200: #C9D3CF;
+  --color-sage-300: #A8B7B1;
+  --color-sage-400: #6F837B;
+  --color-sage-500: #4A5F57;
+  --color-sage-600: #3E5049;
+  --color-sage-700: #32413B;
+  --color-sage-800: #26312D;
+  --color-sage-900: #1A221F;
+  --color-red-50: #FEF2F2;
+  --color-red-100: #FEE2E2;
+  --color-red-200: #FECACA;
+  --color-red-300: #FCA5A5;
+  --color-red-400: #F87171;
+  --color-red-500: #DC2626;
+  --color-red-600: #C81E1E;
+  --color-red-700: #B91C1C;
+  --color-red-800: #991B1B;
+  --color-red-900: #7F1D1D;
   --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -94,14 +74,17 @@
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
-  body { @apply bg-surface text-navy-500 antialiased; line-height: 1.5; }
-  a { @apply text-blue-600 underline-offset-2; }
+  :root { --gutter: 1rem; }
+  @media (min-width: 40rem) { :root { --gutter: 1.5rem; } }
+  @media (min-width: 64rem) { :root { --gutter: 2rem; } }
+  body { @apply bg-surface text-forest-500 antialiased; line-height: 1.5; }
+  a { @apply text-green-600 underline-offset-2; }
   a:hover { @apply underline; }
   /* Links inside running text are underlined, so they do not rely on colour alone (WCAG 1.4.1). */
   :where(p, dd, li > p) > a:not([class]) { @apply underline; }
-  :focus-visible { outline: 3px solid var(--color-blue-500); outline-offset: 2px; }
-  h1, h2, h3 { @apply text-navy-500; line-height: 1.25; }
-  ::selection { background: var(--color-gold-500); color: var(--color-navy-900); }
+  :focus-visible { outline: 3px solid var(--color-green-500); outline-offset: 2px; }
+  h1, h2, h3 { @apply text-forest-500; line-height: 1.25; }
+  ::selection { background: var(--color-terracotta-500); color: var(--color-forest-900); }
   .tabular { font-variant-numeric: tabular-nums; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -118,14 +101,15 @@ main:has([data-admin]) { max-width: 84rem; }
 
 /* ---------------------------------------------------------------------------------------------------------------
    Brand system (docs/design/DESIGN-SYSTEM.md). Shapes and accents shared by every page.
-   Colour rules: navy text on gold, never gold text on white. Gold text is used on navy only.
+   Colour rules: about 60% cream and white, 30% forest and green, 10% terracotta. Text on terracotta is always
+   forest, never white. Terracotta-coloured text on white or cream uses terracotta-700. Errors are red, with an icon.
    --------------------------------------------------------------------------------------------------------------- */
 
 @layer components {
   /* Display headings: heavy, wide, tight. */
   .display { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; text-wrap: balance; }
-  /* Gold block behind key words in a heading. Navy text on gold (contrast 7.6:1). */
-  .hl { background: var(--color-gold-500); color: var(--color-navy-900); padding: 0.02em 0.22em 0.06em; border-radius: 0.35em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  /* Terracotta block behind key words in a heading. Forest text on terracotta (contrast 4.8:1). */
+  .hl { background: var(--color-terracotta-500); color: var(--color-forest-500); padding: 0.02em 0.22em 0.06em; border-radius: 0.35em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .eyebrow { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 
   /* Big curved section edges. */
@@ -138,21 +122,21 @@ main:has([data-admin]) { max-width: 84rem; }
     .curve { border-radius: var(--radius-section-lg); }
   }
 
-  /* Dark sections: near-black navy with a soft gold glow. */
+  /* Dark sections: forest with a soft terracotta glow. */
   .dark-section { background: var(--color-ink); color: rgb(255 255 255 / 0.86); position: relative; isolation: isolate; }
   .dark-section :where(h1, h2, h3) { color: #fff; }
-  .dark-section :where(a:not([class])) { color: var(--color-gold-300); }
+  .dark-section :where(a:not([class])) { color: var(--color-terracotta-300); }
   .glow::before {
     content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background:
-      radial-gradient(40rem 22rem at var(--glow-x, 85%) var(--glow-y, 10%), rgb(232 163 23 / 0.16), transparent 70%),
-      radial-gradient(30rem 18rem at var(--glow-x2, 8%) var(--glow-y2, 95%), rgb(232 163 23 / 0.10), transparent 70%);
+      radial-gradient(40rem 22rem at var(--glow-x, 85%) var(--glow-y, 10%), rgb(232 112 74 / 0.16), transparent 70%),
+      radial-gradient(30rem 18rem at var(--glow-x2, 8%) var(--glow-y2, 95%), rgb(232 112 74 / 0.10), transparent 70%);
   }
 
   /* Frosted panel on dark sections. */
   .glass { background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.12); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 
-  /* Pill buttons. Gold buttons carry navy text. */
+  /* Pill buttons. */
   .btn-pill {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.625rem 1.375rem;
     border-radius: 999px; font-weight: 700; text-decoration: none; border: 1.5px solid transparent;
@@ -160,27 +144,40 @@ main:has([data-admin]) { max-width: 84rem; }
   }
   .btn-pill:hover { text-decoration: none; transform: translateY(-2px); }
   .btn-pill:active { transform: translateY(0) scale(0.98); }
-  .btn-gold { background: var(--color-gold-500); color: var(--color-navy-900); box-shadow: 0 8px 24px -10px rgb(232 163 23 / 0.7); }
-  .btn-gold:hover { background: var(--color-gold-400); color: var(--color-navy-900); }
-  .btn-navy { background: var(--color-navy-500); color: #fff; }
-  .btn-navy:hover { background: var(--color-navy-700); color: #fff; }
-  .btn-outline-navy { border-color: var(--color-navy-500); color: var(--color-navy-500); background: transparent; }
-  .btn-outline-navy:hover { background: var(--color-navy-500); color: #fff; }
+  /* Main action: green with white text on light backgrounds, terracotta with forest text on dark sections. */
+  .btn-primary { background: var(--color-green-500); color: #fff; box-shadow: 0 8px 24px -12px rgb(30 127 92 / 0.75); }
+  .btn-primary:hover { background: var(--color-green-600); color: #fff; }
+  .dark-section .btn-primary, .btn-primary.on-dark { background: var(--color-terracotta-500); color: var(--color-forest-500); box-shadow: 0 8px 24px -10px rgb(232 112 74 / 0.6); }
+  .dark-section .btn-primary:hover, .btn-primary.on-dark:hover { background: var(--color-terracotta-400); color: var(--color-forest-500); }
+  /* A light panel inside a dark section (the cream hero, the pillars panel) keeps the green main button. */
+  .dark-section .btn-primary.on-light { background: var(--color-green-500); color: #fff; box-shadow: 0 8px 24px -12px rgb(30 127 92 / 0.75); }
+  .dark-section .btn-primary.on-light:hover { background: var(--color-green-600); color: #fff; }
+  .btn-forest { background: var(--color-forest-500); color: #fff; }
+  .btn-forest:hover { background: var(--color-forest-700); color: #fff; }
+  .btn-outline-forest { border-color: var(--color-forest-500); color: var(--color-forest-500); background: transparent; }
+  .btn-outline-forest:hover { background: var(--color-forest-500); color: #fff; }
   .btn-outline-light { border-color: rgb(255 255 255 / 0.5); color: #fff; background: transparent; }
   .btn-outline-light:hover { background: rgb(255 255 255 / 0.1); color: #fff; }
 
   /* Cards that respond to hover and press. */
   .lift { transition: transform 200ms ease, box-shadow 200ms ease; }
-  .lift:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -22px rgb(11 17 31 / 0.55); }
+  .lift:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -22px rgb(15 46 37 / 0.55); }
   .lift:active { transform: translateY(-1px) scale(0.99); }
+
+  /* One content edge for the whole site: the logo, headings, text and cards all start at the left edge of .wrap.
+     Content is at most 72rem wide; the gutter is the gap to the screen edge on smaller screens.
+     A section drawn as an inset panel (.inset-x) moves in from the screen edge, and its .wrap gives that back. */
+  .wrap { margin-inline: auto; width: 100%; max-width: calc(72rem + 2 * (var(--gutter) - var(--inset, 0px))); padding-inline: calc(var(--gutter) - var(--inset, 0px)); }
+  .inset-x { --inset: 0.5rem; margin-inline: var(--inset); }
+  @media (min-width: 40rem) { .inset-x { --inset: 1rem; } }
 
   /* Arch behind a portrait. */
   .arch { border-radius: 999px 999px 0 0; }
 }
 
-/* Focus stays visible on dark and gold surfaces. */
-.dark-section :focus-visible, .on-gold :focus-visible { outline-color: var(--color-gold-300); }
-.on-gold :focus-visible { outline-color: var(--color-navy-500); }
+/* Focus stays visible on dark and terracotta surfaces. */
+.dark-section :focus-visible, .on-terracotta :focus-visible { outline-color: var(--color-terracotta-300); }
+.on-terracotta :focus-visible { outline-color: var(--color-forest-500); }
 
 /* Hero entrance: CSS only, so it plays from the first paint and never waits for script. */
 @keyframes rise-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -210,14 +207,14 @@ main:has([data-fullbleed]) + footer { margin-top: calc(var(--radius-section-lg) 
 .story { --stage-h: clamp(680px, 100svh, 980px); --fig-h: 40svh; }
 .story-stage { display: grid; grid-template-columns: 100%; grid-template-rows: auto auto auto; }
 .story-hero-bg { grid-area: 1 / 1 / 3 / 2; background: var(--color-paper); z-index: 0; }
-.story-hero { grid-area: 1 / 1; position: relative; z-index: 2; padding: 6rem 1.25rem 0; }
+.story-hero { grid-area: 1 / 1; position: relative; z-index: 2; padding: 6rem var(--gutter) 0; }
 .story-head h1 { font-size: clamp(1.7rem, 7.4vw, 2.5rem); }
 .story-lead { margin-top: 1.25rem; max-width: 34rem; }
-.story-chip { margin-top: 1.25rem; display: flex; gap: 0.75rem; align-items: center; max-width: 22rem; background: #fff; border-radius: 1.5rem; padding: 0.75rem 1rem; box-shadow: 0 14px 36px -24px rgb(11 17 31 / 0.6); }
+.story-chip { margin-top: 1.25rem; display: flex; gap: 0.75rem; align-items: center; max-width: 22rem; background: #fff; border-radius: 1.5rem; padding: 0.75rem 1rem; box-shadow: 0 14px 36px -24px rgb(15 46 37 / 0.6); }
 .story-asterisk { position: absolute; right: 1.25rem; top: 5.25rem; width: 2.25rem; height: 2.25rem; }
 .story-star { display: none; }
 .story-figure { grid-area: 2 / 1; position: relative; z-index: 1; margin: 0 auto; padding-top: 4.5rem; height: calc(4.5rem + var(--fig-h)); aspect-ratio: auto; width: calc(var(--fig-h) * 0.75); }
-.story-arch { position: absolute; left: 13%; right: 13%; bottom: 0; top: calc(4.5rem + 9%); background: var(--color-gold-500); transform-origin: 50% 100%; animation: arch-grow 1100ms cubic-bezier(.2,.7,.2,1) both; }
+.story-arch { position: absolute; left: 13%; right: 13%; bottom: 0; top: calc(4.5rem + 9%); background: var(--color-terracotta-500); transform-origin: 50% 100%; animation: arch-grow 1100ms cubic-bezier(.2,.7,.2,1) both; }
 .story-poses { position: absolute; left: 0; right: 0; bottom: 0; top: 4.5rem; animation: hero-rise 800ms 450ms cubic-bezier(.16,1,.3,1) both; }
 .story-pose { position: absolute; inset: 0; display: none; }
 .story-pose.is-first { display: block; }
@@ -225,8 +222,8 @@ main:has([data-fullbleed]) + footer { margin-top: calc(var(--radius-section-lg) 
 .story-bars { display: none; }
 .low-data .story-bars { position: absolute; inset: 22% 22% 0; display: flex; align-items: flex-end; justify-content: center; gap: 10%; }
 .low-data .story-bars span { width: 22%; border-radius: 6px 6px 0 0; }
-.low-data .story-bars span:nth-child(1) { height: 40%; background: var(--color-blue-500); }
-.low-data .story-bars span:nth-child(2) { height: 62%; background: var(--color-teal-500); }
+.low-data .story-bars span:nth-child(1) { height: 40%; background: var(--color-green-500); }
+.low-data .story-bars span:nth-child(2) { height: 62%; background: var(--color-green-500); }
 .low-data .story-bars span:nth-child(3) { height: 86%; background: var(--color-green-500); }
 .story-facts { grid-area: 2 / 1; align-self: end; z-index: 3; margin: 0 1rem -4.75rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.125rem; border-radius: 1.5rem; padding: 0.5rem; background: var(--color-ink); border: 1px solid rgb(255 255 255 / 0.1); }
 .story-fact { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0.375rem; }
@@ -237,7 +234,7 @@ main:has([data-fullbleed]) + footer { margin-top: calc(var(--radius-section-lg) 
 /* Static card grid: card titles sit beside the arch photo. A smaller size from two columns up keeps long words such as
    "opportunities" on the photo's left instead of dropping below it. The live story keeps the large size. */
 @media (min-width: 48rem) { .story:not(.is-live) .story-panel h3 { font-size: 1.375rem; } }
-.story-panel-pic { float: right; width: 5.5rem; height: 7.25rem; margin: 0 0 0.5rem 0.75rem; background: var(--color-gold-500); border-radius: 999px 999px 0.75rem 0.75rem; overflow: hidden; }
+.story-panel-pic { float: right; width: 5.5rem; height: 7.25rem; margin: 0 0 0.5rem 0.75rem; background: var(--color-terracotta-500); border-radius: 999px 999px 0.75rem 0.75rem; overflow: hidden; }
 .story-progress { display: none; }
 @media (min-width: 48rem) {
   .story-list { grid-template-columns: repeat(2, 1fr); }
@@ -249,7 +246,7 @@ main:has([data-fullbleed]) + footer { margin-top: calc(var(--radius-section-lg) 
   .story-hero { grid-area: 1 / 1; padding: 0; height: var(--stage-h); }
   .story-head { position: absolute; left: 0; right: 0; margin-inline: auto; top: clamp(6.5rem, 13svh, 8.5rem); width: min(68rem, 80%); text-align: center; }
   .story-head h1 { font-size: clamp(2.5rem, 4.1vw, 4.25rem); }
-  .story-lead { position: absolute; left: max(2rem, 5vw); bottom: 17%; width: 19rem; margin: 0; }
+  .story-lead { position: absolute; left: max(var(--gutter), calc((100% - 72rem) / 2)); bottom: 17%; width: 19rem; margin: 0; }
   .story-chip { position: absolute; right: max(2rem, 5vw); bottom: 30%; width: 17.5rem; margin: 0; }
   .story-asterisk { left: max(1.5rem, 3.5vw); right: auto; top: 30%; width: 3.25rem; height: 3.25rem; }
   .story-star { display: block; position: absolute; right: max(3rem, 9vw); top: 47%; width: 1.75rem; height: 1.75rem; }
@@ -269,7 +266,7 @@ main:has([data-fullbleed]) + footer { margin-top: calc(var(--radius-section-lg) 
 .is-live .story-list { display: grid; grid-template-columns: 100%; }
 .is-live .story-panel { grid-area: 1 / 1; }
 .is-live .story-progress { display: block; position: absolute; background: rgb(255 255 255 / 0.16); border-radius: 2px; }
-.is-live .story-progress-fill { position: absolute; inset: 0; background: var(--color-gold-500); border-radius: 2px; }
+.is-live .story-progress-fill { position: absolute; inset: 0; background: var(--color-terracotta-500); border-radius: 2px; }
 @media (max-width: 63.999rem) {
   .is-live .story-panels { height: calc(100svh - 4.5rem - var(--fig-h)); padding: 1.25rem 1rem 1rem; display: flex; flex-direction: column; }
   .is-live .story-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -288,8 +285,8 @@ main:has([data-fullbleed]) + footer { margin-top: calc(var(--radius-section-lg) 
   .is-live .story-progress-fill { transform-origin: 50% 0; transform: scaleY(0); }
 }
 
-/* Pillars list (components/home/sections.tsx). The active row is navy; the photo beside it follows the active row. */
-.pillar-num { background: var(--color-navy-50); color: var(--color-navy-500); box-shadow: inset 0 0 0 2px var(--accent); }
+/* Pillars list (components/home/sections.tsx). The active row is forest; the photo beside it follows the active row. */
+.pillar-num { background: var(--color-forest-50); color: var(--color-forest-500); box-shadow: inset 0 0 0 2px var(--accent); }
 .pillar-img { display: none; opacity: 0; transition: opacity 450ms ease; }
 [data-pillars][data-near] .pillar-img { display: block; }
 [data-pillars][data-active="0"] .pillar-img:nth-child(1),
@@ -303,13 +300,13 @@ main:has([data-fullbleed]) + footer { margin-top: calc(var(--radius-section-lg) 
 [data-pillars][data-active="2"] [data-pillar-row="2"],
 [data-pillars][data-active="3"] [data-pillar-row="3"],
 [data-pillars][data-active="4"] [data-pillar-row="4"],
-[data-pillars][data-active="5"] [data-pillar-row="5"] { background: var(--color-navy-500); border-color: var(--color-navy-500); color: #fff; }
+[data-pillars][data-active="5"] [data-pillar-row="5"] { background: var(--color-forest-500); border-color: var(--color-forest-500); color: #fff; }
 [data-pillars][data-active="0"] [data-pillar-row="0"] .pillar-num,
 [data-pillars][data-active="1"] [data-pillar-row="1"] .pillar-num,
 [data-pillars][data-active="2"] [data-pillar-row="2"] .pillar-num,
 [data-pillars][data-active="3"] [data-pillar-row="3"] .pillar-num,
 [data-pillars][data-active="4"] [data-pillar-row="4"] .pillar-num,
-[data-pillars][data-active="5"] [data-pillar-row="5"] .pillar-num { background: var(--color-gold-500); color: var(--color-navy-900); box-shadow: none; }
+[data-pillars][data-active="5"] [data-pillar-row="5"] .pillar-num { background: var(--color-terracotta-500); color: var(--color-forest-900); box-shadow: none; }
 [data-pillars][data-active="0"] [data-pillar-row="0"] .pillar-desc,
 [data-pillars][data-active="1"] [data-pillar-row="1"] .pillar-desc,
 [data-pillars][data-active="2"] [data-pillar-row="2"] .pillar-desc,
@@ -328,10 +325,10 @@ body:has([data-fullbleed]) > header, body:has(main > [data-hero]:first-child) > 
 .bleed { margin-inline: calc(50% - 50vw); }
 body { overflow-x: clip; }
 main:has(> [data-hero]:first-child) { padding-top: 0; }
-.hl-navy { background: var(--color-navy-500); color: #fff; }
+.hl-forest { background: var(--color-forest-500); color: #fff; }
 
 /* Split sign-in layout (components/auth-card.tsx). */
-.auth-art { background: radial-gradient(28rem 20rem at 80% 0%, rgb(232 163 23 / 0.22), transparent 70%), var(--color-ink); }
+.auth-art { background: radial-gradient(28rem 20rem at 80% 0%, rgb(232 112 74 / 0.22), transparent 70%), var(--color-ink); }
 
 /* Long-form reading (legal pages, articles, the About page). */
 .reading :where(h2) { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.01em; }

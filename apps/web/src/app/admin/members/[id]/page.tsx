@@ -55,7 +55,7 @@ export default function MemberDetail({ params }: { params: Promise<{ id: string 
       <div className="mb-6 flex flex-wrap gap-2">
         <Badge tone={data.status === 'active' ? 'green' : 'warn'}>{t.labels.accountStatus[data.status] ?? data.status}</Badge>
         {data.roles.map((r) => (
-          <Badge key={r.id} tone="navy">
+          <Badge key={r.id} tone="forest">
             {t.labels.role[r.role] ?? r.role}
           </Badge>
         ))}

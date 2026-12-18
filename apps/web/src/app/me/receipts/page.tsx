@@ -10,11 +10,11 @@ export default async function Receipts() {
   const list = await api<{ id: string; number: string; amountRwf: number; issuedAt: string }[]>('/me/receipts');
   const r = t.member.receipts;
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <PageHeader title={r.title} />
       {list.length ? (
         <table className="w-full overflow-hidden rounded-xl bg-white text-sm">
-          <thead className="bg-slate-50 text-left">
+          <thead className="bg-sage-50 text-left">
             <tr>
               <th className="p-3">{r.number}</th>
               <th className="p-3">{r.date}</th>
@@ -24,7 +24,7 @@ export default async function Receipts() {
               </th>
             </tr>
           </thead>
-          <tbody className="tabular divide-y divide-navy-100/70">
+          <tbody className="tabular divide-y divide-forest-100/70">
             {list.map((x) => (
               <tr key={x.id}>
                 <td className="p-3 font-mono">{x.number}</td>

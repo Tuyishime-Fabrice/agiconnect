@@ -15,7 +15,7 @@ export default function Privacy() {
   return (
     <>
       <AdminHeader title={s.title} intro={s.intro} />
-      {!data.length && <p className="text-sm text-slate-600">{t.admin.common.empty}</p>}
+      {!data.length && <p className="text-sm text-sage-600">{t.admin.common.empty}</p>}
       <ul className="grid gap-4">
         {data.map((r) => (
           <li key={r.id}>

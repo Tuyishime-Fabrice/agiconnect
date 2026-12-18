@@ -31,7 +31,7 @@ export function MoMoForm({ amount, defaultPhone, onPay, busy, fieldError, label 
         <legend className="mb-2 text-sm font-semibold">{t.member.checkout.method}</legend>
         <div className="grid grid-cols-2 gap-2">
           {(['mtn_momo', 'airtel_money'] as const).map((m) => (
-            <label key={m} className={cx('flex min-h-14 cursor-pointer items-center gap-2 rounded-2xl border-2 px-4 font-bold transition-colors', method === m ? 'border-gold-500 bg-gold-50' : 'border-navy-100 bg-white hover:border-navy-300')}>
+            <label key={m} className={cx('flex min-h-14 cursor-pointer items-center gap-2 rounded-2xl border-2 px-4 font-bold transition-colors', method === m ? 'border-terracotta-500 bg-terracotta-50' : 'border-forest-100 bg-white hover:border-forest-300')}>
               <input
                 type="radio"
                 name="method"
@@ -41,7 +41,7 @@ export function MoMoForm({ amount, defaultPhone, onPay, busy, fieldError, label 
                   setTouched(true);
                   setMethod(m);
                 }}
-                className="accent-navy-500"
+                className="accent-forest-500"
               />
               {t.labels.method[m]}
             </label>
@@ -49,7 +49,7 @@ export function MoMoForm({ amount, defaultPhone, onPay, busy, fieldError, label 
         </div>
       </fieldset>
       <Input label={t.member.checkout.phone} hint={t.member.checkout.phoneHint} name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="078 123 4567" value={phone} onChange={(e) => setPhone(e.target.value)} error={fieldError} required />
-      <p className="mb-4 flex gap-2 text-sm text-slate-600">
+      <p className="mb-4 flex gap-2 text-sm text-sage-600">
         <Icon name="lock" size={16} className="mt-0.5 shrink-0" />
         {t.member.checkout.secure}
       </p>
@@ -110,24 +110,24 @@ export function PaymentStatus({ initial, retryHref, doneHref }: { initial: Payme
     const left = new Date(p.expiresAt).getTime() - now;
     return (
       <div className="mx-auto max-w-md text-center" aria-live="polite">
-        <div className="mx-auto mb-5 flex size-24 items-center justify-center rounded-full bg-gold-500 text-navy-900 ring-8 ring-gold-100">
+        <div className="mx-auto mb-5 flex size-24 items-center justify-center rounded-full bg-terracotta-500 text-forest-900 ring-8 ring-terracotta-100">
           <Icon name="phone" size={40} />
         </div>
         <h1 className="display text-2xl sm:text-3xl">{t.member.payment.waitingTitle}</h1>
-        <p className="mt-2 text-slate-600">{t.member.payment.waitingBody}</p>
+        <p className="mt-2 text-sage-600">{t.member.payment.waitingBody}</p>
         <p className="tabular display mt-5 text-3xl">{rwf(p.amountRwf)}</p>
-        <p className="mt-1 text-sm text-slate-500">{t.labels.method[p.method]}</p>
+        <p className="mt-1 text-sm text-sage-500">{t.labels.method[p.method]}</p>
         <p className="mt-4 inline-flex items-center gap-2 text-sm font-semibold">
-          <span className="size-4 animate-spin rounded-full border-2 border-gold-500 border-r-transparent" aria-hidden="true" />
+          <span className="size-4 animate-spin rounded-full border-2 border-terracotta-500 border-r-transparent" aria-hidden="true" />
           <span className="tabular">{t.member.payment.expiresIn(mmss(left))}</span>
         </p>
         <div className="mt-6">
-          <button type="button" className="text-sm font-semibold text-blue-600 underline" aria-expanded={help} onClick={() => setHelp(!help)}>
+          <button type="button" className="text-sm font-semibold text-green-600 underline" aria-expanded={help} onClick={() => setHelp(!help)}>
             {t.member.payment.noPrompt}
           </button>
           {help && (
             <div className="mt-3 text-left">
-              <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
+              <ul className="list-disc space-y-1 pl-5 text-sm text-sage-600">
                 {t.member.payment.noPromptHelp.map((h) => (
                   <li key={h}>{h}</li>
                 ))}
@@ -148,7 +148,7 @@ export function PaymentStatus({ initial, retryHref, doneHref }: { initial: Payme
           <Icon name="check" size={44} />
         </div>
         <h1 className="display text-2xl sm:text-3xl">{t.member.payment.successTitle}</h1>
-        <p className="mt-2 text-slate-600">{t.member.payment.successBody}</p>
+        <p className="mt-2 text-sage-600">{t.member.payment.successBody}</p>
         {p.purpose === 'membership' && <p className="mt-1 font-semibold text-green-700">{t.member.payment.successMembership}</p>}
         <div className="mt-6 grid gap-2">
           <LinkButton href={doneHref}>{t.member.payment.goHome}</LinkButton>
@@ -165,11 +165,11 @@ export function PaymentStatus({ initial, retryHref, doneHref }: { initial: Payme
   const reason = p.status === 'expired' ? t.member.payment.expiredBody : (p.failureCode && t.member.payment.failedReasons[p.failureCode]) || p.failureReason || t.member.payment.failedReasons.declined;
   return (
     <div className="mx-auto max-w-md text-center" role="alert">
-      <div className="mx-auto mb-5 flex size-24 items-center justify-center rounded-full bg-terracotta-50 text-terracotta-700 ring-8 ring-terracotta-50/60">
+      <div className="mx-auto mb-5 flex size-24 items-center justify-center rounded-full bg-red-50 text-red-700 ring-8 ring-red-50/60">
         <Icon name="alert" size={40} />
       </div>
       <h1 className="display text-2xl sm:text-3xl">{p.status === 'expired' ? t.member.payment.expiredTitle : p.status.includes('refunded') ? t.member.payment.refunded : t.member.payment.failedTitle}</h1>
-      <p className="mt-2 text-slate-600">{reason}</p>
+      <p className="mt-2 text-sage-600">{reason}</p>
       <LinkButton href={retryHref} className="mt-6 w-full">
         {t.member.payment.tryAgain}
       </LinkButton>

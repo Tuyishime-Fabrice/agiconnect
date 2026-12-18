@@ -132,3 +132,19 @@ export const pillarFields: FieldSpec[] = [
   { name: 'order', label: t.admin.pillars.order, type: 'number' },
   { name: 'description', label: f.description, type: 'textarea' },
 ];
+
+export const teamFields: FieldSpec[] = [
+  { name: 'name', label: t.admin.team.name, required: true },
+  { name: 'role', label: t.admin.team.role, required: true },
+  { name: 'bio', label: t.admin.team.bio, type: 'textarea' },
+  { name: 'order', label: t.admin.team.order, type: 'number' },
+  { name: 'published', label: t.admin.team.published, type: 'checkbox' },
+];
+
+export const faqFields: FieldSpec[] = [
+  { name: 'question', label: t.admin.faq.question, required: true },
+  { name: 'answer', label: t.admin.faq.answer, type: 'textarea', required: true },
+  { name: 'placements', label: t.admin.faq.placements, type: 'multi', options: opts(t.admin.faq.places) },
+  { name: 'order', label: t.admin.faq.order, type: 'number' },
+  { name: 'published', label: t.admin.faq.published, type: 'checkbox' },
+];

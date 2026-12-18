@@ -30,29 +30,29 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         </Link>
         {e.coverUrl && <img src={e.coverUrl} alt="" className="mb-6 aspect-[2/1] w-full rounded-[2rem] object-cover" loading="lazy" />}
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="display mr-1 inline-flex items-baseline gap-1 rounded-2xl bg-gold-500 px-3 py-1.5 text-navy-900" aria-hidden="true">
+          <span className="display mr-1 inline-flex items-baseline gap-1 rounded-2xl bg-terracotta-500 px-3 py-1.5 text-forest-900" aria-hidden="true">
             {d.day}
             <span className="text-xs font-bold uppercase">{d.month}</span>
           </span>
-          <Badge tone="teal">{t.labels.eventType[e.type]}</Badge>
-          {e.audience === 'members' && <Badge tone="navy">{s.membersOnly}</Badge>}
+          <Badge tone="green">{t.labels.eventType[e.type]}</Badge>
+          {e.audience === 'members' && <Badge tone="forest">{s.membersOnly}</Badge>}
           {e.cpdMinutes > 0 && <Badge tone="green">{s.cpd(hours(e.cpdMinutes))}</Badge>}
         </div>
         <PageHeader title={e.title} intro={e.summary} />
         {e.status === 'cancelled' && <Alert tone="error">{s.cancelled}</Alert>}
         <PillarChips ids={e.pillarIds} pillars={pillars} />
-        <div className="mt-8 whitespace-pre-line rounded-[2rem] border border-navy-100/70 bg-white p-6 text-[1.0625rem] leading-relaxed sm:p-8">{e.description}</div>
+        <div className="mt-8 whitespace-pre-line rounded-[2rem] border border-forest-100/70 bg-white p-6 text-[1.0625rem] leading-relaxed sm:p-8">{e.description}</div>
         {e.speakers.length > 0 && (
           <section className="mt-8">
             <h2 className="display mb-4 text-xl">{s.speakers}</h2>
             <ul className="grid gap-4 sm:grid-cols-2">
               {e.speakers.map((sp) => (
                 <Card as="li" key={sp.name}>
-                  <span className="display mb-3 inline-flex size-12 items-center justify-center rounded-full bg-navy-500 text-gold-300" aria-hidden="true">
+                  <span className="display mb-3 inline-flex size-12 items-center justify-center rounded-full bg-forest-500 text-terracotta-300" aria-hidden="true">
                     {sp.name.slice(0, 1)}
                   </span>
                   <p className="font-bold">{sp.name}</p>
-                  {sp.title && <p className="text-sm text-slate-600">{sp.title}</p>}
+                  {sp.title && <p className="text-sm text-sage-600">{sp.title}</p>}
                   {sp.bio && <p className="mt-2 text-sm">{sp.bio}</p>}
                 </Card>
               ))}
@@ -62,10 +62,10 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       </div>
       <aside className="lg:sticky lg:top-24 lg:self-start">
         <Card className="overflow-hidden !p-0">
-          <dl className="dark-section space-y-4 p-6 text-sm text-white/85 [&_svg]:text-gold-300">
+          <dl className="dark-section space-y-4 p-6 text-sm text-white/85 [&_svg]:text-terracotta-300">
             <div className={row}>
               <dt className="row-span-2">
-                <Icon name="calendar" className="text-teal-600" />
+                <Icon name="calendar" className="text-green-600" />
                 <span className="sr-only">{s.when}</span>
               </dt>
               <dd className="font-semibold">{s.range(dateTime(e.startsAt), time(e.endsAt))}</dd>
@@ -73,21 +73,21 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             </div>
             <div className={row}>
               <dt>
-                <Icon name="pin" className="text-teal-600" />
+                <Icon name="pin" className="text-green-600" />
                 <span className="sr-only">{s.where}</span>
               </dt>
               <dd>{e.venue ?? s.online}</dd>
             </div>
             <div className={row}>
               <dt className="row-span-2">
-                <Icon name="receipt" className="text-teal-600" />
+                <Icon name="receipt" className="text-green-600" />
                 <span className="sr-only">{s.price}</span>
               </dt>
               <dd className="tabular display text-lg text-white">{e.priceRwf ? rwf(e.priceRwf) : t.common.free}</dd>
               {e.seatsLeft != null && !past && <dd className="text-white/65">{s.seatsLeft(e.seatsLeft)}</dd>}
             </div>
           </dl>
-          <div className="relative border-t-2 border-dashed border-navy-200 p-6">
+          <div className="relative border-t-2 border-dashed border-forest-200 p-6">
             <EventActions e={e} signedIn={!!me} past={past} phone={me?.phone ?? null} />
           </div>
         </Card>

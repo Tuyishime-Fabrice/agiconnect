@@ -10,7 +10,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
       title={t.common.errorGeneric}
       actions={
         <>
-          <button type="button" onClick={reset} className="btn-pill btn-gold">
+          <button type="button" onClick={reset} className="btn-pill btn-primary">
             {t.common.retry}
           </button>
           <a href="/" className="btn-pill btn-outline-light">

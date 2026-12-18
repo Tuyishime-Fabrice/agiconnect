@@ -17,7 +17,7 @@ export default function Messages() {
       <AdminHeader title={s.title} />
       <div className="mb-3 flex flex-wrap gap-2">
         {['failed', 'queued', 'sent', 'skipped'].map((x) => (
-          <button key={x} type="button" onClick={() => setStatus(x)} aria-pressed={status === x} className={`rounded-full border px-3 py-1 text-sm font-semibold ${status === x ? 'border-navy-500 bg-navy-500 text-white' : 'border-slate-200 bg-white'}`}>
+          <button key={x} type="button" onClick={() => setStatus(x)} aria-pressed={status === x} className={`rounded-full border px-3 py-1 text-sm font-semibold ${status === x ? 'border-forest-500 bg-forest-500 text-white' : 'border-sage-200 bg-white'}`}>
             {t.labels.requestStatus[x]}
           </button>
         ))}

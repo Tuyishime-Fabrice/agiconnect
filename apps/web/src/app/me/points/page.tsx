@@ -10,14 +10,14 @@ export default async function Points() {
   const d = await api<{ total: number; recent: { id: string; action: string; points: number; reason: string | null; createdAt: string }[] }>('/me/points');
   const p = t.member.points;
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <PageHeader title={p.title} intro={p.intro} />
       <Stat label={p.title} value={p.total(d.total)} />
       {d.recent.length ? (
-        <ul className="mt-6 divide-y divide-navy-100/70 rounded-3xl border border-navy-100/70 bg-white text-sm">
+        <ul className="mt-6 divide-y divide-forest-100/70 rounded-3xl border border-forest-100/70 bg-white text-sm">
           {d.recent.map((r) => (
             <li key={r.id} className="flex gap-3 p-3">
-              <span className="text-slate-500">{date(r.createdAt)}</span>
+              <span className="text-sage-500">{date(r.createdAt)}</span>
               <span className="flex-1">{t.member.pointActions[r.action] ?? r.reason ?? r.action}</span>
               <span className="tabular font-semibold text-green-700">{r.points > 0 ? `+${r.points}` : r.points}</span>
             </li>

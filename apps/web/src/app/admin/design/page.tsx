@@ -10,7 +10,7 @@ export default function StyleGuide() {
   return (
     <>
       <h1 className="display text-2xl">{s.title}</h1>
-      <p className="mb-6 mt-1 text-sm text-slate-600">{s.intro}</p>
+      <p className="mb-6 mt-1 text-sm text-sage-600">{s.intro}</p>
       <section className="mb-8">
         <h2 className="mb-3 display text-lg">{s.colours}</h2>
         <div className="grid gap-4">
@@ -22,7 +22,7 @@ export default function StyleGuide() {
                   <li key={step} className="text-[11px]">
                     <span className="block h-10 rounded" style={{ background: hex }} />
                     <span className="block font-semibold">{step}</span>
-                    <span className="block text-slate-500">{hex}</span>
+                    <span className="block text-sage-500">{hex}</span>
                     {contrast[`${name}-${step}`] != null && <span className="block">{`${contrast[`${name}-${step}`]}:1`}</span>}
                   </li>
                 ))}
@@ -41,12 +41,12 @@ export default function StyleGuide() {
         <Card className="grid gap-3">
           <h2 className="display text-lg">{s.components}</h2>
           <div className="flex flex-wrap gap-2">
-            {(['primary', 'secondary', 'navy', 'danger', 'ghost'] as const).map((v) => (
+            {(['primary', 'secondary', 'forest', 'danger', 'ghost'] as const).map((v) => (
               <Button key={v} variant={v}>{v}</Button>
             ))}
           </div>
           <div className="flex flex-wrap gap-2">
-            {(['neutral', 'blue', 'green', 'teal', 'warn', 'bad', 'gold', 'navy'] as const).map((tone) => (
+            {(['neutral', 'green', 'warn', 'bad', 'terracotta', 'forest'] as const).map((tone) => (
               <Badge key={tone} tone={tone}>{tone}</Badge>
             ))}
           </div>

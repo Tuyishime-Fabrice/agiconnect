@@ -20,6 +20,9 @@ export const ADMIN_NAV: { href: string; label: string; perm: string }[] = [
   { href: '/admin/announcements', label: n.announcements, perm: 'announcements.send' },
   { href: '/admin/reports', label: n.reports, perm: 'reports.read' },
   { href: '/admin/content', label: n.pages, perm: 'pages.manage' },
+  { href: '/admin/team', label: n.team, perm: 'pages.manage' },
+  { href: '/admin/faq', label: n.faq, perm: 'pages.manage' },
+  { href: '/admin/newsletter', label: n.newsletter, perm: 'announcements.send' },
   { href: '/admin/imports', label: n.imports, perm: 'imports.run' },
   { href: '/admin/pillars', label: n.pillars, perm: 'pillars.manage' },
   { href: '/admin/moderation', label: n.moderation, perm: 'moderation.act' },
@@ -49,8 +52,8 @@ export function AdminNav({ permissions }: { permissions: string[] }) {
                 className={cx(
                   'block rounded-full px-4 py-2 text-sm font-semibold no-underline transition-colors hover:no-underline',
                   active
-                    ? 'bg-navy-500 text-white hover:text-white lg:bg-gold-500 lg:text-navy-900 lg:hover:text-navy-900'
-                    : 'border border-navy-100 bg-white text-slate-700 hover:bg-paper lg:border-transparent lg:bg-transparent lg:text-white/80 lg:hover:bg-white/10 lg:hover:text-white',
+                    ? 'bg-forest-500 text-white hover:text-white lg:bg-terracotta-500 lg:text-forest-900 lg:hover:text-forest-900'
+                    : 'border border-forest-100 bg-white text-sage-700 hover:bg-paper lg:border-transparent lg:bg-transparent lg:text-white/80 lg:hover:bg-white/10 lg:hover:text-white',
                 )}
               >
                 {i.label}

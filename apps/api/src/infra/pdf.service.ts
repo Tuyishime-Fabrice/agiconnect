@@ -4,6 +4,7 @@ import type { Response } from 'express';
 import type { Browser } from 'playwright-core';
 import { config } from '../config';
 import { M } from '../i18n/messages';
+import { BRAND } from '@agi/shared';
 
 export function esc(s: unknown): string {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -90,7 +91,7 @@ export class PdfService implements OnModuleDestroy {
 function printable(html: string, landscape: boolean): string {
   const css = `<style>@page { size: A4 ${landscape ? 'landscape' : 'portrait'}; margin: 16mm 14mm; }
   @media screen { body { max-width: ${landscape ? '1000px' : '760px'}; margin: 24px auto; padding: 0 16px; } }
-  .print-note { background: #fdf3dc; color: #16213e; border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; font-size: 13px; }
+  .print-note { background: ${BRAND.cream}; color: ${BRAND.forest}; border: 1px solid ${BRAND.line}; border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; font-size: 13px; }
   @media print { .print-note { display: none; } }</style>`;
   const note = `<p class="print-note">${esc(M.documents.printNote)}</p>`;
   return html.replace('</head>', `${css}</head>`).replace(/<body([^>]*)>/, `<body$1>${note}`);
@@ -98,14 +99,14 @@ function printable(html: string, landscape: boolean): string {
 
 export const PDF_BASE_CSS = `
   * { box-sizing: border-box; }
-  body { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; color: #1f2933; font-size: 12px; margin: 0; }
-  h1 { font-size: 20px; margin: 0 0 4px; color: #0b3d2e; }
-  h2 { font-size: 14px; margin: 18px 0 6px; color: #0b3d2e; }
+  body { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; color: ${BRAND.forest}; font-size: 12px; margin: 0; }
+  h1 { font-size: 20px; margin: 0 0 4px; color: ${BRAND.forest}; }
+  h2 { font-size: 14px; margin: 18px 0 6px; color: ${BRAND.forest}; }
   table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e4e7eb; }
-  th { background: #f5f7f5; font-weight: 600; }
-  .muted { color: #616e7c; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid ${BRAND.line}; }
+  th { background: ${BRAND.cream}; font-weight: 600; }
+  .muted { color: ${BRAND.muted}; }
   .right { text-align: right; }
-  .brand { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #0b6e4f; padding-bottom: 10px; margin-bottom: 14px; }
-  .brand strong { font-size: 16px; color: #0b6e4f; }
+  .brand { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid ${BRAND.terracotta}; padding-bottom: 10px; margin-bottom: 14px; }
+  .brand strong { font-size: 16px; color: ${BRAND.forest}; }
 `;

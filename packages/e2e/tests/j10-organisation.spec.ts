@@ -15,7 +15,7 @@ test('J10 create an organisation and add a contact', async ({ page }) => {
   // The contact form loads after the edit form, so find it by its own button rather than its position.
   const contact = page.locator('form').filter({ has: page.getByRole('button', { name: 'Add contact' }) });
   await contact.getByLabel('Name', { exact: true }).fill('Diane Contact');
-  await contact.getByLabel('Email').fill('diane@partner.example');
+  await contact.getByLabel('Email', { exact: true }).fill('diane@partner.example');
   await contact.getByRole('button', { name: 'Add contact' }).click();
   await expect(page.getByRole('cell', { name: 'Diane Contact' })).toBeVisible();
 });

@@ -17,7 +17,7 @@ export default function NotFound() {
       title={t.common.notFoundTitle}
       body={t.common.notFoundBody}
       actions={
-        <Link href="/" className="btn-pill btn-gold">
+        <Link href="/" className="btn-pill btn-primary">
           {t.common.goHome}
         </Link>
       }

@@ -2,6 +2,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { t } from '@/i18n';
 import { Alert, Button, Check, Input, Select, TextArea, cx } from '../ui';
+import { Icon } from '../icons';
 import { call, useApi, useSubmit } from '@/lib/client-api';
 
 /** Kigali is UTC+2 all year, so local form values convert with a fixed offset. */
@@ -84,13 +85,18 @@ export function SpecForm({ fields, initial, keep = [], submitLabel, onSubmit, on
                     const arr = vals[f.name] as string[];
                     return (
                       <label key={o.value} className="flex min-h-9 items-center gap-2 text-sm">
-                        <input type="checkbox" className="size-5 shrink-0 accent-navy-500" checked={arr.includes(o.value)} onChange={(e) => set(f.name, e.target.checked ? [...arr, o.value] : arr.filter((x) => x !== o.value))} />
+                        <input type="checkbox" className="size-5 shrink-0 accent-forest-500" checked={arr.includes(o.value)} onChange={(e) => set(f.name, e.target.checked ? [...arr, o.value] : arr.filter((x) => x !== o.value))} />
                         {o.label}
                       </label>
                     );
                   })}
                 </div>
-                {errs[f.name] && <p className="text-sm font-semibold text-terracotta-700">{errs[f.name]}</p>}
+                {errs[f.name] && (
+                  <p className="flex items-start gap-1.5 text-sm font-semibold text-red-700">
+                    <Icon name="alert" size={16} className="mt-0.5 shrink-0" />
+                    {errs[f.name]}
+                  </p>
+                )}
               </fieldset>
             );
           const type = ({ number: 'number', date: 'date', datetime: 'datetime-local', url: 'url', email: 'email', colour: 'color' } as Record<string, string>)[f.type ?? ''] ?? 'text';
@@ -114,12 +120,12 @@ export function SpecForm({ fields, initial, keep = [], submitLabel, onSubmit, on
 export type Column<T> = { label: string; render: (row: T) => ReactNode; className?: string };
 
 export function Table<T>({ rows, columns, rowKey, empty, label }: { rows: T[]; columns: Column<T>[]; rowKey: (r: T) => string; empty?: string; label?: string }) {
-  if (!rows.length) return <p className="rounded-3xl border border-dashed border-navy-200 bg-white p-8 text-center text-sm text-slate-600">{empty ?? t.admin.common.empty}</p>;
+  if (!rows.length) return <p className="rounded-3xl border border-dashed border-forest-200 bg-white p-8 text-center text-sm text-sage-600">{empty ?? t.admin.common.empty}</p>;
   return (
     // Focusable and named, so keyboard users can scroll a wide table sideways (WCAG 2.1.1).
-    <div role="region" aria-label={label ?? t.admin.common.tableRegion} tabIndex={0} className="overflow-x-auto rounded-3xl border border-navy-100/70 bg-white">
+    <div role="region" aria-label={label ?? t.admin.common.tableRegion} tabIndex={0} className="overflow-x-auto rounded-3xl border border-forest-100/70 bg-white">
       <table className="w-full text-sm">
-        <thead className="bg-paper text-left text-xs uppercase tracking-wide text-slate-600">
+        <thead className="bg-paper text-left text-xs uppercase tracking-wide text-sage-600">
           <tr>
             {columns.map((c) => (
               <th key={c.label} scope="col" className={cx('whitespace-nowrap px-4 py-3', c.className)}>
@@ -128,9 +134,9 @@ export function Table<T>({ rows, columns, rowKey, empty, label }: { rows: T[]; c
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-navy-100/70">
+        <tbody className="divide-y divide-forest-100/70">
           {rows.map((r) => (
-            <tr key={rowKey(r)} className="transition-colors even:bg-surface/60 hover:bg-gold-50">
+            <tr key={rowKey(r)} className="transition-colors even:bg-surface/60 hover:bg-terracotta-50">
               {columns.map((c) => (
                 <td key={c.label} className={cx('px-4 py-3 align-top', c.className)}>
                   {c.render(r)}
@@ -156,7 +162,7 @@ export function ReasonAction({ label, variant = 'secondary', onConfirm, optional
       </Button>
     );
   return (
-    <div className="w-full rounded-3xl border border-navy-100 bg-white p-4">
+    <div className="w-full rounded-3xl border border-forest-100 bg-white p-4">
       {error && <Alert tone="error">{error}</Alert>}
       <TextArea name="reason" label={t.admin.common.reason} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
       <div className="flex gap-2">
@@ -189,7 +195,7 @@ export function ActionButton({ label, onClick, variant = 'secondary' }: { label:
       <Button variant={variant} busy={busy} onClick={() => run(onClick)}>
         {label}
       </Button>
-      {error && <span className="mt-1 text-xs font-semibold text-terracotta-700">{error}</span>}
+      {error && <span className="mt-1 text-xs font-semibold text-red-700">{error}</span>}
     </span>
   );
 }
@@ -199,7 +205,7 @@ export function AdminHeader({ title, intro, actions }: { title: string; intro?: 
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 className="display text-2xl sm:text-3xl">{title}</h1>
-        {intro && <p className="mt-2 max-w-3xl text-sm text-slate-600">{intro}</p>}
+        {intro && <p className="mt-2 max-w-3xl text-sm text-sage-600">{intro}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -208,7 +214,7 @@ export function AdminHeader({ title, intro, actions }: { title: string; intro?: 
 
 export function Loading({ error }: { error?: { title: string; status: number } | null }) {
   if (error) return <Alert tone="error">{error.status === 403 ? t.admin.common.noAccess : error.title}</Alert>;
-  return <p role="status" className="text-sm text-slate-500">{t.common.loading}</p>;
+  return <p role="status" className="text-sm text-sage-500">{t.common.loading}</p>;
 }
 
 /** List plus create and edit for a simple resource. */
@@ -233,7 +239,7 @@ export function Crud<T extends { id: string }>({
   columns: Column<T>[];
   toInitial?: (row: T) => Record<string, unknown>;
   keep?: string[];
-  extra?: (row: T, reload: () => void) => ReactNode;
+  extra?: (row: T, reload: () => void, close: () => void) => ReactNode;
 }) {
   const { data, error, reload } = useApi<T[]>(listPath);
   const [editing, setEditing] = useState<T | 'new' | null>(null);
@@ -247,7 +253,7 @@ export function Crud<T extends { id: string }>({
         </div>
       )}
       {editing && (
-        <div className="mb-6 rounded-3xl border-t-[6px] border-gold-500 bg-white p-5 shadow-[0_12px_32px_-24px_rgba(11,17,31,0.4)]">
+        <div className="mb-6 rounded-3xl border-t-[6px] border-terracotta-500 bg-white p-5 shadow-[0_12px_32px_-24px_rgba(15,46,37,0.4)]">
           <SpecForm
             key={editing === 'new' ? 'new' : editing.id}
             fields={fields}
@@ -263,7 +269,7 @@ export function Crud<T extends { id: string }>({
               await reload();
             }}
           />
-          {editing !== 'new' && extra && <div className="mt-4 border-t border-navy-100/70 pt-4">{extra(editing, reload)}</div>}
+          {editing !== 'new' && extra && <div className="mt-4 border-t border-forest-100/70 pt-4">{extra(editing, reload, () => setEditing(null))}</div>}
         </div>
       )}
       {!data ? (
@@ -277,7 +283,7 @@ export function Crud<T extends { id: string }>({
             {
               label: t.admin.common.actions,
               render: (r) => (
-                <button type="button" className="font-semibold text-blue-600 underline" onClick={() => { setEditing(r); setSaved(false); window.scrollTo({ top: 0 }); }}>
+                <button type="button" className="font-semibold text-green-600 underline" onClick={() => { setEditing(r); setSaved(false); window.scrollTo({ top: 0 }); }}>
                   {t.admin.common.edit}
                 </button>
               ),
@@ -295,7 +301,7 @@ export function UploadButton({ path, label, accept, onDone }: { path: string; la
   const [ok, setOk] = useState(false);
   return (
     <div>
-      <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-navy-200 bg-white px-5 py-2 font-bold text-navy-500 hover:bg-paper">
+      <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-forest-200 bg-white px-5 py-2 font-bold text-forest-500 hover:bg-paper">
         {busy ? t.common.loading : label}
         <input
           type="file"
@@ -317,7 +323,7 @@ export function UploadButton({ path, label, accept, onDone }: { path: string; la
         />
       </label>
       {ok && <p className="mt-1 text-sm font-semibold text-green-700">{t.admin.common.saved}</p>}
-      {error && <p className="mt-1 text-sm font-semibold text-terracotta-700">{error}</p>}
+      {error && <p className="mt-1 text-sm font-semibold text-red-700">{error}</p>}
     </div>
   );
 }

@@ -48,18 +48,18 @@ export default async function Opportunities({ searchParams }: { searchParams: Pr
       <FilterBar action="/opportunities" clearHref="/opportunities">
         <label className="block text-sm font-semibold sm:col-span-2">
           {o.searchLabel}
-          <input type="search" name="q" defaultValue={sp.q} placeholder={o.searchPlaceholder} className="mt-1 block min-h-11 w-full rounded-full border border-navy-200 px-3 font-normal" />
+          <input type="search" name="q" defaultValue={sp.q} placeholder={o.searchPlaceholder} className="mt-1 block min-h-11 w-full rounded-full border border-forest-200 px-3 font-normal" />
         </label>
         <FilterSelect name="type" label={o.type} value={sp.type} options={Object.entries(t.labels.opportunityType).map(([value, label]) => ({ value, label }))} />
         <FilterSelect name="level" label={o.level} value={sp.level} options={Object.entries(t.labels.level).map(([value, label]) => ({ value, label }))} />
         <FilterSelect name="pillar" label={o.pillar} value={sp.pillar} options={pillars.map((p) => ({ value: p.id, label: p.name }))} />
         <div className="flex flex-col gap-1 text-sm">
           <label className="flex min-h-8 items-center gap-2">
-            <input type="checkbox" name="remote" value="true" defaultChecked={sp.remote === 'true'} className="size-5 accent-navy-500" />
+            <input type="checkbox" name="remote" value="true" defaultChecked={sp.remote === 'true'} className="size-5 accent-forest-500" />
             {o.remoteOnly}
           </label>
           <label className="flex min-h-8 items-center gap-2">
-            <input type="checkbox" name="closingDays" value="7" defaultChecked={sp.closingDays === '7'} className="size-5 accent-navy-500" />
+            <input type="checkbox" name="closingDays" value="7" defaultChecked={sp.closingDays === '7'} className="size-5 accent-forest-500" />
             {o.closingSoon}
           </label>
         </div>

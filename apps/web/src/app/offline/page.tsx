@@ -11,7 +11,7 @@ export default function Offline() {
       title={t.common.offlineTitle}
       body={t.common.offlineBody}
       actions={
-        <a href="/" className="btn-pill btn-gold">
+        <a href="/" className="btn-pill btn-primary">
           {t.common.retry}
         </a>
       }

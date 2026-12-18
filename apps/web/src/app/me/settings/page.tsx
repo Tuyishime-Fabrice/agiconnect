@@ -11,7 +11,7 @@ export default async function Settings() {
   const prefs = await api<{ whatsappOptedIn: boolean; phoneVerified: boolean; items: { category: string; channel: string; enabled: boolean; locked: boolean }[] }>('/me/preferences');
   const low = (await cookies()).get('agi_lowdata')?.value === '1';
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       <PageHeader title={t.member.settings.title} intro={t.member.settings.intro} />
       <Preferences items={prefs.items} />
       <WhatsApp optedIn={prefs.whatsappOptedIn} phone={me.phone} phoneVerified={prefs.phoneVerified} />

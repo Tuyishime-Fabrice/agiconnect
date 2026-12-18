@@ -91,12 +91,12 @@ export function ProfileForm({ p, pillars }: { p: Profile; pillars: { id: string;
         <div className="grid gap-1 sm:grid-cols-2">
           {pillars.map((x) => (
             <label key={x.id} className="flex min-h-10 items-center gap-2">
-              <input type="checkbox" name="pillarIds" value={x.id} defaultChecked={p.pillarIds.includes(x.id)} className="size-5 accent-navy-500" />
+              <input type="checkbox" name="pillarIds" value={x.id} defaultChecked={p.pillarIds.includes(x.id)} className="size-5 accent-forest-500" />
               {x.name}
             </label>
           ))}
         </div>
-        {fields.pillarIds && <p className="text-sm font-semibold text-terracotta-700">{fields.pillarIds}</p>}
+        {fields.pillarIds && <p className="text-sm font-semibold text-red-700">{fields.pillarIds}</p>}
       </fieldset>
       <Input name="skills" label={s.skills} defaultValue={p.skills.join(', ')} />
       <Input name="goals" label={s.goals} defaultValue={p.goals.join(', ')} />
@@ -122,12 +122,12 @@ export function PhotoForm({ url, name }: { url: string | null; name: string }) {
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-4">
-        {url ? <img src={url} alt={name} className="keep size-16 rounded-full object-cover" /> : <span className="inline-flex size-16 items-center justify-center rounded-full bg-navy-500 text-xl font-bold text-gold-500">{name[0]}</span>}
+        {url ? <img src={url} alt={name} className="keep size-16 rounded-full object-cover" /> : <span className="inline-flex size-16 items-center justify-center rounded-full bg-forest-500 text-xl font-bold text-terracotta-500">{name[0]}</span>}
         <div className="flex-1">
           <label className="block text-sm font-semibold" htmlFor="photo">
             {s.photo}
           </label>
-          <p className="text-xs text-slate-500">{s.photoHint}</p>
+          <p className="text-xs text-sage-500">{s.photoHint}</p>
           <input
             id="photo"
             type="file"
@@ -173,7 +173,7 @@ export function MentorForm({ status, topics, cap }: { status: string; topics: st
   return (
     <Card className="mt-8">
       <h2 className="display text-lg">{s.mentorTitle}</h2>
-      {status !== 'none' && <p className="mt-1 font-semibold text-teal-700">{s.mentorStatus[status]}</p>}
+      {status !== 'none' && <p className="mt-1 font-semibold text-green-700">{s.mentorStatus[status]}</p>}
       {(status === 'none' || status === 'rejected') && (
         <form
           onSubmit={(e) => {
@@ -185,7 +185,7 @@ export function MentorForm({ status, topics, cap }: { status: string; topics: st
             });
           }}
         >
-          <p className="mb-3 text-sm text-slate-600">{s.mentorBody}</p>
+          <p className="mb-3 text-sm text-sage-600">{s.mentorBody}</p>
           {error && <Alert tone="error">{error}</Alert>}
           <Input name="topics" label={s.mentorTopics} defaultValue={topics.join(', ')} required />
           <Input name="cap" type="number" min={1} max={20} label={s.mentorCap} defaultValue={cap} />

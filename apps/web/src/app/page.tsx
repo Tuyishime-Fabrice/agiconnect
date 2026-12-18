@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { api, getMe, getPillars } from '@/lib/server-api';
 import { HeroStory } from '@/components/home/hero-story';
+import { HomeFaq, NewsletterSection, NumbersSection, type FaqEntry, type Numbers } from '@/components/site-content';
 import { ClosingSection, CommunitySection, EventsSection, Marquee, PartnersSection, PillarsSection, PlansSection, TrustSection, type OpenOpportunity, type PartnerItem, type PlanTier, type UpcomingEvent } from '@/components/home/sections';
 
 interface Landing {
@@ -16,7 +17,15 @@ export default async function Landing() {
   const jar = await cookies();
   const pref = jar.get('agi_lowdata')?.value;
   const lowData = pref ? pref === '1' : !!me?.lowDataMode;
-  const [data, pillars, partners, tiers] = await Promise.all([api<Landing>('/landing'), getPillars(), api<PartnerItem[]>('/partners'), api<PlanTier[]>('/tiers')]);
+  const [data, pillars, partners, tiers, faq, numbers] = await Promise.all([
+    api<Landing>('/landing'),
+    getPillars(),
+    api<PartnerItem[]>('/partners'),
+    api<PlanTier[]>('/tiers'),
+    // Admin-managed extras: if they fail, the page still renders without them.
+    api<FaqEntry[]>('/faq?placement=home').catch(() => []),
+    api<Numbers>('/numbers').catch(() => ({ visible: false })),
+  ]);
   // The public demo (DEMO_MODE) may show clearly marked placeholder content; production never does.
   const demo = process.env.DEMO_MODE === 'true';
   return (
@@ -31,7 +40,10 @@ export default async function Landing() {
         <CommunitySection pillars={pillars} demo={demo} />
         <EventsSection events={data.upcoming} />
         <TrustSection open={data.open ?? []} />
+        <NumbersSection numbers={numbers} />
         <PartnersSection partners={partners} />
+        <NewsletterSection />
+        <HomeFaq items={faq} />
         <PlansSection tiers={tiers} />
         <ClosingSection lowData={lowData} />
       </div>

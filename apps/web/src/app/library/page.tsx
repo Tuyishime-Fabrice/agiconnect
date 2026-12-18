@@ -27,7 +27,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
         asideOnPhones={false}
         aside={
           <div className="flex h-56 items-end justify-center gap-3" aria-hidden="true">
-            {['bg-gold-500 h-full', 'bg-white h-[82%]', 'bg-teal-500 h-[92%]', 'bg-blue-500 h-[70%]', 'bg-green-500 h-[86%]', 'bg-gold-300 h-[64%]'].map((c) => (
+            {['bg-terracotta-500 h-full', 'bg-white h-[82%]', 'bg-green-500 h-[92%]', 'bg-green-500 h-[70%]', 'bg-green-500 h-[86%]', 'bg-terracotta-300 h-[64%]'].map((c) => (
               <span key={c} className={`w-10 rounded-t-2xl ${c}`} />
             ))}
           </div>
@@ -36,7 +36,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
       <FilterBar action="/library" clearHref="/library">
         <label className="block text-sm font-semibold">
           {t.common.search}
-          <input type="search" name="q" defaultValue={sp.q} className="mt-1 block min-h-11 w-full rounded-full border border-navy-200 px-4 font-normal" />
+          <input type="search" name="q" defaultValue={sp.q} className="mt-1 block min-h-11 w-full rounded-full border border-forest-200 px-4 font-normal" />
         </label>
         <FilterSelect name="type" label={t.pub.opps.type} value={sp.type} options={Object.entries(t.labels.resourceType).map(([value, label]) => ({ value, label }))} />
         <FilterSelect name="pillar" label={t.pub.opps.pillar} value={sp.pillar} options={pillars.map((p) => ({ value: p.id, label: p.name }))} />
@@ -44,16 +44,16 @@ export default async function Library({ searchParams }: { searchParams: Promise<
       {data.items.length ? (
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
           {data.items.map((r) => (
-            <Card as="li" key={r.id} className="lift relative flex flex-col gap-3 border-l-[6px] border-l-gold-500">
+            <Card as="li" key={r.id} className="lift relative flex flex-col gap-3 border-l-[6px] border-l-terracotta-500">
               <div className="flex flex-wrap items-center gap-2">
-                <Icon name="book" size={20} className="text-teal-600" />
-                <Badge tone="teal">{t.labels.resourceType[r.type] ?? r.type}</Badge>
-                {r.access !== 'ok' && <Badge tone="navy" icon="lock">{l.locked}</Badge>}
+                <Icon name="book" size={20} className="text-green-600" />
+                <Badge tone="green">{t.labels.resourceType[r.type] ?? r.type}</Badge>
+                {r.access !== 'ok' && <Badge tone="forest" icon="lock">{l.locked}</Badge>}
               </div>
-              <Link href={`/library/${r.slug}`} className="text-lg font-bold leading-snug text-navy-500 after:absolute after:inset-0 after:content-['']">
+              <Link href={`/library/${r.slug}`} className="text-lg font-bold leading-snug text-forest-500 after:absolute after:inset-0 after:content-['']">
                 {r.title}
               </Link>
-              <p className="text-sm text-slate-600">{r.summary}</p>
+              <p className="text-sm text-sage-600">{r.summary}</p>
               <PillarChips ids={r.pillarIds} pillars={pillars} />
             </Card>
           ))}

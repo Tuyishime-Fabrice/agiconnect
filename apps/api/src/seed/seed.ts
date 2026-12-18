@@ -18,12 +18,12 @@ const TIERS = [
 ];
 
 const PILLARS = [
-  { slug: 'finance-banking', name: 'Finance & Banking', kind: 'domain', colour: '#0B6E4F', icon: 'landmark', order: 1, description: 'Careers, skills and research in finance, banking, insurance and fintech.' },
-  { slug: 'data-science-ai', name: 'Data Science & AI', kind: 'domain', colour: '#1D4ED8', icon: 'cpu', order: 2, description: 'Data, analytics and artificial intelligence for African economies.' },
-  { slug: 'entrepreneurship-innovation', name: 'Entrepreneurship & Innovation', kind: 'domain', colour: '#B45309', icon: 'rocket', order: 3, description: 'Starting, growing and funding ventures.' },
-  { slug: 'leadership-professional-excellence', name: 'Leadership & Professional Excellence', kind: 'domain', colour: '#7C3AED', icon: 'award', order: 4, description: 'Leadership, ethics and professional growth.' },
-  { slug: 'opportunities', name: 'Opportunities', kind: 'service', colour: '#0F766E', icon: 'briefcase', order: 5, description: 'Verified jobs, scholarships, fellowships and grants across every pillar.' },
-  { slug: 'knowledge-research', name: 'Knowledge & Research', kind: 'service', colour: '#475569', icon: 'book-open', order: 6, description: 'Briefs, reports and research across every pillar.' },
+  { slug: 'finance-banking', name: 'Finance & Banking', kind: 'domain', colour: '#1E7F5C', icon: 'landmark', order: 1, description: 'Careers, skills and research in finance, banking, insurance and fintech.' },
+  { slug: 'data-science-ai', name: 'Data Science & AI', kind: 'domain', colour: '#0F2E25', icon: 'cpu', order: 2, description: 'Data, analytics and artificial intelligence for African economies.' },
+  { slug: 'entrepreneurship-innovation', name: 'Entrepreneurship & Innovation', kind: 'domain', colour: '#B0452A', icon: 'rocket', order: 3, description: 'Starting, growing and funding ventures.' },
+  { slug: 'leadership-professional-excellence', name: 'Leadership & Professional Excellence', kind: 'domain', colour: '#4A5F57', icon: 'award', order: 4, description: 'Leadership, ethics and professional growth.' },
+  { slug: 'opportunities', name: 'Opportunities', kind: 'service', colour: '#155A42', icon: 'briefcase', order: 5, description: 'Verified jobs, scholarships, fellowships and grants across every pillar.' },
+  { slug: 'knowledge-research', name: 'Knowledge & Research', kind: 'service', colour: '#8A3520', icon: 'book-open', order: 6, description: 'Briefs, reports and research across every pillar.' },
 ];
 
 const POINTS = [
@@ -36,11 +36,32 @@ const POINTS = [
 ];
 
 const PAGES = [
-  { slug: 'about', title: 'About AGI Community', body: '<h2>Who we are</h2><p>AGI Community is the professional community of African Growth Insight Ltd., based in Kigali. We connect students and professionals with verified opportunities, practical learning and each other.</p><h2>Vision and mission</h2><p>[FOUNDER TO CONFIRM]</p><h2>Team</h2><p>[FOUNDER TO CONFIRM]</p>' },
+  { slug: 'about', title: 'About AGI Community', body: '<h2>Who we are</h2><p>AGI Community is the professional community of African Growth Insight Ltd., based in Kigali. We connect students and professionals with verified opportunities, practical learning and each other.</p><h2>Our vision</h2><p>An Africa where every young professional can find trusted opportunities and the skills to take them.</p><h2>Our mission</h2><p>We connect students and professionals in Africa with verified opportunities, practical learning and people who help them grow.</p>' },
   { slug: 'privacy', title: 'Privacy notice', body: '<p>This notice explains what personal data AGI Connect collects, why, how long we keep it and your rights under Rwanda\'s Law No. 058/2021 on the protection of personal data and privacy.</p><h2>Data controller</h2><p>African Growth Insight Ltd., Kigali. Registration and contact details: [FOUNDER TO CONFIRM]</p><h2>What we collect</h2><ul><li>Account details: name, email, password (stored only as a secure hash), phone if you add it.</li><li>Profile details you choose to add.</li><li>Payments: amount, method and reference. We never see or store your mobile money PIN or card number.</li><li>How you use the platform, to improve it and measure our goals.</li></ul><h2>Your rights</h2><p>You can download your data, correct it, object to processing and delete your account from Settings, Privacy.</p><h2>Retention</h2><p>See the retention schedule: [FOUNDER TO CONFIRM after legal review]</p><h2>Cross-border transfers</h2><p>[FOUNDER TO CONFIRM: hosting region and NCSA authorisation status]</p>' },
   { slug: 'terms', title: 'Terms of use', body: '<p>[FOUNDER TO CONFIRM: terms reviewed by a Rwandan lawyer]</p>' },
   { slug: 'code-of-conduct', title: 'Code of conduct', body: '<p>Be respectful and professional. Do not harass, spam or sell to members without consent. Do not share fraudulent opportunities. Report anything that feels wrong; our moderators review every report.</p><p>[FOUNDER TO CONFIRM final wording]</p>' },
   { slug: 'refunds', title: 'Refund policy', body: '<p>[FOUNDER TO CONFIRM: refund window and conditions]</p>' },
+];
+
+/**
+ * Team section (About page). Roles come from the owner; names and photos are added in admin, Team.
+ * Benjamin's card is prepared but hidden until the owner confirms his details. Created only when the table is empty.
+ */
+const TEAM = [
+  { name: '[FOUNDER TO CONFIRM: name]', role: 'CEO and Economic Specialist', order: 1, published: true },
+  { name: '[FOUNDER TO CONFIRM: name]', role: 'Tech Lead and AI Specialist', order: 2, published: true },
+  { name: 'Benjamin [FOUNDER TO CONFIRM: full name]', role: '[FOUNDER TO CONFIRM: job title]', order: 3, published: false },
+];
+
+/** FAQ answers taken from the site's existing rules (tiers, payments, refunds, opportunity checks). Created only when empty. */
+const FAQ = [
+  { question: 'Is it free?', answer: 'Yes. Joining is free on the Explorer plan: the verified opportunities board, public events, open library resources and your own profile. Paid membership adds member events and Circles, the full library and recordings, introductions, certificates and a CPD record.', placements: ['home', 'membership'], order: 1 },
+  { question: 'Who can join?', answer: 'Anyone can join for free. The Member plan is for students and graduates in their first two years of work, and we check eligibility before it starts. The Professional plan is for working professionals. Organisation membership is for employers, universities and partners.', placements: ['home', 'membership'], order: 2 },
+  { question: 'How do I pay?', answer: 'With MTN MoMo or Airtel Money. You get a prompt on your phone, enter your PIN, and your membership starts straight away. A receipt arrives by email and in the app.', placements: ['home', 'membership'], order: 3 },
+  { question: 'Can I get a refund?', answer: 'Yes, within the period set out in the refund policy (linked at the bottom of every page). Contact us and we will help.', placements: ['home', 'membership'], order: 4 },
+  { question: 'How do you check opportunities?', answer: "A person on our team checks every listing before it appears: the link is on the organisation's own website, the organisation exists and can be contacted, the deadline and eligibility are confirmed on the official page, there is no application fee and nobody asks for bank or mobile money details. Listings from sources we know less well need a second check by another person. Each listing shows when it was checked, and you can report one that looks wrong.", placements: ['home', 'membership'], order: 5 },
+  { question: 'What happens when my membership ends?', answer: 'We remind you 30, 7 and 1 days before. If you do not renew, your account stays open on the free Explorer plan and you keep your certificates.', placements: ['membership'], order: 6 },
+  { question: 'Can my employer pay?', answer: 'Yes. Organisation membership covers several staff and is invoiced. Use the contact form.', placements: ['membership'], order: 7 },
 ];
 
 async function reference() {
@@ -48,7 +69,9 @@ async function reference() {
   for (const p of PILLARS) await prisma.pillar.upsert({ where: { slug: p.slug }, create: p, update: {} });
   for (const r of POINTS) await prisma.pointsRule.upsert({ where: { action: r.action }, create: r, update: {} });
   for (const p of PAGES) await prisma.page.upsert({ where: { slug: p.slug }, create: { ...p, status: 'published' }, update: {} });
-  console.log('Reference data ready: tiers, pillars, points rules, legal pages.');
+  if ((await prisma.teamMember.count()) === 0) await prisma.teamMember.createMany({ data: TEAM });
+  if ((await prisma.faqItem.count()) === 0) await prisma.faqItem.createMany({ data: FAQ });
+  console.log('Reference data ready: tiers, pillars, points rules, legal pages, team roles and FAQ.');
 }
 
 async function superAdmin() {

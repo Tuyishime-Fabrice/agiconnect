@@ -3920,6 +3920,290 @@
           "Privacy"
         ]
       }
+    },
+    "/api/team": {
+      "get": {
+        "operationId": "SiteController_team",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Site"
+        ]
+      }
+    },
+    "/api/faq": {
+      "get": {
+        "operationId": "SiteController_faq",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Site"
+        ]
+      }
+    },
+    "/api/numbers": {
+      "get": {
+        "operationId": "SiteController_numbers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Site"
+        ]
+      }
+    },
+    "/api/newsletter": {
+      "post": {
+        "operationId": "SiteController_subscribe",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Site"
+        ]
+      }
+    },
+    "/api/newsletter/confirm": {
+      "post": {
+        "operationId": "SiteController_confirm",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Site"
+        ]
+      }
+    },
+    "/api/newsletter/unsubscribe": {
+      "post": {
+        "operationId": "SiteController_unsubscribe",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Site"
+        ]
+      }
+    },
+    "/api/admin/team": {
+      "get": {
+        "operationId": "SiteController_adminTeam",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Site"
+        ]
+      },
+      "post": {
+        "operationId": "SiteController_createTeam",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Site"
+        ]
+      }
+    },
+    "/api/admin/team/{id}": {
+      "put": {
+        "operationId": "SiteController_updateTeam",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Site"
+        ]
+      },
+      "delete": {
+        "operationId": "SiteController_deleteTeam",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Site"
+        ]
+      }
+    },
+    "/api/admin/team/{id}/photo": {
+      "post": {
+        "operationId": "SiteController_teamPhoto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Site"
+        ]
+      }
+    },
+    "/api/admin/faq": {
+      "get": {
+        "operationId": "SiteController_adminFaq",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Site"
+        ]
+      },
+      "post": {
+        "operationId": "SiteController_createFaq",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Site"
+        ]
+      }
+    },
+    "/api/admin/faq/{id}": {
+      "put": {
+        "operationId": "SiteController_updateFaq",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Site"
+        ]
+      },
+      "delete": {
+        "operationId": "SiteController_deleteFaq",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Site"
+        ]
+      }
+    },
+    "/api/admin/newsletter": {
+      "get": {
+        "operationId": "SiteController_newsletter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Site"
+        ]
+      }
+    },
+    "/api/admin/numbers": {
+      "get": {
+        "operationId": "SiteController_numbersPreview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Site"
+        ]
+      }
     }
   },
   "info": {

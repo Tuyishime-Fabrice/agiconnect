@@ -44,7 +44,7 @@ export async function linkFromOutbox(ctx: BrowserContext, base: string, to: stri
 
 export async function signIn(page: Page, email: string, password = PASSWORD) {
   await page.goto('/login');
-  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL((u) => /^\/(home|onboarding|admin)/.test(u.pathname));
@@ -54,7 +54,7 @@ export async function signIn(page: Page, email: string, password = PASSWORD) {
 export async function signInStaff(page: Page, email = 'admin@demo.agi.example') {
   await resetLimits(page.context(), process.env.BASE_URL || 'http://localhost:3000');
   await page.goto('/login?next=/admin');
-  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   const code = page.locator('input[name=totp]');

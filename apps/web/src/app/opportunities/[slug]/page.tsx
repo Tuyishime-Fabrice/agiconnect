@@ -38,12 +38,12 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
           {t.pub.heroes.opps.eyebrow}
         </Link>
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="font-display mr-1 inline-flex size-11 items-center justify-center rounded-full bg-navy-500 text-sm font-extrabold text-gold-300" aria-hidden="true">
+          <span className="font-display mr-1 inline-flex size-11 items-center justify-center rounded-full bg-forest-500 text-sm font-extrabold text-terracotta-300" aria-hidden="true">
             {o.organisationName.slice(0, 1).toUpperCase()}
           </span>
-          <Badge tone="blue">{t.labels.opportunityType[o.type] ?? o.type}</Badge>
+          <Badge tone="green">{t.labels.opportunityType[o.type] ?? o.type}</Badge>
           <Badge>{t.labels.level[o.level] ?? o.level}</Badge>
-          {o.remote && <Badge tone="teal">{t.common.remote}</Badge>}
+          {o.remote && <Badge tone="green">{t.common.remote}</Badge>}
         </div>
         <PageHeader title={o.title} intro={`${o.organisationName}${o.locationText ? ` · ${o.locationText}` : ''}${o.country ? ` · ${o.country}` : ''}`} />
         {o.closed && (
@@ -94,7 +94,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
         <div className="mt-8">{me && <ReportForm id={o.id} />}</div>
       </article>
       <aside className="lg:sticky lg:top-24 lg:self-start">
-        <Card className="border-t-[6px] border-t-gold-500">
+        <Card className="border-t-[6px] border-t-terracotta-500">
           <OppActions o={{ id: o.id, slug: o.slug, saved: o.saved, officialUrl: o.officialUrl, closed: o.closed }} signedIn={!!me} />
         </Card>
       </aside>

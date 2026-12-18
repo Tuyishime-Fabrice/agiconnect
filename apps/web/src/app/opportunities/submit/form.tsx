@@ -59,7 +59,7 @@ export function SubmitForm({ pillars }: { pillars: { id: string; name: string }[
         <div className="grid gap-1 sm:grid-cols-2">
           {pillars.map((p) => (
             <label key={p.id} className="flex min-h-10 items-center gap-2">
-              <input type="checkbox" name="pillarIds" value={p.id} className="size-5 accent-navy-500" />
+              <input type="checkbox" name="pillarIds" value={p.id} className="size-5 accent-forest-500" />
               {p.name}
             </label>
           ))}

@@ -45,12 +45,12 @@ export function Wizard({ pillars, next }: { pillars: P[]; next: string }) {
     });
 
   return (
-    <div className="mx-auto max-w-xl rounded-[2rem] border border-navy-100/70 bg-white p-6 sm:p-10">
-      <p className="eyebrow text-teal-700">{o.step(step + 1, 3)}</p>
+    <div className="max-w-xl rounded-[2rem] border border-forest-100/70 bg-white p-6 sm:p-10">
+      <p className="eyebrow text-green-700">{o.step(step + 1, 3)}</p>
       <h1 className="display mt-2 text-2xl sm:text-3xl">{o.title}</h1>
       <ol className="my-4 grid grid-cols-3 gap-2" aria-label={o.step(step + 1, 3)}>
         {o.steps.map((s, i) => (
-          <li key={s} className={cx('h-2 rounded-full transition-colors', i <= step ? 'bg-gold-500' : 'bg-navy-100')}>
+          <li key={s} className={cx('h-2 rounded-full transition-colors', i <= step ? 'bg-terracotta-500' : 'bg-forest-100')}>
             <span className="sr-only">{s}</span>
           </li>
         ))}
@@ -64,26 +64,26 @@ export function Wizard({ pillars, next }: { pillars: P[]; next: string }) {
       {step === 0 && (
         <fieldset>
           <legend className="text-lg font-bold">{o.pillarsTitle}</legend>
-          <p className="mb-3 text-sm text-slate-600">{o.pillarsHint}</p>
+          <p className="mb-3 text-sm text-sage-600">{o.pillarsHint}</p>
           <div className="grid gap-2">
             {pillars.map((p) => {
               const on = chosen.includes(p.id);
               return (
-                <label key={p.id} className={cx('flex cursor-pointer items-center gap-3 rounded-2xl border-2 bg-white p-3 transition-colors', on ? 'border-gold-500 bg-gold-50' : 'border-navy-100 hover:border-navy-300')}>
+                <label key={p.id} className={cx('flex cursor-pointer items-center gap-3 rounded-2xl border-2 bg-white p-3 transition-colors', on ? 'border-terracotta-500 bg-terracotta-50' : 'border-forest-100 hover:border-forest-300')}>
                   <input type="checkbox" className="sr-only" checked={on} onChange={() => setChosen(toggle(chosen, p.id, 2))} />
                   <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: `${p.colour}1A`, color: p.colour }}>
                     <Icon name={p.icon} />
                   </span>
                   <span className="flex-1">
                     <span className="block font-bold">{p.name}</span>
-                    <span className="block text-sm text-slate-600">{p.description}</span>
+                    <span className="block text-sm text-sage-600">{p.description}</span>
                   </span>
-                  {on && <span className="inline-flex size-7 items-center justify-center rounded-full bg-gold-500 text-navy-900"><Icon name="check" size={16} /></span>}
+                  {on && <span className="inline-flex size-7 items-center justify-center rounded-full bg-terracotta-500 text-forest-900"><Icon name="check" size={16} /></span>}
                 </label>
               );
             })}
           </div>
-          {fields.pillarIds && <p className="mt-2 text-sm font-semibold text-terracotta-700">{fields.pillarIds}</p>}
+          {fields.pillarIds && <p className="mt-2 text-sm font-semibold text-red-700">{fields.pillarIds}</p>}
           <Button className="mt-4 w-full" disabled={!chosen.length} onClick={() => setStep(1)}>
             {t.common.continue}
           </Button>
@@ -98,7 +98,7 @@ export function Wizard({ pillars, next }: { pillars: P[]; next: string }) {
               {o.goals.map((g) => {
                 const on = goals.includes(g);
                 return (
-                  <button key={g} type="button" aria-pressed={on} onClick={() => setGoals(toggle(goals, g, 6))} className={cx('min-h-11 rounded-full border-2 px-4 text-sm font-bold transition-colors', on ? 'border-gold-500 bg-gold-500 text-navy-900' : 'border-navy-100 bg-white hover:border-navy-300')}>
+                  <button key={g} type="button" aria-pressed={on} onClick={() => setGoals(toggle(goals, g, 6))} className={cx('min-h-11 rounded-full border-2 px-4 text-sm font-bold transition-colors', on ? 'border-terracotta-500 bg-terracotta-500 text-forest-900' : 'border-forest-100 bg-white hover:border-forest-300')}>
                     {g}
                   </button>
                 );
@@ -129,7 +129,7 @@ export function Wizard({ pillars, next }: { pillars: P[]; next: string }) {
           <Check name="directory" label={o.directoryVisible} checked={directory} onChange={(e) => setDirectory(e.target.checked)} />
           <Check name="wa" label={o.whatsapp} hint={o.whatsappHint} checked={wa} onChange={(e) => setWa(e.target.checked)} />
           {wa && <Input name="whatsappPhone" type="tel" inputMode="tel" label={o.whatsappPhone} placeholder="078 123 4567" value={waPhone} onChange={(e) => setWaPhone(e.target.value)} error={fields.whatsappPhone} required />}
-          <p className="mb-4 text-sm text-slate-600">
+          <p className="mb-4 text-sm text-sage-600">
             {o.coc} <a href="/legal/code-of-conduct">{t.nav.footer.conduct}</a>
           </p>
           <div className="flex gap-2">

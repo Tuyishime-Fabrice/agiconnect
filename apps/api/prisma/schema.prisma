@@ -56,9 +56,9 @@ model User {
   points            PointsLedger[]
   outcomes          OpportunityOutcome[]
   circleMemberships CircleMembership[]
-  introsSent        IntroductionRequest[] @relation("introRequester")
-  introsReceived    IntroductionRequest[] @relation("introRecipient")
-  verifications     VerificationRequest[] @relation("verificationUser")
+  introsSent        IntroductionRequest[]    @relation("introRequester")
+  introsReceived    IntroductionRequest[]    @relation("introRecipient")
+  verifications     VerificationRequest[]    @relation("verificationUser")
   consents          ConsentRecord[]
   channelConsents   ChannelConsent[]
   preferences       NotificationPreference[]
@@ -246,18 +246,18 @@ model InstitutionDomain {
 // ---------------------------------------------------------------- pillars
 
 model Pillar {
-  id                    String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
-  slug                  String    @unique
+  id                    String        @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  slug                  String        @unique
   name                  String
-  kind                  String    @default("domain")
-  description           String    @default("")
+  kind                  String        @default("domain")
+  description           String        @default("")
   colour                String
   icon                  String
-  order                 Int       @default(0)
-  sponsorOrganisationId String?   @db.Uuid
+  order                 Int           @default(0)
+  sponsorOrganisationId String?       @db.Uuid
   archivedAt            DateTime?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
   pathway               PathwayItem[]
 
   @@map("pillar")
@@ -359,37 +359,37 @@ enum PaymentStatus {
 }
 
 model Payment {
-  id                   String        @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
-  userId               String?       @db.Uuid
-  organisationId       String?       @db.Uuid
+  id                   String         @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId               String?        @db.Uuid
+  organisationId       String?        @db.Uuid
   purpose              String
-  tierId               String?       @db.Uuid
-  eventId              String?       @db.Uuid
-  registrationId       String?       @db.Uuid
+  tierId               String?        @db.Uuid
+  eventId              String?        @db.Uuid
+  registrationId       String?        @db.Uuid
   amountRwf            Int
   listPriceRwf         Int
-  discountRwf          Int           @default(0)
-  creditRwf            Int           @default(0)
-  waiverCodeId         String?       @db.Uuid
+  discountRwf          Int            @default(0)
+  creditRwf            Int            @default(0)
+  waiverCodeId         String?        @db.Uuid
   method               String
   provider             String
   providerRef          String?
-  idempotencyKey       String        @unique
-  status               PaymentStatus @default(pending)
+  idempotencyKey       String         @unique
+  status               PaymentStatus  @default(pending)
   failureCode          String?
   failureReason        String?
   msisdn               String?
   checkoutUrl          String?
   expiresAt            DateTime?
   paidAt               DateTime?
-  refundedAmountRwf    Int           @default(0)
+  refundedAmountRwf    Int            @default(0)
   reconciledAt         DateTime?
   reconciliationStatus String?
   note                 String?
-  createdBy            String?       @db.Uuid
-  createdAt            DateTime      @default(now())
-  updatedAt            DateTime      @updatedAt
-  user                 User?         @relation(fields: [userId], references: [id])
+  createdBy            String?        @db.Uuid
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+  user                 User?          @relation(fields: [userId], references: [id])
   events               PaymentEvent[]
   receipt              Receipt?
   refunds              Refund[]
@@ -464,25 +464,25 @@ model ReconciliationRun {
 // ---------------------------------------------------------------- organisations
 
 model Organisation {
-  id               String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  id               String                @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
   name             String
-  slug             String    @unique
-  types            String[]  @default([])
-  status           String    @default("prospect")
+  slug             String                @unique
+  types            String[]              @default([])
+  status           String                @default("prospect")
   website          String?
   country          String?
   logoKey          String?
-  logoPermission   Boolean   @default(false)
-  agreementStart   DateTime? @db.Date
-  agreementEnd     DateTime? @db.Date
+  logoPermission   Boolean               @default(false)
+  agreementStart   DateTime?             @db.Date
+  agreementEnd     DateTime?             @db.Date
   valueCashRwf     Int?
   valueInKind      String?
-  confirmedDomains String[]  @default([])
+  confirmedDomains String[]              @default([])
   seatLimit        Int?
   seatTierKey      String?
   notes            String?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
   contacts         OrganisationContact[]
   seats            OrganisationSeat[]
 
@@ -490,21 +490,21 @@ model Organisation {
 }
 
 model OrganisationContact {
-  id              String        @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
-  organisationId  String?       @db.Uuid
-  userId          String?       @db.Uuid
-  name            String
-  title           String?
-  email           String?
-  phone           String?
-  bio             String?
-  photoKey        String?
-  tags            String[]      @default([])
-  consentToPublish Boolean      @default(false)
-  consentAt       DateTime?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
-  organisation    Organisation? @relation(fields: [organisationId], references: [id])
+  id               String        @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  organisationId   String?       @db.Uuid
+  userId           String?       @db.Uuid
+  name             String
+  title            String?
+  email            String?
+  phone            String?
+  bio              String?
+  photoKey         String?
+  tags             String[]      @default([])
+  consentToPublish Boolean       @default(false)
+  consentAt        DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  organisation     Organisation? @relation(fields: [organisationId], references: [id])
 
   @@map("organisation_contact")
 }
@@ -526,36 +526,36 @@ model OrganisationSeat {
 // ---------------------------------------------------------------- events
 
 model Event {
-  id                    String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
-  slug                  String    @unique
+  id                    String              @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  slug                  String              @unique
   title                 String
   summary               String?
-  description           String    @default("")
+  description           String              @default("")
   type                  String
-  pillarIds             String[]  @default([]) @db.Uuid
+  pillarIds             String[]            @default([]) @db.Uuid
   startsAt              DateTime
   endsAt                DateTime
-  timeZone              String    @default("Africa/Kigali")
+  timeZone              String              @default("Africa/Kigali")
   venue                 String?
   videoUrl              String?
-  linkRevealMinutes     Int       @default(30)
+  linkRevealMinutes     Int                 @default(30)
   capacity              Int?
-  audience              String    @default("public")
-  audienceTierKeys      String[]  @default([])
-  priceRwf              Int       @default(0)
-  cpdMinutes            Int       @default(0)
+  audience              String              @default("public")
+  audienceTierKeys      String[]            @default([])
+  priceRwf              Int                 @default(0)
+  cpdMinutes            Int                 @default(0)
   coverKey              String?
-  sponsorOrganisationId String?   @db.Uuid
-  circleId              String?   @db.Uuid
-  status                String    @default("draft")
+  sponsorOrganisationId String?             @db.Uuid
+  circleId              String?             @db.Uuid
+  status                String              @default("draft")
   recordingUrl          String?
   slidesUrl             String?
   audioUrl              String?
   feedbackSentAt        DateTime?
   attendanceFinalisedAt DateTime?
-  createdBy             String?   @db.Uuid
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
+  createdBy             String?             @db.Uuid
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
   speakers              EventSpeaker[]
   registrations         EventRegistration[]
 
@@ -604,27 +604,27 @@ model EventRegistration {
 // ---------------------------------------------------------------- circles
 
 model Circle {
-  id                    String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
-  slug                  String    @unique
-  title                 String
-  topic                 String
-  description           String    @default("")
-  pillarId              String    @db.Uuid
-  leadUserId            String?   @db.Uuid
-  capacity              Int
-  joinMode              String
-  status                String    @default("draft")
-  startsOn              DateTime  @db.Date
-  endsOn                DateTime  @db.Date
-  schedule              String    @default("")
-  whatsappLink          String?
-  cpdMinutesPerSession  Int       @default(60)
-  completionThresholdPct Int      @default(75)
-  sponsorOrganisationId String?   @db.Uuid
-  closedAt              DateTime?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  members               CircleMembership[]
+  id                     String             @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  slug                   String             @unique
+  title                  String
+  topic                  String
+  description            String             @default("")
+  pillarId               String             @db.Uuid
+  leadUserId             String?            @db.Uuid
+  capacity               Int
+  joinMode               String
+  status                 String             @default("draft")
+  startsOn               DateTime           @db.Date
+  endsOn                 DateTime           @db.Date
+  schedule               String             @default("")
+  whatsappLink           String?
+  cpdMinutesPerSession   Int                @default(60)
+  completionThresholdPct Int                @default(75)
+  sponsorOrganisationId  String?            @db.Uuid
+  closedAt               DateTime?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+  members                CircleMembership[]
 
   @@map("circle")
 }
@@ -650,42 +650,42 @@ model CircleMembership {
 // ---------------------------------------------------------------- opportunities
 
 model Opportunity {
-  id               String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
-  slug             String    @unique
+  id               String               @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  slug             String               @unique
   title            String
   organisationName String
-  organisationId   String?   @db.Uuid
+  organisationId   String?              @db.Uuid
   type             String
-  pillarIds        String[]  @default([]) @db.Uuid
-  level            String    @default("any")
+  pillarIds        String[]             @default([]) @db.Uuid
+  level            String               @default("any")
   locationText     String?
-  remote           Boolean   @default(false)
+  remote           Boolean              @default(false)
   country          String?
   eligibility      String?
-  deadline         DateTime? @db.Date
-  rolling          Boolean   @default(false)
+  deadline         DateTime?            @db.Date
+  rolling          Boolean              @default(false)
   officialUrl      String
   description      String
   contact          String?
-  status           String    @default("submitted")
-  sourceTrustLevel Int       @default(3)
-  checklist        Json      @default("{}")
-  checklistBy      String?   @db.Uuid
+  status           String               @default("submitted")
+  sourceTrustLevel Int                  @default(3)
+  checklist        Json                 @default("{}")
+  checklistBy      String?              @db.Uuid
   checklistAt      DateTime?
-  secondCheckBy    String?   @db.Uuid
+  secondCheckBy    String?              @db.Uuid
   secondCheckAt    DateTime?
-  redFlags         Json      @default("[]")
-  verifiedBy       String?   @db.Uuid
+  redFlags         Json                 @default("[]")
+  verifiedBy       String?              @db.Uuid
   verifiedAt       DateTime?
   rejectionReason  String?
-  submittedBy      String?   @db.Uuid
-  submittedVia     String    @default("member")
-  reportCount      Int       @default(0)
+  submittedBy      String?              @db.Uuid
+  submittedVia     String               @default("member")
+  reportCount      Int                  @default(0)
   publishedAt      DateTime?
   archivedAt       DateTime?
   outcomePromptAt  DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
   outcomes         OpportunityOutcome[]
 
   @@index([status, deadline])
@@ -929,16 +929,16 @@ model NotificationPreference {
 }
 
 model ChannelConsent {
-  id            String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
-  userId        String   @db.Uuid
-  channel       String
-  granted       Boolean
-  address       String?
+  id             String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId         String   @db.Uuid
+  channel        String
+  granted        Boolean
+  address        String?
   wordingVersion String
-  source        String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source         String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, channel, createdAt])
   @@map("channel_consent")
@@ -959,27 +959,29 @@ model ConsentRecord {
 }
 
 model OutboundMessage {
-  id           String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
-  userId       String?   @db.Uuid
-  channel      String
-  template     String
-  category     String
-  toAddress    String
-  subject      String?
-  body         String
-  urgent       Boolean   @default(false)
-  status       String    @default("queued")
-  dedupeKey    String?   @unique
-  scheduledFor DateTime  @default(now())
-  sentAt       DateTime?
-  attempts     Int       @default(0)
-  error        String?
-  providerRef  String?
-  costMicroUsd Int       @default(0)
-  costRwf      Int       @default(0)
+  id              String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId          String?   @db.Uuid
+  channel         String
+  template        String
+  category        String
+  toAddress       String
+  subject         String?
+  body            String
+  urgent          Boolean   @default(false)
+  status          String    @default("queued")
+  dedupeKey       String?   @unique
+  scheduledFor    DateTime  @default(now())
+  sentAt          DateTime?
+  attempts        Int       @default(0)
+  error           String?
+  providerRef     String?
+  costMicroUsd    Int       @default(0)
+  costRwf         Int       @default(0)
   pricingCategory String?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  /// Extra email headers, for example List-Unsubscribe on newsletter mail.
+  headers         Json?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   @@index([status, scheduledFor])
   @@map("outbound_message")
@@ -1140,14 +1142,66 @@ model AnalyticsEvent {
 }
 
 model JobFailure {
-  id        String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
-  queue     String
-  jobName   String
-  error     String
-  payload   Json?
+  id         String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  queue      String
+  jobName    String
+  error      String
+  payload    Json?
   resolvedAt DateTime?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
 
   @@map("job_failure")
+}
+
+// ---------------------------------------------------------------- site content (Phase 1: About, FAQ, newsletter)
+
+/// People shown in the About page Team section. Managed in admin; hidden until published.
+model TeamMember {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  name      String
+  role      String
+  bio       String   @default("")
+  photoKey  String?
+  order     Int      @default(0)
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("team_member")
+}
+
+/// Questions and answers. placements lists where each one shows: "home", "membership".
+model FaqItem {
+  id         String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  question   String
+  answer     String
+  placements String[] @default([])
+  order      Int      @default(0)
+  published  Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("faq_item")
+}
+
+/// Newsletter sign-ups: double opt-in (status pending until the emailed link is used), one-click unsubscribe.
+/// Tokens are stored only as SHA-256 hashes.
+model NewsletterSubscriber {
+  id                   String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  email                String    @unique
+  topics               String[]  @default([])
+  status               String    @default("pending")
+  confirmTokenHash     String?   @unique
+  unsubscribeTokenHash String    @unique
+  consentText          String
+  consentAt            DateTime
+  confirmedAt          DateTime?
+  unsubscribedAt       DateTime?
+  source               String    @default("home")
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@index([status])
+  @@map("newsletter_subscriber")
 }

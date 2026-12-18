@@ -34,14 +34,14 @@ export class EmailAdapter {
     const c = config();
     if (c.EMAIL_TRANSPORT === 'smtp' && c.SMTP_URL) this.transport = nodemailer.createTransport(c.SMTP_URL);
   }
-  async send(to: string, subject: string, text: string, html?: string): Promise<SendResult> {
+  async send(to: string, subject: string, text: string, html?: string, headers?: Record<string, string>): Promise<SendResult> {
     if (!this.transport) {
-      capture({ channel: 'email', to, subject, body: text });
+      capture({ channel: 'email', to, subject, body: headers ? `${text}\n\n[headers] ${JSON.stringify(headers)}` : text });
       this.log.log(`[log transport] to=${to.replace(/(.).+@/, '$1***@')} subject="${subject}"`);
       return { ok: true, providerRef: 'log' };
     }
     try {
-      const r = await this.transport.sendMail({ from: config().EMAIL_FROM, to, subject, text, html });
+      const r = await this.transport.sendMail({ from: config().EMAIL_FROM, to, subject, text, html, headers });
       return { ok: true, providerRef: r.messageId };
     } catch (e) {
       return { ok: false, error: (e as Error).message };

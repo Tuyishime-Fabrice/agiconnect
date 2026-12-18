@@ -1,3 +1,4 @@
+import { BRAND } from '@agi/shared';
 import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
 import './globals.css';
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   icons: { icon: '/mark.svg', apple: '/apple-touch-icon.png' },
 };
 
-export const viewport: Viewport = { themeColor: '#16213E', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: BRAND.forest, width: 'device-width', initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const jar = await cookies();
@@ -33,10 +34,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         {/* DEMO_MODE (a public demo, for example on Vercel): say so on every page, so nobody mistakes it for the real service. */}
         {process.env.DEMO_MODE === 'true' && (
-          <p className="bg-amber-100 px-4 py-2 text-center text-sm font-semibold text-amber-900">{t.common.demoBanner}</p>
+          <p className="border-b border-terracotta-200 bg-terracotta-100 px-4 py-2 text-center text-sm font-semibold text-forest-500">{t.common.demoBanner}</p>
         )}
         <SiteHeader me={me} lowData={lowData} unread={unread} />
-        <main id="main" className="mx-auto min-h-[60vh] max-w-6xl px-4 py-6 sm:py-8">
+        <main id="main" className="wrap min-h-[60vh] py-6 sm:py-8">
           {children}
         </main>
         <SiteFooter signedIn={!!me} />

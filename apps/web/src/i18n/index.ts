@@ -3,7 +3,8 @@ import { pub } from './en/public';
 import { auth } from './en/auth';
 import { member } from './en/member';
 import { admin } from './en/admin';
+import { site } from './en/site';
 
 // All interface strings live here so French and Kinyarwanda can be added in R2 without touching components.
-export const t = { common, nav, labels, pub, auth, member, admin };
+export const t = { common, nav, labels, pub, auth, member, admin, site };
 export type Messages = typeof t;

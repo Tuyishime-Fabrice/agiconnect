@@ -49,22 +49,22 @@ export default async function Events({ searchParams }: { searchParams: Promise<R
 function NextUp({ ev }: { ev: EventCard }) {
   const d = dayBlock(ev.startsAt);
   return (
-    <Link href={`/events/${ev.slug}`} className="lift relative block overflow-hidden rounded-[2rem] bg-white p-6 text-navy-900 no-underline hover:text-navy-900 hover:no-underline sm:p-8">
-      <span className="eyebrow text-teal-700">{t.pub.heroes.events.nextUp}</span>
+    <Link href={`/events/${ev.slug}`} className="lift relative block overflow-hidden rounded-[2rem] bg-white p-6 text-forest-900 no-underline hover:text-forest-900 hover:no-underline sm:p-8">
+      <span className="eyebrow text-green-700">{t.pub.heroes.events.nextUp}</span>
       <span className="mt-4 flex items-center gap-4">
-        <span className="flex w-20 shrink-0 flex-col items-center rounded-3xl bg-gold-500 py-3">
+        <span className="flex w-20 shrink-0 flex-col items-center rounded-3xl bg-terracotta-500 py-3">
           <span className="display text-3xl leading-none">{d.day}</span>
           <span className="mt-1 text-sm font-bold uppercase">{d.month}</span>
         </span>
         <span className="display block text-lg leading-snug sm:text-xl">{ev.title}</span>
       </span>
-      <span className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-dashed border-navy-200 pt-4 text-sm text-slate-700">
+      <span className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-dashed border-forest-200 pt-4 text-sm text-sage-700">
         <span className="inline-flex items-center gap-1">
           <Icon name="calendar" size={16} />
           {dateTime(ev.startsAt)}
         </span>
         <span className="tabular font-bold">{ev.priceRwf > 0 ? rwf(ev.priceRwf) : t.common.free}</span>
-        <Icon name="chevron" size={20} className="ml-auto text-navy-500" />
+        <Icon name="chevron" size={20} className="ml-auto text-forest-500" />
       </span>
     </Link>
   );

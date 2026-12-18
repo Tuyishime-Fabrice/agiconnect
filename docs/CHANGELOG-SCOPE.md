@@ -82,6 +82,9 @@ Story IDs refer to [BACKLOG.md](BACKLOG.md).
 | RPT-05 | Pillar health and opportunity outcomes by source | Evidence for pillar leads and sponsors | MVP | RPT-S06 |
 | PRV-06 | Written and rehearsed incident runbook, including NCSA notification within 48 hours | Law 058/2021 breach notification | MVP (go-live gate) | PRV-S06 |
 | FND-01 | Mock payment provider that cannot run in production | Test every payment path without real money | MVP | F-14 |
+| CMS-10 | About page Team section and FAQ (home and Membership), both managed in admin without code changes | Session user request, Forest and Terracotta Phase 1 (2026-12-18) | MVP | Phase 1 |
+| NTF-09 | Newsletter sign-up (home and footer) with topics, explicit consent, double opt-in and one-click unsubscribe (RFC 8058); subscribers included in data export and deletion | Session user request, Phase 1 | MVP | Phase 1 |
+| RPT-06 | Home page numbers (members, events, partners) counted without demo data, hidden until an admin turns them on | Session user request, Phase 1 | MVP | Phase 1 |
 
 ## 3. Roles (SRS section 3)
 

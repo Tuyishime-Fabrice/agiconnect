@@ -35,7 +35,7 @@ export default async function Circle({ params }: { params: Promise<{ slug: strin
           {t.pub.heroes.circles.eyebrow}
         </Link>
         <PageHeader title={c.title} intro={c.topic} />
-        <div className="whitespace-pre-line rounded-[2rem] border border-navy-100/70 bg-white p-6 text-[1.0625rem] leading-relaxed sm:p-8">{c.description}</div>
+        <div className="whitespace-pre-line rounded-[2rem] border border-forest-100/70 bg-white p-6 text-[1.0625rem] leading-relaxed sm:p-8">{c.description}</div>
         {c.lead && (
           <p className="mt-4">
             <span className="font-semibold">{c.lead.name}</span>
@@ -45,15 +45,15 @@ export default async function Circle({ params }: { params: Promise<{ slug: strin
         {c.sessions.length > 0 && (
           <ol className="mt-8 space-y-3">
             {c.sessions.map((x, n) => (
-              <li key={x.id} className="flex items-center gap-4 rounded-3xl border border-navy-100/70 bg-white p-4">
-                <span className="display inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-gold-500 text-navy-900" aria-hidden="true">
+              <li key={x.id} className="flex items-center gap-4 rounded-3xl border border-forest-100/70 bg-white p-4">
+                <span className="display inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-terracotta-500 text-forest-900" aria-hidden="true">
                   {n + 1}
                 </span>
                 <div>
                 <Link href={`/events/${x.slug}`} className="font-semibold">
                   {x.title}
                 </Link>
-                <p className="text-sm text-slate-500">{dateTime(x.startsAt)}</p>
+                <p className="text-sm text-sage-500">{dateTime(x.startsAt)}</p>
                 </div>
               </li>
             ))}
@@ -61,7 +61,7 @@ export default async function Circle({ params }: { params: Promise<{ slug: strin
         )}
       </div>
       <aside className="lg:sticky lg:top-24 lg:self-start">
-        <Card className="border-t-[6px] border-t-gold-500">
+        <Card className="border-t-[6px] border-t-terracotta-500">
           <dl className="space-y-2 text-sm">
             {c.schedule && (
               <div>

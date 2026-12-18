@@ -39,14 +39,14 @@ function Members() {
       </form>
       {query.mentor && (
         <p className="mb-3">
-          <Badge tone="gold">{s.mentorDecision}</Badge>
+          <Badge tone="terracotta">{s.mentorDecision}</Badge>
         </p>
       )}
       {!data ? (
         <Loading error={error} />
       ) : (
         <>
-          <p className="mb-2 text-sm text-slate-600">{t.admin.common.total(data.total)}</p>
+          <p className="mb-2 text-sm text-sage-600">{t.admin.common.total(data.total)}</p>
           <Table
             rows={data.items}
             rowKey={(r) => r.id}

@@ -27,7 +27,7 @@ export default async function MyEvents() {
         </Link>
         <Badge tone={r.status === 'attended' || r.status === 'registered' ? 'green' : 'neutral'}>{t.labels.regStatus[r.status] ?? r.status}</Badge>
       </div>
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-sage-600">
         {dateTime(r.event.startsAt)}
         {r.event.venue ? ` · ${r.event.venue}` : ''}
       </p>
@@ -35,15 +35,15 @@ export default async function MyEvents() {
   );
   if (!list.length)
     return (
-      <div className="mx-auto max-w-2xl">
+      <div className="max-w-2xl">
         <PageHeader title={s.title} />
         <Empty icon="calendar" title={s.empty} action={<LinkButton href="/events">{s.browse}</LinkButton>} />
       </div>
     );
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <PageHeader title={s.title} />
-      <Section title={s.upcoming}>{upcoming.length ? <ul className="space-y-3">{upcoming.map(item)}</ul> : <p className="text-sm text-slate-500">{t.common.none}</p>}</Section>
+      <Section title={s.upcoming}>{upcoming.length ? <ul className="space-y-3">{upcoming.map(item)}</ul> : <p className="text-sm text-sage-500">{t.common.none}</p>}</Section>
       {past.length > 0 && (
         <Section title={s.past}>
           <ul className="space-y-3">{past.map(item)}</ul>

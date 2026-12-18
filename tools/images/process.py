@@ -8,7 +8,7 @@ Expected names in that folder (see docs/design/SHOT-LIST.md):
   pillar-<slug>.jpg                                 photos, 1600 x 1200
 
 Cut-outs keep their full canvas, so every pose lines up when they are stacked and cross-faded. Pillar photos are
-toned navy (a duotone from near-black navy to warm white), like the supporting photos in the design. Every image is
+toned forest (a duotone from deep forest to cream), like the supporting photos in the design. Every image is
 written as AVIF and WebP at several widths, so phones on a data bundle download only the size they show.
 """
 import sys
@@ -21,8 +21,8 @@ OUT = ROOT / 'apps' / 'web' / 'public' / 'img'
 
 CUTOUT_WIDTHS = (360, 540, 720, 1080)
 PHOTO_WIDTHS = (480, 800, 1200)
-NAVY_DARK = (11, 17, 31)
-WARM_LIGHT = (243, 239, 230)
+FOREST_DARK = (8, 26, 21)
+CREAM = (250, 246, 240)
 
 
 def save_all(im: Image.Image, dest: Path, widths, alpha: bool):
@@ -36,9 +36,9 @@ def save_all(im: Image.Image, dest: Path, widths, alpha: bool):
         r.save(dest.with_name(f'{dest.name}-{w}.webp'), quality=78 if alpha else 74, method=6)
 
 
-def navy_tone(im: Image.Image) -> Image.Image:
+def forest_tone(im: Image.Image) -> Image.Image:
     grey = ImageOps.autocontrast(ImageOps.grayscale(im), cutoff=1)
-    return ImageOps.colorize(grey, black=NAVY_DARK, white=WARM_LIGHT, mid=(96, 104, 128))
+    return ImageOps.colorize(grey, black=FOREST_DARK, white=CREAM, mid=(74, 95, 87))
 
 
 def main(src: Path):
@@ -49,7 +49,7 @@ def main(src: Path):
             print('cut-out', out)
     for f in sorted(src.glob('pillar-*.jpg')):
         slug = f.stem.removeprefix('pillar-')
-        save_all(navy_tone(Image.open(f)), OUT / 'pillars' / slug, PHOTO_WIDTHS, alpha=False)
+        save_all(forest_tone(Image.open(f)), OUT / 'pillars' / slug, PHOTO_WIDTHS, alpha=False)
         print('pillar', slug)
 
 

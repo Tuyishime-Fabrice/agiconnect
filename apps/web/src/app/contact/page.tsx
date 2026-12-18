@@ -10,9 +10,9 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
   const c = t.pub.contact;
   const h = t.pub.heroes.contact;
   return (
-    <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-navy-100/70 bg-white lg:grid-cols-[1fr_1.3fr]">
+    <div className="grid max-w-5xl overflow-hidden rounded-[2rem] border border-forest-100/70 bg-white lg:grid-cols-[1fr_1.3fr]">
       <div className="dark-section glow relative overflow-hidden p-8 sm:p-10">
-        <p className="eyebrow text-gold-300">{h.eyebrow}</p>
+        <p className="eyebrow text-terracotta-300">{h.eyebrow}</p>
         <h1 className="display mt-3 text-3xl text-white sm:text-4xl">
           {c.title.split(' ').slice(0, -1).join(' ')} <span className="hl">{c.title.split(' ').slice(-1)}</span>
         </h1>
@@ -20,7 +20,7 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
         <ul className="mt-8 space-y-3 text-sm">
           {c.topics.map((x) => (
             <li key={x.value} className="flex items-center gap-3 text-white/85">
-              <span className="inline-flex size-6 items-center justify-center rounded-full bg-gold-500 text-navy-900">
+              <span className="inline-flex size-6 items-center justify-center rounded-full bg-terracotta-500 text-forest-900">
                 <Icon name="check" size={13} />
               </span>
               {x.label}
@@ -31,8 +31,8 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
           <Icon name="clock" size={16} />
           {h.reply}
         </p>
-        <Asterisk className="absolute -bottom-6 -right-6 size-28 text-gold-500/80" />
-        <Star className="absolute right-10 top-10 size-5 text-gold-300" />
+        <Asterisk className="absolute -bottom-6 -right-6 size-28 text-terracotta-500/80" />
+        <Star className="absolute right-10 top-10 size-5 text-terracotta-300" />
       </div>
       <div className="p-6 sm:p-10">
         <ContactForm topic={topic} />

@@ -9,25 +9,25 @@ export function OpportunityItem({ o, pillars }: { o: OpportunityCard; pillars: P
   return (
     <Card as="li" className="lift relative flex flex-col gap-3">
       <div className="flex items-center gap-3">
-        <span className="font-display inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-navy-500 text-sm font-extrabold text-gold-300" aria-hidden="true">
+        <span className="font-display inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-forest-500 text-sm font-extrabold text-terracotta-300" aria-hidden="true">
           {o.organisationName.slice(0, 1).toUpperCase()}
         </span>
         <p className="min-w-0 text-sm">
-          <span className="block truncate font-bold text-navy-500">{o.organisationName}</span>
-          {o.locationText && <span className="block truncate text-slate-600">{o.locationText}</span>}
+          <span className="block truncate font-bold text-forest-500">{o.organisationName}</span>
+          {o.locationText && <span className="block truncate text-sage-600">{o.locationText}</span>}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Badge tone="blue">{t.labels.opportunityType[o.type] ?? o.type}</Badge>
-        {o.remote && <Badge tone="teal">{t.common.remote}</Badge>}
+        <Badge tone="green">{t.labels.opportunityType[o.type] ?? o.type}</Badge>
+        {o.remote && <Badge tone="green">{t.common.remote}</Badge>}
         {o.saved && <Badge tone="green" icon="bookmark">{t.common.saved}</Badge>}
       </div>
       <h3 className="text-lg font-bold leading-snug">
-        <Link href={`/opportunities/${o.slug}`} className="text-navy-500 after:absolute after:inset-0 after:rounded-3xl after:content-['']">
+        <Link href={`/opportunities/${o.slug}`} className="text-forest-500 after:absolute after:inset-0 after:rounded-3xl after:content-['']">
           {o.title}
         </Link>
       </h3>
-      <div className="mt-auto flex flex-col gap-2 border-t border-navy-100/70 pt-3">
+      <div className="mt-auto flex flex-col gap-2 border-t border-forest-100/70 pt-3">
         <Deadline deadline={o.deadline} rolling={o.rolling} />
         <TrustBadge level={o.sourceTrustLevel} verifiedAt={o.verifiedAt} />
         <PillarChips ids={o.pillarIds} pillars={pillars} />
@@ -42,35 +42,35 @@ export function EventItem({ e, pillars }: { e: EventCard; pillars: Pillar[] }) {
   return (
     <Card as="li" className="lift relative flex flex-col gap-3">
       <div className="flex items-start gap-4">
-        <span className="flex w-14 shrink-0 flex-col items-center rounded-2xl bg-gold-500 py-2 text-navy-900" aria-hidden="true">
+        <span className="flex w-14 shrink-0 flex-col items-center rounded-2xl bg-terracotta-500 py-2 text-forest-900" aria-hidden="true">
           <span className="display text-xl leading-none">{d.day}</span>
           <span className="mt-1 text-xs font-bold uppercase">{d.month}</span>
         </span>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <Badge tone="teal">{t.labels.eventType[e.type] ?? e.type}</Badge>
-          {e.audience === 'members' && <Badge tone="navy">{t.pub.events.membersOnly}</Badge>}
+          <Badge tone="green">{t.labels.eventType[e.type] ?? e.type}</Badge>
+          {e.audience === 'members' && <Badge tone="forest">{t.pub.events.membersOnly}</Badge>}
           {e.myStatus && <Badge tone="green" icon="check">{t.labels.regStatus[e.myStatus] ?? e.myStatus}</Badge>}
         </div>
       </div>
       <h3 className="text-lg font-bold leading-snug">
-        <Link href={`/events/${e.slug}`} className="text-navy-500 after:absolute after:inset-0 after:rounded-3xl after:content-['']">
+        <Link href={`/events/${e.slug}`} className="text-forest-500 after:absolute after:inset-0 after:rounded-3xl after:content-['']">
           {e.title}
         </Link>
       </h3>
-      <p className="flex items-center gap-1 text-sm font-semibold text-navy-500">
+      <p className="flex items-center gap-1 text-sm font-semibold text-forest-500">
         <Icon name="calendar" size={16} />
         {dateTime(e.startsAt)}
       </p>
       {e.venue && (
-        <p className="flex items-center gap-1 text-sm text-slate-600">
+        <p className="flex items-center gap-1 text-sm text-sage-600">
           <Icon name="pin" size={16} />
           {e.venue}
         </p>
       )}
-      <p className="mt-auto flex flex-wrap gap-x-3 border-t border-navy-100/70 pt-3 text-sm text-slate-600">
-        <span className="tabular font-bold text-navy-500">{e.priceRwf > 0 ? rwf(e.priceRwf) : t.common.free}</span>
+      <p className="mt-auto flex flex-wrap gap-x-3 border-t border-forest-100/70 pt-3 text-sm text-sage-600">
+        <span className="tabular font-bold text-forest-500">{e.priceRwf > 0 ? rwf(e.priceRwf) : t.common.free}</span>
         {!!e.cpdMinutes && <span>{t.pub.events.cpd(hours(e.cpdMinutes))}</span>}
-        {e.seatsLeft != null && e.seatsLeft <= 20 && <span className="font-semibold text-terracotta-700">{t.pub.events.seatsLeft(e.seatsLeft)}</span>}
+        {e.seatsLeft != null && e.seatsLeft <= 20 && <span className="font-semibold text-red-700">{t.pub.events.seatsLeft(e.seatsLeft)}</span>}
       </p>
       <PillarChips ids={e.pillarIds} pillars={pillars} />
       {e.reason && <Reason text={e.reason} />}
@@ -81,7 +81,7 @@ export function EventItem({ e, pillars }: { e: EventCard; pillars: Pillar[] }) {
 /** "Why am I seeing this" line on every recommended card (build prompt 2.6). */
 export function Reason({ text }: { text: string }) {
   return (
-    <p className="flex items-start gap-1 text-xs text-slate-500">
+    <p className="flex items-start gap-1 text-xs text-sage-500">
       <Icon name="info" size={14} className="mt-0.5 shrink-0" />
       <span>
         <span className="sr-only">{t.common.whyThis} </span>

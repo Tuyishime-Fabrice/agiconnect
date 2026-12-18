@@ -79,7 +79,7 @@ export default function OppReview({ params }: { params: Promise<{ id: string }> 
       </p>
       <AdminHeader title={o.title} intro={o.organisationName} />
       <div className="mb-4 flex flex-wrap gap-2">
-        <Badge tone="navy">{t.labels.oppStatus[o.status] ?? o.status}</Badge>
+        <Badge tone="forest">{t.labels.oppStatus[o.status] ?? o.status}</Badge>
         <Badge>{s.level(o.sourceTrustLevel)}</Badge>
         <Badge>{`${s.submittedVia}: ${o.submittedVia}`}</Badge>
         <Badge tone={new Date(o.dueAt) < new Date() && open ? 'bad' : 'neutral'}>{`${s.due} ${dateTime(o.dueAt)}`}</Badge>
@@ -169,7 +169,7 @@ export default function OppReview({ params }: { params: Promise<{ id: string }> 
                     <Card>
                       <p className="font-semibold">{r.reason}</p>
                       {r.details && <p className="text-sm">{r.details}</p>}
-                      <p className="text-xs text-slate-500">{`${dateTime(r.createdAt)} · ${t.labels.requestStatus[r.status] ?? r.status}`}</p>
+                      <p className="text-xs text-sage-500">{`${dateTime(r.createdAt)} · ${t.labels.requestStatus[r.status] ?? r.status}`}</p>
                     </Card>
                   </li>
                 ))}

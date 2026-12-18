@@ -8,7 +8,7 @@ test('J1 join, onboard and pay with MTN MoMo', async ({ page, context, baseURL }
   await page.goto('/join');
   await page.getByLabel('First name').fill('Aimable');
   await page.getByLabel('Last name').fill('Tester');
-  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Password').fill('kigali-hills-2026');
   await page.locator('input[name=terms]').check();
   await page.getByRole('button', { name: 'Create my account' }).click();

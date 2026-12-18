@@ -67,7 +67,7 @@ export function PhoneForm({ phone, verified }: { phone: string | null; verified:
         <Input name="phone" type="tel" inputMode="tel" label={s.phone} value={num} onChange={(e) => setNum(e.target.value)} required error={fields.phone} />
         {sent && (
           <>
-            <p className="mb-2 text-sm text-slate-600">{s.codeSent}</p>
+            <p className="mb-2 text-sm text-sage-600">{s.codeSent}</p>
             <Input name="code" label={s.code} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required error={fields.code} />
           </>
         )}
@@ -88,10 +88,10 @@ export function Totp({ enabled }: { enabled: boolean }) {
   return (
     <Card className="mb-6">
       <h2 className="mb-1 display text-lg">{s.totpTitle}</h2>
-      <p className="mb-3 text-sm text-slate-600">{enabled ? s.totpOn : s.totpOff}</p>
+      <p className="mb-3 text-sm text-sage-600">{enabled ? s.totpOn : s.totpOff}</p>
       {error && <Alert tone="error">{error}</Alert>}
       {codes && (
-        <div className="mb-3 rounded-lg border border-gold-200 bg-gold-50 p-3">
+        <div className="mb-3 rounded-lg border border-terracotta-200 bg-terracotta-50 p-3">
           <p className="font-semibold">{s.recoveryTitle}</p>
           <p className="mb-2 text-sm">{s.recoveryBody}</p>
           <ul className="grid grid-cols-2 gap-1 font-mono text-sm">
@@ -159,12 +159,12 @@ export function Sessions({ list }: { list: { id: string; userAgent: string | nul
   return (
     <Card>
       <h2 className="mb-3 display text-lg">{s.sessionsTitle}</h2>
-      <ul className="divide-y divide-navy-100/70 text-sm">
+      <ul className="divide-y divide-forest-100/70 text-sm">
         {list.map((x) => (
           <li key={x.id} className="flex flex-wrap items-center gap-2 py-2">
             <span className="min-w-0 flex-1">
               <span className="block truncate">{x.userAgent ?? '-'}</span>
-              <span className="text-xs text-slate-500">{x.current ? s.thisDevice : s.lastSeen(dateTime(x.lastSeenAt))}</span>
+              <span className="text-xs text-sage-500">{x.current ? s.thisDevice : s.lastSeen(dateTime(x.lastSeenAt))}</span>
             </span>
             {!x.current && (
               <Button

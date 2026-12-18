@@ -42,7 +42,7 @@ export function LowDataToggle({ on, variant = 'pill' }: { on: boolean; variant?:
           <span className="block">{t.common.lowData}</span>
           <span className="block text-xs font-medium text-white/75">{t.common.lowDataHint}</span>
         </span>
-        <span aria-hidden="true" className={cx('shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold', on ? 'border-gold-500 bg-gold-500 text-navy-500' : 'border-white/40 text-white/85')}>
+        <span aria-hidden="true" className={cx('shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold', on ? 'border-terracotta-500 bg-terracotta-500 text-forest-500' : 'border-white/40 text-white/85')}>
           {on ? t.common.on : t.common.off}
         </span>
       </button>
@@ -57,7 +57,7 @@ export function LowDataToggle({ on, variant = 'pill' }: { on: boolean; variant?:
       className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-white/10"
     >
       <span className="sr-only">{t.common.lowDataToggle(on)}</span>
-      <span aria-hidden="true" className={cx('rounded-full border px-2 py-0.5 text-[11px] font-bold', on ? 'border-gold-500 bg-gold-500 text-navy-500' : 'border-white/40 text-white/85')}>
+      <span aria-hidden="true" className={cx('rounded-full border px-2 py-0.5 text-[11px] font-bold', on ? 'border-terracotta-500 bg-terracotta-500 text-forest-500' : 'border-white/40 text-white/85')}>
         {t.common.lowDataShort}
       </span>
     </button>
@@ -77,13 +77,13 @@ export function MemberNav() {
   const path = usePathname();
   if (path.startsWith('/admin')) return null;
   return (
-    <nav aria-label="Member" className="fixed inset-x-2 bottom-2 z-30 rounded-[1.75rem] border border-white/10 bg-ink/95 p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_18px_40px_-18px_rgba(11,17,31,0.7)] backdrop-blur lg:bottom-auto lg:left-2 lg:right-auto lg:top-24 lg:w-[4.75rem] lg:pb-1">
+    <nav aria-label="Member" className="fixed inset-x-2 bottom-2 z-30 rounded-[1.75rem] border border-white/10 bg-ink/95 p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_18px_40px_-18px_rgba(15,46,37,0.7)] backdrop-blur lg:bottom-auto lg:left-2 lg:right-auto lg:top-24 lg:w-[4.75rem] lg:pb-1">
       <ul className="grid grid-cols-5 gap-1 lg:grid-cols-1">
         {memberItems.map((i) => {
           const active = path === i.href || (i.href !== '/home' && path.startsWith(i.href));
           return (
             <li key={i.href}>
-              <Link href={i.href} aria-current={active ? 'page' : undefined} className={cx('flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-3xl text-[10px] font-semibold no-underline transition-colors hover:no-underline', active ? 'bg-gold-500 text-navy-900 hover:text-navy-900' : 'text-white/75 hover:bg-white/10 hover:text-white')}>
+              <Link href={i.href} aria-current={active ? 'page' : undefined} className={cx('flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-3xl text-[10px] font-semibold no-underline transition-colors hover:no-underline', active ? 'bg-terracotta-500 text-forest-900 hover:text-forest-900' : 'text-white/75 hover:bg-white/10 hover:text-white')}>
                 <Icon name={i.icon} size={22} />
                 {i.label}
               </Link>
@@ -121,6 +121,27 @@ export function ServiceWorker() {
     if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
       navigator.serviceWorker.register('/sw.js').catch(() => undefined);
     }
+  }, []);
+  return null;
+}
+
+/** Closes the header dropdowns on Escape, on a click outside them, or when another one opens. */
+export function NavCloser() {
+  useEffect(() => {
+    const menus = () => [...document.querySelectorAll<HTMLDetailsElement>('details[data-nav-menu][open]')];
+    const onClick = (e: MouseEvent) => menus().forEach((d) => !d.contains(e.target as Node) && d.removeAttribute('open'));
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const open = menus();
+      open.forEach((d) => d.removeAttribute('open'));
+      open[0]?.querySelector('summary')?.focus();
+    };
+    document.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('click', onClick);
+      document.removeEventListener('keydown', onKey);
+    };
   }, []);
   return null;
 }

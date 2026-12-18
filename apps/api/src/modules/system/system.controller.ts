@@ -51,9 +51,9 @@ export class SystemController {
       where: { status: { in: ['sent', 'queued', 'sending'] }, ...(to ? { toAddress: to } : {}) },
       orderBy: { createdAt: 'desc' },
       take: 50,
-      select: { channel: true, toAddress: true, subject: true, body: true, createdAt: true },
+      select: { channel: true, toAddress: true, subject: true, body: true, headers: true, createdAt: true },
     });
-    const stored = rows.map((r) => ({ channel: r.channel, to: r.toAddress, subject: r.subject ?? undefined, body: r.body, at: r.createdAt.toISOString() }));
+    const stored = rows.map((r) => ({ channel: r.channel, to: r.toAddress, subject: r.subject ?? undefined, body: r.body, ...(r.headers ? { headers: r.headers } : {}), at: r.createdAt.toISOString() }));
     const memory = devOutbox.filter((m) => !to || m.to === to);
     return [...memory, ...stored].slice(0, 50);
   }

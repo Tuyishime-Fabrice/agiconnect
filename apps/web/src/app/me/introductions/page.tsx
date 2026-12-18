@@ -22,9 +22,9 @@ export default async function Intros() {
   await requireMember('/me/introductions');
   const d = await api<{ sent: Intro[]; received: Intro[] }>('/me/introductions');
   const s = t.member.intros;
-  const status = (x: string) => <Badge tone={x === 'accepted' ? 'green' : x === 'pending' ? 'blue' : 'neutral'}>{(s as Record<string, unknown>)[x] as string ?? x}</Badge>;
+  const status = (x: string) => <Badge tone={x === 'accepted' ? 'green' : x === 'pending' ? 'green' : 'neutral'}>{(s as Record<string, unknown>)[x] as string ?? x}</Badge>;
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <PageHeader title={s.title} />
       <Section title={s.received}>
         {d.received.length ? (
@@ -37,12 +37,12 @@ export default async function Intros() {
                   </Link>
                   {status(r.status)}
                 </div>
-                {r.headline && <p className="text-sm text-slate-600">{r.headline}</p>}
+                {r.headline && <p className="text-sm text-sage-600">{r.headline}</p>}
                 <p className="mt-2 text-sm">
                   <span className="font-semibold">{t.labels.introReason[r.reason] ?? r.reason}: </span>
                   {r.note}
                 </p>
-                <p className="text-xs text-slate-500">{date(r.createdAt)}</p>
+                <p className="text-xs text-sage-500">{date(r.createdAt)}</p>
                 {r.status === 'pending' && <Decide id={r.id} />}
               </Card>
             ))}
@@ -62,13 +62,13 @@ export default async function Intros() {
                   </Link>
                   {status(r.status)}
                 </div>
-                <p className="mt-1 text-sm text-slate-600">{t.labels.introReason[r.reason] ?? r.reason}</p>
-                <p className="text-xs text-slate-500">{date(r.createdAt)}</p>
+                <p className="mt-1 text-sm text-sage-600">{t.labels.introReason[r.reason] ?? r.reason}</p>
+                <p className="text-xs text-sage-500">{date(r.createdAt)}</p>
               </Card>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-slate-500">{t.common.none}</p>
+          <p className="text-sm text-sage-500">{t.common.none}</p>
         )}
       </Section>
     </div>

@@ -60,8 +60,9 @@ export class PrivacyService {
       this.prisma.channelConsent.findMany({ where: { userId: id } }),
       this.prisma.verificationRequest.findMany({ where: { userId: id }, select: { kind: true, status: true, createdAt: true, decidedAt: true, reason: true } }),
     ]);
+    const newsletter = await this.prisma.newsletterSubscriber.findUnique({ where: { email: user.email.toLowerCase() }, select: { email: true, topics: true, status: true, consentText: true, consentAt: true, confirmedAt: true, unsubscribedAt: true, source: true } });
     await this.prisma.dataSubjectRequest.create({ data: { userId: id, type: 'access', status: 'completed', dueAt: new Date(), completedAt: new Date(), outcome: 'Self-service export' } });
-    return { exportedAt: new Date(), user, profile, memberships, payments, receipts, registrations, saved, outcomes, submissions, introsSent, introsReceived, circles, certificates, cpd, points, notifications, preferences, consents, channelConsents, verifications };
+    return { exportedAt: new Date(), user, profile, memberships, payments, receipts, registrations, saved, outcomes, submissions, introsSent, introsReceived, circles, certificates, cpd, points, notifications, preferences, consents, channelConsents, verifications, newsletter };
   }
 
   async consents(auth: AuthContext) {
@@ -101,6 +102,7 @@ export class PrivacyService {
     const files = await this.prisma.verificationRequest.findMany({ where: { userId, fileKey: { not: null }, fileDeletedAt: null } });
     for (const f of files) await this.storage.remove(f.fileKey!);
     await this.prisma.$transaction([
+      this.prisma.newsletterSubscriber.deleteMany({ where: { email: u.email.toLowerCase() } }),
       this.prisma.verificationRequest.updateMany({ where: { userId }, data: { fileDeletedAt: new Date(), note: null } }),
       this.prisma.session.deleteMany({ where: { userId } }),
       this.prisma.authIdentity.deleteMany({ where: { userId } }),

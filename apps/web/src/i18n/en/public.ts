@@ -21,7 +21,7 @@ export const pub = {
     partnersTitle: 'With support from',
     finalTitle: 'Ready to start?',
     finalBody: 'Joining is free. Upgrade any time.',
-    // Redesigned home page (docs/design/DESIGN-SYSTEM.md). Headings are split so a key phrase sits on a gold block.
+    // Redesigned home page (docs/design/DESIGN-SYSTEM.md). Headings are split so a key phrase sits on a terracotta block.
     heroTitleBefore: 'Grow your career with people who build',
     heroTitleHighlight: 'Africa’s economies',
     heroChip: 'Every opportunity checked by a person',
@@ -40,7 +40,7 @@ export const pub = {
         cta: 'Browse opportunities',
         href: '/opportunities',
         members: false,
-        alt: 'Illustrative photo: a professional in a navy suit smiling at her phone',
+        alt: 'Illustrative photo: a professional in a dark green suit smiling at her phone',
       },
       {
         key: 'events',
@@ -90,7 +90,7 @@ export const pub = {
         alt: 'Illustrative photo: the same professional smiling with her arms crossed',
       },
     ] as { key: string; title: string; body: string; cta: string; href: string; members: boolean; alt: string; pose?: number }[],
-    heroAlt: 'Illustrative photo: a smiling professional in a navy suit with her arms crossed',
+    heroAlt: 'Illustrative photo: a smiling professional in a dark green suit with her arms crossed',
     pillarsBefore: 'Six pillars,',
     pillarsHighlight: 'one community',
     pillarsCta: 'Explore all pillars',
@@ -142,13 +142,6 @@ export const pub = {
     eligibility: 'Who it is for',
     verificationNote: 'We will ask for a student card, an institution email or a graduation year before you pay.',
     orgNote: 'For employers, banks, universities and development partners. We send an invoice.',
-    faqTitle: 'Questions',
-    faq: [
-      { q: 'How do I pay?', a: 'With MTN MoMo or Airtel Money. You get a prompt on your phone, enter your PIN, and your membership starts straight away. A receipt arrives by email and in the app.' },
-      { q: 'Can I get a refund?', a: 'Yes, within the period set out in the refund policy. Contact us and we will help.' },
-      { q: 'What happens when my membership ends?', a: 'We remind you 30, 7 and 1 days before. If you do not renew, your account stays open on the free Explorer plan and you keep your certificates.' },
-      { q: 'Can my employer pay?', a: 'Yes. Organisation membership covers several staff and is invoiced. Use the contact form.' },
-    ],
   },
   pillars: {
     title: 'Pillars',
@@ -311,10 +304,10 @@ export const pub = {
   legal: {
     draftNote: 'This text is a draft and must be reviewed by a lawyer before launch.',
   },
-  // Opening bands of the public pages (components/page-hero.tsx). The highlight is the part on the gold block.
+  // Opening bands of the public pages (components/page-hero.tsx). The highlight is the part on the terracotta block.
   heroes: {
     about: { eyebrow: 'About us' },
-    membership: { eyebrow: 'Membership', title: 'Start free. Grow when you are ready.', highlight: 'Grow', recommended: 'Recommended', faqEyebrow: 'Good to know' },
+    membership: { eyebrow: 'Membership', title: 'Start free. Grow when you are ready.', highlight: 'Grow', recommended: 'Recommended' },
     pillars: { eyebrow: 'Pillars', title: 'Choose the pillars that fit your work', highlight: 'fit your work', explore: 'Explore' },
     events: { eyebrow: 'Events', title: 'Learn with people in your field', highlight: 'in your field', nextUp: 'Next up', allLabel: 'All events' },
     opps: { eyebrow: 'Opportunities', title: 'Opportunities checked by a person', highlight: 'checked by a person', checks: 'What we check on every listing', points: ['The official website', 'The deadline', 'The organisation', 'Nobody asks you for a fee'] },

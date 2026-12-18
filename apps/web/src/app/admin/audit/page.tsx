@@ -37,7 +37,7 @@ export default function Audit() {
               { label: s.actor, render: (r) => <code className="text-xs">{r.actorId?.slice(0, 8) ?? 'system'}</code> },
               { label: s.action, render: (r) => r.action },
               { label: s.entity, render: (r) => `${r.entity}${r.entityId ? ` ${r.entityId.slice(0, 8)}` : ''}` },
-              { label: t.admin.common.reason, render: (r) => <span className="block max-w-xs truncate text-xs text-slate-600">{r.after ? JSON.stringify(r.after) : ''}</span> },
+              { label: t.admin.common.reason, render: (r) => <span className="block max-w-xs truncate text-xs text-sage-600">{r.after ? JSON.stringify(r.after) : ''}</span> },
             ]}
           />
           <div className="mt-3 flex gap-2">

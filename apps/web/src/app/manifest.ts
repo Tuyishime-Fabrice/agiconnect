@@ -1,3 +1,4 @@
+import { BRAND } from '@agi/shared';
 import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -7,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Verified opportunities, events, Circles and introductions for African professionals.',
     start_url: '/home',
     display: 'standalone',
-    background_color: '#F8FAFC',
-    theme_color: '#16213E',
+    background_color: BRAND.cream,
+    theme_color: BRAND.forest,
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },

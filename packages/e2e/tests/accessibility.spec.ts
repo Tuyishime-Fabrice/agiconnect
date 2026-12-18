@@ -44,7 +44,7 @@ test.describe('accessibility (WCAG 2.1 AA, automated)', () => {
     await resetLimits(page.context(), baseURL!);
     await scanAll(
       page,
-      ['/', '/about', '/membership', '/join', '/login', '/forgot-password', '/check-email', '/contact', '/events', '/opportunities', '/circles', '/library', '/news', '/partners', '/pillars', '/legal/privacy', '/legal/terms', '/verify', '/offline'],
+      ['/', '/about', '/membership', '/join', '/login', '/forgot-password', '/check-email', '/contact', '/events', '/opportunities', '/circles', '/library', '/news', '/partners', '/pillars', '/legal/privacy', '/legal/terms', '/verify', '/offline', '/newsletter/confirm?token=x', '/newsletter/unsubscribe?token=x'],
       [['/events', '/events/'], ['/opportunities', '/opportunities/'], ['/circles', '/circles/'], ['/library', '/library/'], ['/news', '/news/'], ['/pillars', '/pillars/']],
     );
   });

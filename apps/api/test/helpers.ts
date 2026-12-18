@@ -115,7 +115,7 @@ export async function seedReference(prisma: PrismaService) {
     { key: 'professional', name: 'Professional', priceRwf: 50000, order: 2, entitlements: ['library.full', 'events.member', 'circles.join', 'circles.priority', 'directory.search', 'introductions.send', 'certificates', 'cpd', 'mentor.apply'] },
   ];
   for (const t of tiers) await prisma.membershipTier.upsert({ where: { key: t.key }, create: t, update: {} });
-  await prisma.pillar.upsert({ where: { slug: 'data-science-ai' }, create: { slug: 'data-science-ai', name: 'Data Science & AI', colour: '#1D4ED8', icon: 'cpu' }, update: {} });
+  await prisma.pillar.upsert({ where: { slug: 'data-science-ai' }, create: { slug: 'data-science-ai', name: 'Data Science & AI', colour: '#0F2E25', icon: 'cpu' }, update: {} });
 }
 
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));

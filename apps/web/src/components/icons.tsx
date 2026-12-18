@@ -53,18 +53,21 @@ export function Icon({ name, size = 20, ...rest }: { name: string; size?: number
 }
 
 /**
- * The AGI Community mark: an arched "A" whose crossbar is a gold chevron pointing up (growth).
- * Shown on a navy tile so it reads the same on white, paper, gold and dark backgrounds.
- * Source files and usage rules: docs/design/logo/.
+ * The AGI Community mark: a forest circle with three green bars (white outline) and a terracotta growth line
+ * ending in a dot. Redrawn from the founder's original logo. Source files and the renderer: tools/logo/,
+ * docs/design/logo/ (the previous arched "A" is kept in docs/design/logo/archive/).
  */
 export function Mark({ size = 36 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 168 168" aria-hidden="true" className="keep shrink-0">
-      <rect width="168" height="168" rx="44" fill="#16213E" />
-      <g transform="translate(24 24)">
-        <path fill="#fff" d="M0 120V60A60 60 0 0 1 120 60V120H80V60A20 20 0 0 0 40 60V120Z" />
-        <path fill="#E8A317" d="M40 104V84L60 68L80 84V104L60 88Z" />
+      <circle cx="84" cy="84" r="80" fill="var(--color-forest-500)" />
+      <g fill="var(--color-green-500)" stroke="#fff" strokeWidth="3.5" strokeLinejoin="round">
+        <rect x="42" y="96" width="22" height="40" rx="1.5" />
+        <rect x="72" y="74" width="22" height="62" rx="1.5" />
+        <rect x="102" y="50" width="22" height="86" rx="1.5" />
       </g>
+      <path d="M38 98 L70 76 L98 62 L126 28" fill="none" stroke="var(--color-terracotta-500)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="127" cy="27" r="9" fill="var(--color-terracotta-500)" />
     </svg>
   );
 }

@@ -20,7 +20,7 @@ export default function Verifications() {
       <AdminHeader title={s.title} />
       <div className="mb-3 flex flex-wrap gap-2">
         {['pending', 'approved', 'rejected'].map((x) => (
-          <button key={x} type="button" onClick={() => setStatus(x)} aria-pressed={status === x} className={`rounded-full border px-3 py-1 text-sm font-semibold ${status === x ? 'border-navy-500 bg-navy-500 text-white' : 'border-slate-200 bg-white'}`}>
+          <button key={x} type="button" onClick={() => setStatus(x)} aria-pressed={status === x} className={`rounded-full border px-3 py-1 text-sm font-semibold ${status === x ? 'border-forest-500 bg-forest-500 text-white' : 'border-sage-200 bg-white'}`}>
             {t.labels.requestStatus[x]}
           </button>
         ))}
@@ -34,7 +34,7 @@ export default function Verifications() {
           columns={[
             { label: t.admin.members.name, render: (r) => <Link href={`/admin/members/${r.userId}`} className="font-semibold">{r.user.profile ? `${r.user.profile.firstName} ${r.user.profile.lastName}` : r.user.email}</Link> },
             { label: t.admin.f.type, render: (r) => s.kind[r.kind] ?? r.kind },
-            { label: t.admin.f.notes, render: (r) => <span className="text-slate-600">{[r.note, r.user.profile?.graduationYear && `${r.user.profile.graduationYear}`].filter(Boolean).join(' · ')}</span> },
+            { label: t.admin.f.notes, render: (r) => <span className="text-sage-600">{[r.note, r.user.profile?.graduationYear && `${r.user.profile.graduationYear}`].filter(Boolean).join(' · ')}</span> },
             { label: t.admin.common.created, render: (r) => date(r.createdAt), className: 'whitespace-nowrap' },
             { label: s.file, render: (r) => r.fileUrl && <a href={r.fileUrl} target="_blank" rel="noopener noreferrer">{s.file}</a> },
             {

@@ -4,7 +4,7 @@ import { btn } from './ui';
 /** Plain GET form so filters work without JavaScript and keep the URL shareable. */
 export function FilterBar({ action, children, clearHref }: { action: string; children: React.ReactNode; clearHref?: string }) {
   return (
-    <form action={action} method="get" className="mb-8 grid gap-3 rounded-3xl border border-navy-100/70 bg-white p-4 shadow-[0_12px_32px_-26px_rgba(11,17,31,0.4)] sm:grid-cols-[repeat(auto-fit,minmax(160px,1fr))] sm:items-end">
+    <form action={action} method="get" className="mb-8 grid gap-3 rounded-3xl border border-forest-100/70 bg-white p-4 shadow-[0_12px_32px_-26px_rgba(15,46,37,0.4)] sm:grid-cols-[repeat(auto-fit,minmax(160px,1fr))] sm:items-end">
       {children}
       <div className="flex gap-2">
         <button type="submit" className={btn('primary', 'flex-1')}>
@@ -24,7 +24,7 @@ export function FilterSelect({ name, label, value, options }: { name: string; la
   return (
     <label className="block text-sm font-semibold">
       {label}
-      <select name={name} defaultValue={value ?? ''} className="mt-1 block min-h-11 w-full rounded-full border border-navy-200 bg-white px-3 font-normal">
+      <select name={name} defaultValue={value ?? ''} className="mt-1 block min-h-11 w-full rounded-full border border-forest-200 bg-white px-3 font-normal">
         <option value="">{t.common.all}</option>
         {options.map((o) => (
           <option key={o.value} value={o.value}>

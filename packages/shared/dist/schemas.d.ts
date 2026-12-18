@@ -726,3 +726,71 @@ export declare const tierSchema: z.ZodObject<{
     entitlements?: string[] | undefined;
     selfCheckout?: boolean | undefined;
 }>;
+/** Newsletter topics a visitor can choose. Labels live in the web locale files. */
+export declare const NEWSLETTER_TOPICS: readonly ["jobs", "webinars", "hackathons", "courses"];
+export type NewsletterTopic = (typeof NEWSLETTER_TOPICS)[number];
+export declare const newsletterSchema: z.ZodObject<{
+    email: z.ZodString;
+    topics: z.ZodArray<z.ZodEnum<["jobs", "webinars", "hackathons", "courses"]>, "many">;
+    consent: z.ZodLiteral<true>;
+    source: z.ZodDefault<z.ZodEnum<["home", "footer"]>>;
+    website: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    email: string;
+    topics: ("jobs" | "webinars" | "hackathons" | "courses")[];
+    consent: true;
+    source: "home" | "footer";
+    website?: string | undefined;
+}, {
+    email: string;
+    topics: ("jobs" | "webinars" | "hackathons" | "courses")[];
+    consent: true;
+    website?: string | undefined;
+    source?: "home" | "footer" | undefined;
+}>;
+export declare const newsletterTokenSchema: z.ZodObject<{
+    token: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    token: string;
+}, {
+    token: string;
+}>;
+export declare const teamMemberSchema: z.ZodObject<{
+    name: z.ZodString;
+    role: z.ZodString;
+    bio: z.ZodDefault<z.ZodString>;
+    order: z.ZodDefault<z.ZodNumber>;
+    published: z.ZodDefault<z.ZodBoolean>;
+}, "strip", z.ZodTypeAny, {
+    bio: string;
+    published: boolean;
+    name: string;
+    order: number;
+    role: string;
+}, {
+    name: string;
+    role: string;
+    bio?: string | undefined;
+    published?: boolean | undefined;
+    order?: number | undefined;
+}>;
+export declare const FAQ_PLACEMENTS: readonly ["home", "membership"];
+export declare const faqItemSchema: z.ZodObject<{
+    question: z.ZodString;
+    answer: z.ZodString;
+    placements: z.ZodDefault<z.ZodArray<z.ZodEnum<["home", "membership"]>, "many">>;
+    order: z.ZodDefault<z.ZodNumber>;
+    published: z.ZodDefault<z.ZodBoolean>;
+}, "strip", z.ZodTypeAny, {
+    published: boolean;
+    order: number;
+    question: string;
+    answer: string;
+    placements: ("membership" | "home")[];
+}, {
+    question: string;
+    answer: string;
+    published?: boolean | undefined;
+    order?: number | undefined;
+    placements?: ("membership" | "home")[] | undefined;
+}>;

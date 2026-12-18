@@ -22,7 +22,7 @@ function Members({ circle }: { circle: Circle }) {
         rows={data}
         rowKey={(r) => r.id}
         columns={[
-          { label: t.admin.members.name, render: (r) => <span>{r.user.profile ? `${r.user.profile.firstName} ${r.user.profile.lastName}` : r.user.email}{r.priority && <span className="ml-2"><Badge tone="gold">{t.admin.misc.priority}</Badge></span>}{r.motivation && <span className="block text-xs text-slate-600">{r.motivation}</span>}</span> },
+          { label: t.admin.members.name, render: (r) => <span>{r.user.profile ? `${r.user.profile.firstName} ${r.user.profile.lastName}` : r.user.email}{r.priority && <span className="ml-2"><Badge tone="terracotta">{t.admin.misc.priority}</Badge></span>}{r.motivation && <span className="block text-xs text-sage-600">{r.motivation}</span>}</span> },
           { label: t.admin.common.status, render: (r) => t.labels.circleStatus[r.status] ?? r.status },
           { label: t.admin.misc.sessions, render: (r) => `${r.sessionsAttended} / ${r.sessionsHeld}` },
           {

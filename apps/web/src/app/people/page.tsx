@@ -37,11 +37,11 @@ export default async function People({ searchParams }: { searchParams: Promise<R
       <FilterBar action="/people" clearHref="/people">
         <label className="block text-sm font-semibold sm:col-span-2">
           {p.search}
-          <input type="search" name="q" defaultValue={sp.q} className="mt-1 block min-h-11 w-full rounded-full border border-navy-200 px-3 font-normal" />
+          <input type="search" name="q" defaultValue={sp.q} className="mt-1 block min-h-11 w-full rounded-full border border-forest-200 px-3 font-normal" />
         </label>
         <FilterSelect name="pillar" label={t.pub.opps.pillar} value={sp.pillar} options={pillars.map((x) => ({ value: x.id, label: x.name }))} />
         <label className="flex min-h-11 items-center gap-2 text-sm">
-          <input type="checkbox" name="openToIntros" value="true" defaultChecked={sp.openToIntros === 'true'} className="size-5 accent-navy-500" />
+          <input type="checkbox" name="openToIntros" value="true" defaultChecked={sp.openToIntros === 'true'} className="size-5 accent-forest-500" />
           {p.openOnly}
         </label>
       </FilterBar>
@@ -49,17 +49,17 @@ export default async function People({ searchParams }: { searchParams: Promise<R
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
           {data.items.map((x) => (
             <Card as="li" key={x.id} className="lift relative flex gap-4">
-              <span className="h-fit shrink-0 rounded-full bg-gold-500 p-0.5">
+              <span className="h-fit shrink-0 rounded-full bg-terracotta-500 p-0.5">
                 <Avatar name={x.name} url={x.photoUrl} />
               </span>
               <div className="min-w-0 flex-1">
-                <Link href={`/people/${x.id}`} className="font-bold text-navy-500 after:absolute after:inset-0 after:content-['']">
+                <Link href={`/people/${x.id}`} className="font-bold text-forest-500 after:absolute after:inset-0 after:content-['']">
                   {x.name}
                 </Link>
-                <p className="text-sm text-slate-600">{[x.headline ?? x.jobTitle, x.organisation].filter(Boolean).join(', ')}</p>
-                <p className="text-xs text-slate-500">{[x.city, x.country].filter(Boolean).join(', ')}</p>
+                <p className="text-sm text-sage-600">{[x.headline ?? x.jobTitle, x.organisation].filter(Boolean).join(', ')}</p>
+                <p className="text-xs text-sage-500">{[x.city, x.country].filter(Boolean).join(', ')}</p>
                 <div className="mt-2 flex flex-wrap gap-1">
-                  {x.mentor && <Badge tone="navy">{p.mentor}</Badge>}
+                  {x.mentor && <Badge tone="forest">{p.mentor}</Badge>}
                   {x.openToIntros && <Badge tone="green">{p.open}</Badge>}
                 </div>
                 <div className="mt-2">

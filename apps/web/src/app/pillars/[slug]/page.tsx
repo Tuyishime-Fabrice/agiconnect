@@ -36,7 +36,7 @@ export default async function PillarDetail({ params }: { params: Promise<{ slug:
         aside={
           !lite && pillarPhotos.has(d.pillar.slug) ? (
             <div className="relative mx-auto max-w-sm" data-unmask>
-              <div className="arch absolute inset-x-6 bottom-0 top-8 bg-gold-500" aria-hidden="true" />
+              <div className="arch absolute inset-x-6 bottom-0 top-8 bg-terracotta-500" aria-hidden="true" />
               <Picture src={`/img/pillars/${d.pillar.slug}`} widths={[480, 800]} sizes="24rem" alt="" width={1200} height={900} className="arch relative block overflow-hidden" imgClassName="aspect-[4/5] w-full object-cover" />
             </div>
           ) : undefined
@@ -47,9 +47,9 @@ export default async function PillarDetail({ params }: { params: Promise<{ slug:
           <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
             {d.pillar.pathway.map((s, i) => (
               <Card as="li" key={s.id} className="relative flex flex-col gap-3">
-                <span className="display inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-navy-500 text-gold-300">{i + 1}</span>
+                <span className="display inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-forest-500 text-terracotta-300">{i + 1}</span>
                 <div>
-                  <p className="eyebrow text-teal-700">{s.level}</p>
+                  <p className="eyebrow text-green-700">{s.level}</p>
                   <p className="mt-1 font-bold">{s.title}</p>
                 </div>
               </Card>
@@ -68,7 +68,7 @@ export default async function PillarDetail({ params }: { params: Promise<{ slug:
                 <Link href={`/opportunities/${o.slug}`} className="font-semibold">
                   {o.title}
                 </Link>
-                <p className="text-sm text-slate-600">{o.organisationName}</p>
+                <p className="text-sm text-sage-600">{o.organisationName}</p>
                 <Deadline deadline={o.deadline} />
               </Card>
             ))}
@@ -86,15 +86,15 @@ export default async function PillarDetail({ params }: { params: Promise<{ slug:
 }
 
 function List({ items }: { items: { href: string; title: string; meta: string }[] }) {
-  if (!items.length) return <p className="text-sm text-slate-500">{t.common.none}</p>;
+  if (!items.length) return <p className="text-sm text-sage-500">{t.common.none}</p>;
   return (
-    <ul className="divide-y divide-navy-100/70 overflow-hidden rounded-3xl border border-navy-100/70 bg-white">
+    <ul className="divide-y divide-forest-100/70 overflow-hidden rounded-3xl border border-forest-100/70 bg-white">
       {items.map((i) => (
         <li key={i.href} className="p-4">
           <Link href={i.href} className="font-semibold">
             {i.title}
           </Link>
-          {i.meta && <p className="text-sm text-slate-500">{i.meta}</p>}
+          {i.meta && <p className="text-sm text-sage-500">{i.meta}</p>}
         </li>
       ))}
     </ul>

@@ -11,14 +11,14 @@ export default async function Partners() {
   return (
     <>
       <PageHero
-        tone="gold"
+        tone="terracotta"
         eyebrow={t.pub.heroes.partners.eyebrow}
         title={t.pub.heroes.partners.title}
         highlight={t.pub.heroes.partners.highlight}
         intro={p.intro}
         size="sm"
         actions={
-          <LinkButton href="/contact?topic=partnership" variant="navy">
+          <LinkButton href="/contact?topic=partnership" variant="forest">
             {p.become}
           </LinkButton>
         }

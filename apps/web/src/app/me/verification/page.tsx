@@ -11,7 +11,7 @@ export default async function Verification() {
   const p = await api<{ studentVerifiedUntil: string | null }>('/me/profile');
   const v = t.member.verification;
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <PageHeader title={v.title} intro={v.intro} />
       {p.studentVerifiedUntil && new Date(p.studentVerifiedUntil) > new Date() && (
         <div className="mb-6">

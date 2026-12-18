@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import QRCode from 'qrcode';
+import { BRAND } from '@agi/shared';
 import { PrismaService } from '../../common/prisma.service';
 import { AuditService } from '../../common/audit.service';
 import { NotificationService } from '../../infra/notifications.service';
@@ -79,12 +80,12 @@ export class RecognitionService {
     const qr = await QRCode.toDataURL(url, { margin: 0, width: 140 });
     const hours = c.cpdMinutes ? `${(c.cpdMinutes / 60).toFixed(1).replace(/\.0$/, '')} CPD hours` : '';
     const html = `<!doctype html><html><head><meta charset="utf-8"><style>${PDF_BASE_CSS}
-      .cert { border: 6px solid #0b6e4f; padding: 40px 56px; height: 170mm; position: relative; text-align: center; }
-      .cert h1 { font-size: 30px; margin-top: 18px; } .name { font-size: 28px; font-weight: 700; margin: 18px 0; color: #102a43; }
+      .cert { border: 6px solid ${BRAND.forest}; box-shadow: inset 0 0 0 4px ${BRAND.cream}, inset 0 0 0 6px ${BRAND.terracotta}; padding: 40px 56px; height: 170mm; position: relative; text-align: center; }
+      .cert h1 { font-size: 30px; margin-top: 18px; } .name { font-size: 28px; font-weight: 700; margin: 18px 0; color: ${BRAND.forest}; }
       .qr { position: absolute; right: 40px; bottom: 36px; text-align: center; font-size: 10px; } .code { position: absolute; left: 40px; bottom: 40px; font-size: 11px; text-align: left; }
-      ${c.revokedAt ? '.cert::after { content: "REVOKED"; position: absolute; top: 40%; left: 25%; font-size: 80px; color: rgba(200,0,0,.25); transform: rotate(-20deg); }' : ''}
+      ${c.revokedAt ? '.cert::after { content: "REVOKED"; position: absolute; top: 40%; left: 25%; font-size: 80px; color: rgba(185,28,28,.25); transform: rotate(-20deg); }' : ''}
     </style></head><body><div class="cert">
-      <strong style="color:#0b6e4f;font-size:18px">AGI Community</strong>
+      <strong style="color:${BRAND.green};font-size:18px">AGI Community</strong>
       <h1>Certificate</h1><p>${esc(M.recognition.certIntro)}</p><div class="name">${esc(c.recipientName)}</div>
       <p>${esc(M.recognition.certCompleted(c.kind))}</p><h2 style="font-size:20px">${esc(c.title)}</h2>
       <p class="muted">${esc(c.issuedAt.toISOString().slice(0, 10))}${hours ? ` · ${esc(hours)}` : ''}</p>

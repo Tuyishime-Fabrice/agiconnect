@@ -37,6 +37,8 @@ export const DEFAULT_SETTINGS = {
   'privacy.deletionGraceDays': 30,
   'privacy.wordingVersion': 'v1-2026-12',
   'audit.retentionDays': 730,
+  /** Shows the home page numbers section (members, events, partners, counted without demo data). Off until the owner turns it on. */
+  'home.showNumbers': false,
 } as const;
 
 export type SettingKey = keyof typeof DEFAULT_SETTINGS;

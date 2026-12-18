@@ -79,6 +79,12 @@ export const nav = {
   menuOpen: 'Open menu',
   menuClose: 'Close menu',
   public: { about: 'About', membership: 'Membership', pillars: 'Pillars', events: 'Events', opportunities: 'Opportunities', partners: 'Partners', insights: 'Insights', contact: 'Contact', verify: 'Verify a certificate', library: 'Library', circles: 'Circles' },
+  learn: 'Learn',
+  groups: {
+    opportunities: { remoteJobs: 'Remote jobs', internships: 'Internships', scholarships: 'Scholarships', all: 'All opportunities' },
+    events: { webinars: 'Webinars', all: 'All events' },
+  },
+  openMenu: (name: string) => `${name} menu`,
   member: { home: 'Home', opportunities: 'Opportunities', events: 'Events', people: 'People', me: 'Me' },
   admin: {
     title: 'Administration',
@@ -94,6 +100,9 @@ export const nav = {
     announcements: 'Announcements',
     reports: 'Reports',
     pages: 'Pages and news',
+    team: 'Team',
+    faq: 'FAQ',
+    newsletter: 'Newsletter',
     imports: 'Imports',
     pillars: 'Pillars',
     settings: 'Settings',

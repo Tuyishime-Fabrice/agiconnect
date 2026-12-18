@@ -36,7 +36,7 @@ function ProviderCheck({ id, reload }: { id: string; reload: () => void }) {
   const [result, setResult] = useState<CheckResult | null>(null);
   return (
     <Card>
-      <p className="mb-3 text-sm text-slate-600">{s.checkIntro}</p>
+      <p className="mb-3 text-sm text-sage-600">{s.checkIntro}</p>
       <ActionButton
         label={s.check}
         onClick={() =>
@@ -70,7 +70,7 @@ export default function PaymentDetail({ params }: { params: Promise<{ id: string
       </p>
       <AdminHeader title={rwf(p.amountRwf)} intro={`${p.purpose} · ${t.labels.method[p.method] ?? p.method}`} />
       <div className="mb-4 flex flex-wrap gap-2">
-        <Badge tone="navy">{t.labels.paymentStatus[p.status] ?? p.status}</Badge>
+        <Badge tone="forest">{t.labels.paymentStatus[p.status] ?? p.status}</Badge>
         {p.receipt && <Badge>{`${s.receipt} ${p.receipt.number}`}</Badge>}
       </div>
       <div className="grid gap-6 xl:grid-cols-2">

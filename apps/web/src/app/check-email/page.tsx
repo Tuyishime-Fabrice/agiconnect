@@ -15,12 +15,12 @@ export default async function CheckEmail({ searchParams }: { searchParams: Promi
   return (
     <AuthCard title={c.title} intro={c.body}>
       {shown && (
-        <p className="mb-4 rounded-lg bg-slate-50 p-3 text-center font-semibold">
+        <p className="mb-4 rounded-lg bg-sage-50 p-3 text-center font-semibold">
           <span className="sr-only">{c.email}: </span>
           {shown}
         </p>
       )}
-      <p className="mb-3 text-sm text-slate-600">{c.notArrived}</p>
+      <p className="mb-3 text-sm text-sage-600">{c.notArrived}</p>
       <ResendVerification signedIn={!!me} />
     </AuthCard>
   );

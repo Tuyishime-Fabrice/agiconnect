@@ -20,7 +20,7 @@ export function OppActions({ o, signedIn }: { o: { id: string; slug: string; sav
             {s.apply}
             <Icon name="external" size={18} />
           </a>
-          <p className="text-xs text-slate-500">{s.applyNote}</p>
+          <p className="text-xs text-sage-500">{s.applyNote}</p>
         </>
       )}
       {error && <Alert tone="error">{error}</Alert>}
@@ -58,9 +58,9 @@ export function OutcomeForm({ id, current }: { id: string; current: string | nul
   const [value, setValue] = useState(current);
   const { busy, run } = useSubmit();
   return (
-    <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
+    <div className="rounded-xl border border-green-100 bg-green-50 p-4">
       <h2 className="font-bold">{s.outcomeTitle}</h2>
-      <p className="mb-3 text-sm text-slate-600">{s.outcomeBody}</p>
+      <p className="mb-3 text-sm text-sage-600">{s.outcomeBody}</p>
       <div className="flex flex-wrap gap-2" role="group" aria-label={s.outcomeTitle}>
         {Object.entries(t.labels.outcome).map(([k, label]) => (
           <button
@@ -93,14 +93,14 @@ export function ReportForm({ id }: { id: string }) {
   if (done) return <Alert tone="success">{s.reportThanks}</Alert>;
   if (!open)
     return (
-      <button type="button" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-slate-600 underline" onClick={() => setOpen(true)}>
+      <button type="button" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-sage-600 underline" onClick={() => setOpen(true)}>
         <Icon name="flag" size={16} />
         {s.report}
       </button>
     );
   return (
     <form
-      className="rounded-xl border border-slate-200 bg-white p-4"
+      className="rounded-xl border border-sage-200 bg-white p-4"
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
@@ -114,7 +114,7 @@ export function ReportForm({ id }: { id: string }) {
         <legend className="mb-2 font-semibold">{s.reportReason}</legend>
         {s.reportReasons.map((r, i) => (
           <label key={r} className="flex min-h-10 items-center gap-2">
-            <input type="radio" name="reason" value={r} defaultChecked={i === 0} className="size-5 accent-navy-500" />
+            <input type="radio" name="reason" value={r} defaultChecked={i === 0} className="size-5 accent-forest-500" />
             {r}
           </label>
         ))}

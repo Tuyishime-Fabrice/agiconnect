@@ -11,7 +11,7 @@ import { dateTime, rwf } from '@/lib/format';
 const s = t.admin.payments;
 type Row = { id: string; amountRwf: number; status: string; method: string; purpose: string; providerRef: string | null; createdAt: string; user: { email: string } | null; receipt: { number: string } | null };
 
-const tone = (st: string) => (st === 'successful' ? 'green' : st === 'failed' || st === 'expired' ? 'warn' : st.includes('refund') ? 'gold' : 'neutral');
+const tone = (st: string) => (st === 'successful' ? 'green' : st === 'failed' || st === 'expired' ? 'warn' : st.includes('refund') ? 'terracotta' : 'neutral');
 
 function Payments() {
   const sp = useSearchParams();
@@ -76,7 +76,7 @@ function Payments() {
         <Loading error={error} />
       ) : (
         <>
-          <p className="mb-2 text-sm text-slate-600">{t.admin.common.total(data.total)}</p>
+          <p className="mb-2 text-sm text-sage-600">{t.admin.common.total(data.total)}</p>
           <Table
             rows={data.items}
             rowKey={(r) => r.id}

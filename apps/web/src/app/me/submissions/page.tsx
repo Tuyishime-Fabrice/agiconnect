@@ -11,7 +11,7 @@ export default async function Submissions() {
   const list = await api<{ id: string; slug: string; title: string; status: string; createdAt: string; rejectionReason?: string | null }[]>('/me/submissions');
   const s = t.member.submissions;
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <PageHeader title={s.title} actions={<LinkButton href="/opportunities/submit">{t.pub.opps.submit}</LinkButton>} />
       {list.length ? (
         <ul className="space-y-3">
@@ -25,9 +25,9 @@ export default async function Submissions() {
                 ) : (
                   <span className="font-bold">{o.title}</span>
                 )}
-                <Badge tone={o.status === 'published' ? 'green' : o.status === 'rejected' ? 'warn' : 'blue'}>{s.status[o.status] ?? o.status}</Badge>
+                <Badge tone={o.status === 'published' ? 'green' : o.status === 'rejected' ? 'warn' : 'green'}>{s.status[o.status] ?? o.status}</Badge>
               </div>
-              <p className="text-sm text-slate-500">{date(o.createdAt)}</p>
+              <p className="text-sm text-sage-500">{date(o.createdAt)}</p>
               {o.rejectionReason && <p className="mt-1 text-sm">{o.rejectionReason}</p>}
             </Card>
           ))}

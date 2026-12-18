@@ -20,9 +20,9 @@ export default function AdminToday() {
       <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {data.tasks.map((task) => (
           <li key={task.key}>
-            <Link href={task.link} className="block rounded-3xl border border-navy-100/70 bg-white p-4 no-underline shadow-sm hover:border-blue-200 hover:no-underline">
-              <span className="block text-3xl font-bold text-navy-500">{task.count}</span>
-              <span className="block text-sm font-semibold text-slate-700">{s.tasks[task.key] ?? task.key}</span>
+            <Link href={task.link} className="block rounded-3xl border border-forest-100/70 bg-white p-4 no-underline shadow-sm hover:border-green-200 hover:no-underline">
+              <span className="block text-3xl font-bold text-forest-500">{task.count}</span>
+              <span className="block text-sm font-semibold text-sage-700">{s.tasks[task.key] ?? task.key}</span>
               {!!task.overdue && (
                 <span className="mt-2 inline-block">
                   <Badge tone="bad">{s.overdue(task.overdue)}</Badge>
@@ -45,7 +45,7 @@ export default function AdminToday() {
                       <Link href={`/admin/events/${e.id}`} className="font-semibold">
                         {e.title}
                       </Link>
-                      <p className="text-sm text-slate-600">{dateTime(e.startsAt)}</p>
+                      <p className="text-sm text-sage-600">{dateTime(e.startsAt)}</p>
                     </div>
                     <div className="flex items-center gap-2 text-sm">
                       {e._count.registrations}

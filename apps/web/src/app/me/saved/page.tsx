@@ -11,16 +11,16 @@ export default async function Saved() {
   const list = await api<(OpportunityCard & { status: string; myOutcome: string | null })[]>('/me/saved');
   const s = t.member.saved;
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <PageHeader title={s.title} />
       {list.length ? (
         <ul className="space-y-3">
           {list.map((o) => (
             <Card as="li" key={o.id}>
-              <Link href={`/opportunities/${o.slug}`} className="font-bold text-navy-500">
+              <Link href={`/opportunities/${o.slug}`} className="font-bold text-forest-500">
                 {o.title}
               </Link>
-              <p className="text-sm text-slate-600">{o.organisationName}</p>
+              <p className="text-sm text-sage-600">{o.organisationName}</p>
               <Deadline deadline={o.deadline} rolling={o.rolling} />
               {o.myOutcome ? (
                 <p className="mt-1">

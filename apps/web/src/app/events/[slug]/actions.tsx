@@ -36,7 +36,7 @@ export function EventActions({ e, signedIn, past, phone }: { e: EventDetail; sig
           {s.joinLink}
         </LinkButton>
       )}
-      {going && !e.joinUrl && e.joinLinkFrom && !past && <p className="text-sm text-slate-600">{s.joinLinkLater(dateTime(e.joinLinkFrom))}</p>}
+      {going && !e.joinUrl && e.joinLinkFrom && !past && <p className="text-sm text-sage-600">{s.joinLinkLater(dateTime(e.joinLinkFrom))}</p>}
       {e.recordingUrl && <LinkButton href={e.recordingUrl} variant="secondary" className="w-full">{s.recording}</LinkButton>}
       {e.slidesUrl && <LinkButton href={e.slidesUrl} variant="secondary" className="w-full">{s.slides}</LinkButton>}
       {e.materialsLocked && (
@@ -116,7 +116,7 @@ function Feedback({ eventId }: { eventId: string }) {
   return (
     <form
       id="feedback"
-      className="border-t border-navy-100/70 pt-3"
+      className="border-t border-forest-100/70 pt-3"
       onSubmit={(ev) => {
         ev.preventDefault();
         const f = new FormData(ev.currentTarget);

@@ -24,7 +24,7 @@ export function OAuthButtons({ providers, next }: { providers: string[]; next?: 
           {a.withLinkedIn}
         </a>
       )}
-      <p className="my-2 text-center text-sm text-slate-500">{a.or}</p>
+      <p className="my-2 text-center text-sm text-sage-500">{a.or}</p>
     </div>
   );
 }
@@ -74,7 +74,7 @@ export function JoinForm({ next }: { next?: string }) {
           </>
         }
       />
-      {fields.acceptTerms && <p className="mb-3 text-sm font-semibold text-terracotta-700">{fields.acceptTerms}</p>}
+      {fields.acceptTerms && <p className="mb-3 text-sm font-semibold text-red-700">{fields.acceptTerms}</p>}
       <Button type="submit" busy={busy} className="w-full">
         {a.submit}
       </Button>
@@ -173,7 +173,7 @@ export function VerifyEmail({ token }: { token: string }) {
     );
   return (
     <p className="flex items-center gap-2" role="status">
-      <span className="size-5 animate-spin rounded-full border-2 border-blue-500 border-r-transparent" aria-hidden="true" />
+      <span className="size-5 animate-spin rounded-full border-2 border-green-500 border-r-transparent" aria-hidden="true" />
       {v.working}
     </p>
   );
