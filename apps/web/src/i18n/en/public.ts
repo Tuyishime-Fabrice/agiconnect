@@ -107,13 +107,6 @@ export const pub = {
     communityBefore: 'Meet the',
     communityHighlight: 'community',
     communityIntro: 'Members in their own words: what AGI helped them do.',
-    communityPlaceholderNote: 'These cards are demo placeholders. Real member stories, shared with each member’s consent, will replace them.',
-    communityPlaceholderBadge: 'Demo placeholder',
-    communityPlaceholderName: '[Member name]',
-    communityPlaceholderRole: '[Role, organisation]',
-    communityPlaceholderQuote: '[One line on what AGI helped them do]',
-    /** Real member stories, added only with the member's written consent. Empty until then. */
-    communityStories: [] as { name: string; role: string; pillarSlug: string; quote: string; photo?: string }[],
     plansBefore: 'Start free,',
     plansHighlight: 'grow as a member',
     plansFreeTitle: 'Free',

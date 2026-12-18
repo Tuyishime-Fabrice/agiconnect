@@ -1,7 +1,7 @@
 // Phase 2: webinars, remote jobs, internships, scholarships, sharing and reporting.
 export const listings = {
   sections: { remoteJobs: 'Remote jobs', internships: 'Internships', scholarships: 'Scholarships', all: 'All' },
-  eventSections: { upcoming: 'Upcoming', webinars: 'Webinars', past: 'Past' },
+  eventSections: { upcoming: 'Upcoming', webinars: 'Webinars', hackathons: 'Hackathons', past: 'Past' },
 
   remoteJobs: {
     metaTitle: 'Remote jobs',
@@ -96,7 +96,7 @@ export const listings = {
     kigali: (t: string) => `${t} Kigali time`,
     yours: (t: string, zone: string) => `${t} your time (${zone})`,
   },
-  roles: { speaker: 'Speaker', host: 'Host', moderator: 'Moderator', panellist: 'Panellist' } as Record<string, string>,
+  roles: { speaker: 'Speaker', host: 'Host', moderator: 'Moderator', panellist: 'Panellist', judge: 'Judge', mentor: 'Mentor' } as Record<string, string>,
 
   event: {
     language: 'Language',

@@ -51,7 +51,7 @@ export declare const VERIFICATION_CHECKLIST: readonly [{
 }];
 export type ChecklistKey = (typeof VERIFICATION_CHECKLIST)[number]['key'];
 export declare const RESOURCE_TYPES: readonly ["recording", "slide_deck", "article", "knowledge_brief", "report", "dataset_link", "template", "external_course"];
-export declare const EVENT_TYPES: readonly ["webinar", "physical", "hybrid", "roundtable", "circle_meeting"];
+export declare const EVENT_TYPES: readonly ["webinar", "physical", "hybrid", "roundtable", "circle_meeting", "hackathon"];
 export declare const INTRO_REASONS: readonly ["career_advice", "mentoring", "collaboration", "hiring", "research", "learn_about_role"];
 export declare const NOTIFICATION_CATEGORIES: readonly ["account", "payments", "membership", "events", "event_reminders", "opportunities", "opportunity_reminders", "introductions", "circles", "digest", "announcements"];
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];

@@ -12,7 +12,7 @@ import type { Pillar } from '@/lib/types';
 
 const s = t.admin.events;
 type Ev = Record<string, unknown> & { id: string; slug: string; title: string; status: string; recordingUrl: string | null; slidesUrl: string | null; recap: string | null; attendanceFinalisedAt: string | null; startsAt: string; speakers: SpeakerRecord[] };
-type Reg = { id: string; userId: string; status: string; checkedInAt: string | null; user: { email: string; profile: { firstName: string; lastName: string; organisation: string | null } | null } };
+type Reg = { id: string; userId: string; status: string; checkedInAt: string | null; teamName: string | null; projectUrl: string | null; submittedAt: string | null; user: { email: string; profile: { firstName: string; lastName: string; organisation: string | null } | null } };
 
 function CheckIn({ id, onDone }: { id: string; onDone: () => void }) {
   const [token, setToken] = useState('');
@@ -103,6 +103,25 @@ export default function AdminEvent({ params }: { params: Promise<{ id: string }>
               columns={[
                 { label: t.admin.members.name, render: (r) => <span><strong>{r.user.profile ? `${r.user.profile.firstName} ${r.user.profile.lastName}` : r.user.email}</strong><span className="block text-xs text-sage-500">{r.user.profile?.organisation}</span></span> },
                 { label: t.admin.common.status, render: (r) => t.labels.regStatus[r.status] ?? r.status },
+                ...(ev.type === 'hackathon'
+                  ? [
+                      {
+                        label: t.community.admin.project,
+                        render: (r: Reg) =>
+                          r.projectUrl ? (
+                            <span>
+                              {r.teamName && <strong className="block">{r.teamName}</strong>}
+                              <a href={r.projectUrl} target="_blank" rel="noopener noreferrer nofollow" className="break-all">
+                                {r.projectUrl}
+                              </a>
+                              {r.submittedAt && <span className="block text-xs text-sage-500">{t.community.admin.submitted} {dateTime(r.submittedAt)}</span>}
+                            </span>
+                          ) : (
+                            <span className="text-sage-500">{t.community.admin.noProject}</span>
+                          ),
+                      },
+                    ]
+                  : []),
                 {
                   label: s.checkin,
                   render: (r) => (r.checkedInAt ? dateTime(r.checkedInAt) : ['registered', 'waitlisted'].includes(r.status) && <ActionButton label={s.checkin} onClick={() => call('POST', `/admin/events/${id}/checkin`, { userId: r.userId }).then(regs.reload)} />),

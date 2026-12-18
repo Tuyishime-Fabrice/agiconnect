@@ -43,6 +43,7 @@ export function EventTabs({ current }: { current: string }) {
       items={[
         { href: '/events', label: s.upcoming },
         { href: '/events/webinars', label: s.webinars },
+        { href: '/events/hackathons', label: s.hackathons },
         { href: '/events?when=past', label: s.past },
       ]}
     />

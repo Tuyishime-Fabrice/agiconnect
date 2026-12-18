@@ -153,7 +153,7 @@ exports.RESOURCE_TYPES = [
     'template',
     'external_course',
 ];
-exports.EVENT_TYPES = ['webinar', 'physical', 'hybrid', 'roundtable', 'circle_meeting'];
+exports.EVENT_TYPES = ['webinar', 'physical', 'hybrid', 'roundtable', 'circle_meeting', 'hackathon'];
 exports.INTRO_REASONS = [
     'career_advice',
     'mentoring',

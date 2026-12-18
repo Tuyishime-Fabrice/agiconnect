@@ -100,6 +100,7 @@ export interface EventCard {
   hasSlides?: boolean;
   hasRecap?: boolean;
   materialsOpen?: boolean;
+  hackathon?: { hasPrizes: boolean; teamSizeMax: number | null; submissionClosesAt: string | null; hasResults: boolean } | null;
 }
 
 export interface PaymentView {
@@ -167,6 +168,24 @@ export interface EventDetail {
   recap: string | null;
   language: string;
   speakers: Speaker[];
+  hackathon: HackathonDetail | null;
+}
+
+export interface HackathonSubmission {
+  teamName: string | null;
+  projectUrl: string | null;
+  projectNote: string | null;
+  submittedAt: string;
+}
+
+export interface HackathonDetail {
+  prizes: string | null;
+  rules: string | null;
+  teamSizeMax: number | null;
+  submissionClosesAt: string;
+  results: string | null;
+  submissionOpen: boolean;
+  mySubmission: HackathonSubmission | null;
 }
 
 export interface ResourceCard {

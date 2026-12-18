@@ -10,7 +10,7 @@ export const metadata = { title: 'Me' };
 
 const groups: { items: [string, string, string][] }[] = [
   { items: [['profile', '/me/profile', 'user'], ['membership', '/me/membership', 'award'], ['receipts', '/me/receipts', 'receipt'], ['verification', '/me/verification', 'graduation']] },
-  { items: [['certificates', '/me/certificates', 'award'], ['points', '/me/points', 'chart'], ['saved', '/me/saved', 'bookmark'], ['submissions', '/me/submissions', 'briefcase'], ['events', '/me/events', 'calendar'], ['circles', '/me/circles', 'circle'], ['introductions', '/me/introductions', 'users']] },
+  { items: [['certificates', '/me/certificates', 'award'], ['points', '/me/points', 'chart'], ['saved', '/me/saved', 'bookmark'], ['submissions', '/me/submissions', 'briefcase'], ['events', '/me/events', 'calendar'], ['circles', '/me/circles', 'circle'], ['introductions', '/me/introductions', 'users'], ['stories', '/me/stories', 'heart']] },
   { items: [['notifications', '/notifications', 'bell'], ['settings', '/me/settings', 'settings'], ['security', '/me/settings/security', 'lock'], ['privacy', '/me/privacy', 'shield']] },
 ];
 

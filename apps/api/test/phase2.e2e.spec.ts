@@ -99,7 +99,13 @@ describe('Phase 2: member sessions, early alerts, remote jobs and webinars', () 
     expect(d.speakers[0]).toMatchObject({ name: 'Guest Speaker', title: 'Head of Data, Example Org', photoUrl: null });
     expect(d.recap).toBeNull();
     expect(d.materialsLocked).toBe(true);
-    const list = (await anon.get('/events?type=webinar')).body.items.find((i: { id: string }) => i.id === ev.id);
+    // The test database keeps events from earlier runs, so look through the pages.
+    let list: { speakers: unknown[] } | undefined;
+    for (let page = 1; !list && page <= 20; page++) {
+      const items = (await anon.get(`/events?type=webinar&page=${page}`)).body.items as { id: string; speakers: unknown[] }[];
+      if (!items.length) break;
+      list = items.find((i) => i.id === ev.id);
+    }
     expect(list).toMatchObject({ language: 'French', hasRecap: true, materialsOpen: false });
     expect(list.speakers).toHaveLength(1);
 

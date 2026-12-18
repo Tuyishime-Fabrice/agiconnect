@@ -4,7 +4,11 @@ import { t } from '@/i18n';
 import { Alert, Button, Select, TextArea } from '@/components/ui';
 import { call, useSubmit } from '@/lib/client-api';
 
-export function PersonActions({ id, open, pending, canRequest }: { id: string; open: boolean; pending: boolean; canRequest: boolean }) {
+/**
+ * Request an introduction, block or report. An approved mentor can be asked for mentoring even when they
+ * do not take other introductions; then mentoring is the only reason offered.
+ */
+export function PersonActions({ id, open, pending, canRequest, mentor = false, reason }: { id: string; open: boolean; pending: boolean; canRequest: boolean; mentor?: boolean; reason?: string }) {
   const s = t.member.people;
   const [sent, setSent] = useState(pending);
   const [blocked, setBlocked] = useState(false);
@@ -14,11 +18,13 @@ export function PersonActions({ id, open, pending, canRequest }: { id: string; o
   const other = useSubmit();
   return (
     <div className="space-y-4">
-      {open && canRequest && !blocked && (
+      {(open || mentor) && canRequest && !blocked && (
         sent ? (
           <Alert tone="success">{s.sent}</Alert>
         ) : (
           <form
+            id="request"
+            className="scroll-mt-28"
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
@@ -34,7 +40,14 @@ export function PersonActions({ id, open, pending, canRequest }: { id: string; o
                 <Alert tone="error">{req.error}</Alert>
               </div>
             )}
-            <Select name="reason" label={s.reason} options={Object.entries(t.labels.introReason).map(([value, label]) => ({ value, label }))} />
+            <Select
+              name="reason"
+              label={s.reason}
+              defaultValue={!open ? 'mentoring' : reason && reason in t.labels.introReason ? reason : undefined}
+              options={Object.entries(t.labels.introReason)
+                .filter(([value]) => open || value === 'mentoring')
+                .map(([value, label]) => ({ value, label }))}
+            />
             <TextArea name="note" label={s.note} hint={s.noteHint} required minLength={10} maxLength={300} rows={4} error={req.fields.note} />
             <Button type="submit" busy={req.busy} className="w-full">
               {s.send}

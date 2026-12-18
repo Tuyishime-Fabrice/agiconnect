@@ -61,8 +61,12 @@ export class PrivacyService {
       this.prisma.verificationRequest.findMany({ where: { userId: id }, select: { kind: true, status: true, createdAt: true, decidedAt: true, reason: true } }),
     ]);
     const newsletter = await this.prisma.newsletterSubscriber.findUnique({ where: { email: user.email.toLowerCase() }, select: { email: true, topics: true, status: true, consentText: true, consentAt: true, confirmedAt: true, unsubscribedAt: true, source: true } });
+    const [oneToOneSessions, stories] = await Promise.all([
+      this.prisma.memberSession.findMany({ where: { userId: id }, select: { kind: true, topic: true, preferredTimes: true, status: true, monthKey: true, scheduledAt: true, staffNote: true, createdAt: true } }),
+      this.prisma.story.findMany({ where: { userId: id }, select: { name: true, role: true, outcome: true, quote: true, body: true, status: true, consentAt: true, consentNote: true, consentWithdrawnAt: true, publishedAt: true, createdAt: true } }),
+    ]);
     await this.prisma.dataSubjectRequest.create({ data: { userId: id, type: 'access', status: 'completed', dueAt: new Date(), completedAt: new Date(), outcome: 'Self-service export' } });
-    return { exportedAt: new Date(), user, profile, memberships, payments, receipts, registrations, saved, outcomes, submissions, introsSent, introsReceived, circles, certificates, cpd, points, notifications, preferences, consents, channelConsents, verifications, newsletter };
+    return { exportedAt: new Date(), user, profile, memberships, payments, receipts, registrations, saved, outcomes, submissions, introsSent, introsReceived, circles, certificates, cpd, points, notifications, preferences, consents, channelConsents, verifications, newsletter, oneToOneSessions, stories };
   }
 
   async consents(auth: AuthContext) {
@@ -101,8 +105,13 @@ export class PrivacyService {
     if (u.profile?.photoKey) await this.storage.remove(u.profile.photoKey);
     const files = await this.prisma.verificationRequest.findMany({ where: { userId, fileKey: { not: null }, fileDeletedAt: null } });
     for (const f of files) await this.storage.remove(f.fileKey!);
+    // Stories are personal: an erased member's stories are deleted, not anonymised.
+    const stories = await this.prisma.story.findMany({ where: { userId, photoKey: { not: null } }, select: { photoKey: true } });
+    for (const st of stories) await this.storage.remove(st.photoKey!);
     await this.prisma.$transaction([
       this.prisma.newsletterSubscriber.deleteMany({ where: { email: u.email.toLowerCase() } }),
+      this.prisma.story.deleteMany({ where: { userId } }),
+      this.prisma.memberSession.updateMany({ where: { userId }, data: { topic: '', preferredTimes: null, staffNote: null, meetingUrl: null } }),
       this.prisma.verificationRequest.updateMany({ where: { userId }, data: { fileDeletedAt: new Date(), note: null } }),
       this.prisma.session.deleteMany({ where: { userId } }),
       this.prisma.authIdentity.deleteMany({ where: { userId } }),

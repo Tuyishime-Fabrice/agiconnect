@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.sessionUpdateSchema = exports.sessionRequestSchema = exports.SESSION_COUNTED = exports.SESSION_STATUSES = exports.SESSION_KINDS = exports.alertsSchema = exports.faqItemSchema = exports.FAQ_PLACEMENTS = exports.teamMemberSchema = exports.newsletterTokenSchema = exports.newsletterSchema = exports.NEWSLETTER_TOPICS = exports.tierSchema = exports.pillarSchema = exports.announcementSchema = exports.waiverCodeSchema = exports.newsSchema = exports.pageSchema = exports.contactSchema = exports.organisationSchema = exports.circleSchema = exports.introRequestSchema = exports.resourceSchema = exports.feedbackSchema = exports.eventSchema = exports.reportSchema = exports.outcomeSchema = exports.opportunityEditSchema = exports.OPPORTUNITY_PAY = exports.opportunitySubmitSchema = exports.checkoutSchema = exports.preferencesSchema = exports.privacySchema = exports.profileSchema = exports.onboardingSchema = exports.totpEnableSchema = exports.otpVerifySchema = exports.otpSendSchema = exports.verifyEmailSchema = exports.passwordResetSchema = exports.passwordResetRequestSchema = exports.loginSchema = exports.registerSchema = exports.passwordSchema = void 0;
+exports.storyStaffCreateSchema = exports.storyStaffSchema = exports.storySubmitSchema = exports.STORY_STATUSES = exports.STORY_OUTCOMES = exports.sessionUpdateSchema = exports.sessionRequestSchema = exports.SESSION_COUNTED = exports.SESSION_STATUSES = exports.SESSION_KINDS = exports.alertsSchema = exports.faqItemSchema = exports.FAQ_PLACEMENTS = exports.teamMemberSchema = exports.newsletterTokenSchema = exports.newsletterSchema = exports.NEWSLETTER_TOPICS = exports.tierSchema = exports.pillarSchema = exports.announcementSchema = exports.waiverCodeSchema = exports.newsSchema = exports.pageSchema = exports.contactSchema = exports.organisationSchema = exports.circleSchema = exports.introRequestSchema = exports.resourceSchema = exports.feedbackSchema = exports.hackathonSubmissionSchema = exports.eventSchema = exports.reportSchema = exports.outcomeSchema = exports.opportunityEditSchema = exports.OPPORTUNITY_PAY = exports.opportunitySubmitSchema = exports.checkoutSchema = exports.preferencesSchema = exports.privacySchema = exports.profileSchema = exports.onboardingSchema = exports.totpEnableSchema = exports.otpVerifySchema = exports.otpSendSchema = exports.verifyEmailSchema = exports.passwordResetSchema = exports.passwordResetRequestSchema = exports.loginSchema = exports.registerSchema = exports.passwordSchema = void 0;
 const zod_1 = require("zod");
 const constants_1 = require("./constants");
 const email = zod_1.z.string().trim().toLowerCase().email().max(254);
@@ -127,9 +127,21 @@ exports.eventSchema = zod_1.z.object({
     priceRwf: zod_1.z.number().int().min(0).default(0),
     cpdMinutes: zod_1.z.number().int().min(0).max(6000).default(0),
     language: shortText(40).min(2).default('English'),
+    // Hackathons only. Leave prizes empty until they are confirmed: nothing is shown then.
+    prizes: shortText(2000).optional().nullable(),
+    rules: shortText(8000).optional().nullable(),
+    teamSizeMax: zod_1.z.number().int().min(1).max(20).optional().nullable(),
+    submissionClosesAt: zod_1.z.string().datetime({ offset: true }).optional().nullable().or(zod_1.z.literal('')),
+    results: shortText(8000).optional().nullable(),
     sponsorOrganisationId: uuid.optional().nullable(),
     circleId: uuid.optional().nullable(),
     status: zod_1.z.enum(['draft', 'published', 'cancelled', 'completed']).default('draft'),
+});
+/** A hackathon participant's project: a public link (repository, slides or video) and a short note. */
+exports.hackathonSubmissionSchema = zod_1.z.object({
+    teamName: shortText(80).optional().nullable(),
+    projectUrl: zod_1.z.string().trim().url().max(500).refine((u) => /^https:\/\//.test(u), { message: 'Use a link that starts with https://' }),
+    projectNote: shortText(1000).optional().nullable(),
 });
 exports.feedbackSchema = zod_1.z.object({ rating: zod_1.z.number().int().min(1).max(5), text: shortText(1000).optional() });
 exports.resourceSchema = zod_1.z.object({
@@ -307,4 +319,34 @@ exports.sessionUpdateSchema = zod_1.z
 })
     .refine((v) => v.status !== 'scheduled' || !!v.scheduledAt, { path: ['scheduledAt'], message: 'Choose a date and time.' })
     .refine((v) => !['declined', 'cancelled'].includes(v.status) || !!v.reason?.trim(), { path: ['reason'], message: 'Give a reason; the member sees it.' });
+// Phase 3: success stories, published only with the member's recorded consent.
+exports.STORY_OUTCOMES = ['job', 'internship', 'scholarship', 'skills', 'network', 'business', 'other'];
+exports.STORY_STATUSES = ['submitted', 'published', 'hidden', 'rejected', 'withdrawn'];
+/** A member sends their own story. The consent box must be ticked; it is recorded with the wording shown. */
+exports.storySubmitSchema = zod_1.z.object({
+    name: shortText(120).min(2),
+    role: shortText(160).optional().nullable(),
+    outcome: zod_1.z.enum(exports.STORY_OUTCOMES),
+    quote: shortText(240).min(10),
+    body: shortText(3000).default(''),
+    pillarIds: zod_1.z.array(uuid).max(3).default([]),
+    useProfilePhoto: zod_1.z.boolean().default(false),
+    consent: zod_1.z.literal(true, { errorMap: () => ({ message: 'Tick the box to agree, or we cannot publish your story.' }) }),
+});
+/** Staff add a story for which they hold the person's written consent, or edit and review one. */
+exports.storyStaffSchema = zod_1.z.object({
+    name: shortText(120).min(2),
+    role: shortText(160).optional().nullable(),
+    outcome: zod_1.z.enum(exports.STORY_OUTCOMES),
+    quote: shortText(240).min(10),
+    body: shortText(3000).default(''),
+    pillarIds: zod_1.z.array(uuid).max(3).default([]),
+    featured: zod_1.z.boolean().default(false),
+    status: zod_1.z.enum(['submitted', 'published', 'hidden', 'rejected']).default('submitted'),
+    reviewNote: shortText(500).optional().nullable(),
+});
+exports.storyStaffCreateSchema = exports.storyStaffSchema.extend({
+    consentConfirmed: zod_1.z.literal(true, { errorMap: () => ({ message: 'Confirm that you hold the person’s written consent.' }) }),
+    consentNote: shortText(500).min(10),
+});
 //# sourceMappingURL=schemas.js.map

@@ -82,7 +82,7 @@ export const nav = {
   learn: 'Learn',
   groups: {
     opportunities: { remoteJobs: 'Remote jobs', internships: 'Internships', scholarships: 'Scholarships', all: 'All opportunities' },
-    events: { webinars: 'Webinars', all: 'All events' },
+    events: { webinars: 'Webinars', hackathons: 'Hackathons', all: 'All events' },
   },
   openMenu: (name: string) => `${name} menu`,
   member: { home: 'Home', opportunities: 'Opportunities', events: 'Events', people: 'People', me: 'Me' },
@@ -143,7 +143,7 @@ export const labels = {
     certification: 'Certification',
   } as Record<string, string>,
   level: { student: 'Students', entry: 'Entry level', mid: 'Mid level', senior: 'Senior', any: 'Any level' } as Record<string, string>,
-  eventType: { webinar: 'Online', physical: 'In person', hybrid: 'In person and online', roundtable: 'Roundtable', circle_meeting: 'Circle meeting' } as Record<string, string>,
+  eventType: { webinar: 'Online', physical: 'In person', hybrid: 'In person and online', roundtable: 'Roundtable', circle_meeting: 'Circle meeting', hackathon: 'Hackathon' } as Record<string, string>,
   careerStage: { student: 'Student', graduate: 'Recent graduate', early_career: 'Early career (1 to 4 years)', professional: 'Professional', senior: 'Senior professional' } as Record<string, string>,
   resourceType: {
     recording: 'Recording',

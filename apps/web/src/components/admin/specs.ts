@@ -22,6 +22,12 @@ export const eventFields = (pillars: P): FieldSpec[] => [
   { name: 'summary', label: f.summary, nullable: true },
   { name: 'pillarIds', label: f.pillars, type: 'multi', options: pillars.map((p) => ({ value: p.id, label: p.name })) },
   { name: 'description', label: f.description, type: 'textarea' },
+  // Hackathons only: ignored for other event types.
+  { name: 'teamSizeMax', label: t.community.admin.teamSizeMax, type: 'number', nullable: true, hint: t.community.admin.hackathonOnly },
+  { name: 'submissionClosesAt', label: t.community.admin.submissionClosesAt, type: 'datetime', nullable: true, hint: t.community.admin.submissionHint },
+  { name: 'prizes', label: t.community.admin.prizes, type: 'textarea', nullable: true, hint: t.community.admin.prizesHint },
+  { name: 'rules', label: t.community.admin.rules, type: 'textarea', nullable: true, hint: t.community.admin.hackathonOnly },
+  { name: 'results', label: t.community.admin.results, type: 'textarea', nullable: true, hint: t.community.admin.resultsHint },
 ];
 
 export const circleFields = (pillars: P): FieldSpec[] => [
@@ -149,4 +155,25 @@ export const faqFields: FieldSpec[] = [
   { name: 'placements', label: t.admin.faq.placements, type: 'multi', options: opts(t.admin.faq.places) },
   { name: 'order', label: t.admin.faq.order, type: 'number' },
   { name: 'published', label: t.admin.faq.published, type: 'checkbox' },
+];
+
+const ca = t.community.admin;
+
+/** Member stories. The consent fields are needed only when staff add a story themselves; they are ignored on edit. */
+export const storyFields = (pillars: P, creating: boolean): FieldSpec[] => [
+  { name: 'name', label: ca.name, required: true },
+  { name: 'role', label: ca.role, nullable: true },
+  { name: 'outcome', label: ca.outcome, type: 'select', options: opts(t.community.stories.outcomes) },
+  { name: 'quote', label: ca.quote, type: 'textarea', required: true },
+  { name: 'body', label: ca.body, type: 'textarea' },
+  { name: 'pillarIds', label: ca.pillars, type: 'multi', options: pillars.map((p) => ({ value: p.id, label: p.name })) },
+  { name: 'status', label: ca.status, type: 'select', options: ['submitted', 'published', 'hidden', 'rejected'].map((k) => ({ value: k, label: ca.statuses[k] })) },
+  { name: 'featured', label: ca.featured, type: 'checkbox' },
+  { name: 'reviewNote', label: ca.reviewNote, type: 'textarea', nullable: true, hint: ca.reviewNoteHint },
+  ...(creating
+    ? ([
+        { name: 'consentConfirmed', label: ca.consentConfirmed, type: 'checkbox', required: true },
+        { name: 'consentNote', label: ca.consentNote, type: 'textarea', required: true, hint: ca.consentNoteHint },
+      ] as FieldSpec[])
+    : []),
 ];

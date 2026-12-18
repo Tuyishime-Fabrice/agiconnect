@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Query, Res, UploadedFile, UseInterceptors, BadRequestException } from '@nestjs/common';
 import type { Response } from 'express';
 import { z } from 'zod';
-import { eventSchema, feedbackSchema } from '@agi/shared';
+import { eventSchema, feedbackSchema, hackathonSubmissionSchema } from '@agi/shared';
 import { Auth, ClientIp, MaybeAuth, OptionalAuth, Perm, Public } from '../../common/decorators';
 import { ZodPipe } from '../../common/zod.pipe';
 import type { AuthContext } from '../../common/auth.types';
@@ -51,6 +51,11 @@ export class EventsController {
   @Post('events/:id/register')
   register(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(payForEventSchema)) body: z.infer<typeof payForEventSchema>) {
     return this.events.register(auth, id, body);
+  }
+
+  @Put('events/:id/submission')
+  submission(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(hackathonSubmissionSchema)) body: z.infer<typeof hackathonSubmissionSchema>) {
+    return this.events.submitProject(auth, id, body);
   }
 
   @Delete('events/:id/registration')

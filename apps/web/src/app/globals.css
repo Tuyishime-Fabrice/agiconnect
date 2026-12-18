@@ -193,7 +193,7 @@ main:has([data-admin]) { max-width: 84rem; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
 
 /* Lite mode: no motion at all, and the shapes stay. */
-.low-data .enter, .low-data .marquee-track, .low-data .arch-grow, .low-data .figure-in, .low-data .story-poses { animation: none !important; }
+.low-data .enter, .low-data .marquee-track, .low-data .arch-grow, .low-data .story-arch, .low-data .figure-in, .low-data .story-poses { animation: none !important; }
 .low-data .lift:hover, .low-data .btn-pill:hover { transform: none; }
 
 /* Full-bleed pages (the home page) manage their own width and padding. */

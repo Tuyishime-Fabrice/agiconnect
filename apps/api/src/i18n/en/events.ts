@@ -45,4 +45,8 @@ export const events = {
   checkinAlready: 'Already checked in.',
   paymentNeeded: 'Choose how to pay for this event.',
   endBeforeStart: 'The end time must be after the start time.',
+  submitBeforeStart: 'Submissions must close after the hackathon starts.',
+  submitNeedsRegistration: 'Register for this hackathon before you send a project.',
+  submitNotYet: 'Submissions open when the hackathon starts.',
+  submitClosed: 'Submissions for this hackathon have closed.',
 };

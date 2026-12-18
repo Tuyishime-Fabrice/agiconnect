@@ -171,7 +171,7 @@ export const RESOURCE_TYPES = [
   'external_course',
 ] as const;
 
-export const EVENT_TYPES = ['webinar', 'physical', 'hybrid', 'roundtable', 'circle_meeting'] as const;
+export const EVENT_TYPES = ['webinar', 'physical', 'hybrid', 'roundtable', 'circle_meeting', 'hackathon'] as const;
 
 export const INTRO_REASONS = [
   'career_advice',

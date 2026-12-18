@@ -18,6 +18,7 @@ export const people = {
   declinedTitle: 'An introduction request was not accepted',
   declinedBody: 'The member is not available for this request right now. This is normal; try another member.',
   blocked: 'Blocked. This member can no longer see you or contact you.',
+  mentorFull: 'This mentor has no more space for new requests this month. Try another mentor, or ask again next month.',
   reasons: {
     career_advice: 'Career advice',
     mentoring: 'Mentoring',

@@ -31,6 +31,7 @@ const groups: NavGroup[] = [
     label: pub.events,
     links: [
       { href: '/events/webinars', label: g.events.webinars },
+      { href: '/events/hackathons', label: g.events.hackathons },
       { href: '/events', label: g.events.all },
     ],
   },
@@ -39,6 +40,7 @@ const groups: NavGroup[] = [
     links: [
       { href: '/library', label: pub.library },
       { href: '/circles', label: pub.circles },
+      { href: '/mentorship', label: t.community.mentorship.eyebrow },
     ],
   },
   {
@@ -47,6 +49,7 @@ const groups: NavGroup[] = [
       { href: '/pillars', label: pub.pillars },
       { href: '/partners', label: pub.partners },
       { href: '/news', label: pub.insights },
+      { href: '/stories', label: t.community.stories.eyebrow },
       { href: '/contact', label: pub.contact },
       { href: '/verify', label: pub.verify },
     ],
@@ -117,6 +120,10 @@ function PublicBar({ lowData }: { lowData: boolean }) {
         </ul>
       </nav>
       <div className="ml-auto flex items-center gap-0.5">
+        <Link href="/search" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-white hover:bg-white/10">
+          <span className="sr-only">{t.community.search.open}</span>
+          <Icon name="search" size={20} />
+        </Link>
         <Link href="/login" className={`${navLink} whitespace-nowrap`}>
           {t.common.signIn}
         </Link>
@@ -214,6 +221,10 @@ function MemberBar({ me, lowData, unread }: { me: Me; lowData: boolean; unread: 
       <Logo href="/home" />
       <div className="ml-auto flex items-center gap-1">
         <LowDataToggle on={lowData} />
+        <Link href="/search" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-white hover:bg-white/10">
+          <span className="sr-only">{t.community.search.open}</span>
+          <Icon name="search" size={22} />
+        </Link>
         <Link
           href="/notifications"
           className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-white hover:bg-white/10"

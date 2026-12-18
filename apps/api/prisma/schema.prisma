@@ -561,6 +561,13 @@ model Event {
   recap                 String?
   /// Language the event is held in, for example "English" or "Kinyarwanda".
   language              String              @default("English")
+  /// Hackathons only. Prizes are shown only when staff enter them; nothing is shown otherwise.
+  prizes                String?
+  rules                 String?
+  teamSizeMax           Int?
+  submissionClosesAt    DateTime?
+  /// Results and winners, written by staff after judging. Public once set.
+  results               String?
   feedbackSentAt        DateTime?
   attendanceFinalisedAt DateTime?
   createdBy             String?             @db.Uuid
@@ -606,6 +613,11 @@ model EventRegistration {
   feedbackRating   Int?
   feedbackText     String?
   feedbackAt       DateTime?
+  /// Hackathons: team name and project link submitted by the participant.
+  teamName         String?
+  projectUrl       String?
+  projectNote      String?
+  submittedAt      DateTime?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
   event            Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
@@ -1248,4 +1260,38 @@ model MemberSession {
   @@index([userId, monthKey])
   @@index([status])
   @@map("member_session")
+}
+
+/// A member's success story. Published only with the member's recorded consent: either the member
+/// sent it through the site (consentSource "member_form"), or staff recorded the written consent
+/// they hold (consentSource "staff_recorded", with a note on where it is kept). A member can
+/// withdraw consent at any time, which takes the story down at once.
+model Story {
+  id                 String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  slug               String    @unique
+  userId             String?   @db.Uuid
+  name               String
+  role               String?
+  photoKey           String?
+  /// Show the member's current profile photo (member stories only). Removing that photo removes it here too.
+  useProfilePhoto    Boolean   @default(false)
+  pillarIds          String[]  @default([]) @db.Uuid
+  outcome            String
+  quote              String
+  body               String    @default("")
+  consentSource      String
+  consentAt          DateTime
+  consentNote        String?
+  consentWithdrawnAt DateTime?
+  status             String    @default("submitted")
+  featured           Boolean   @default(false)
+  publishedAt        DateTime?
+  reviewedBy         String?   @db.Uuid
+  reviewNote         String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([userId])
+  @@map("story")
 }

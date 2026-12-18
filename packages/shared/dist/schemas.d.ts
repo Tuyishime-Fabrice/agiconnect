@@ -379,7 +379,7 @@ export declare const eventSchema: z.ZodObject<{
     title: z.ZodString;
     summary: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     description: z.ZodDefault<z.ZodString>;
-    type: z.ZodEnum<["webinar", "physical", "hybrid", "roundtable", "circle_meeting"]>;
+    type: z.ZodEnum<["webinar", "physical", "hybrid", "roundtable", "circle_meeting", "hackathon"]>;
     pillarIds: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
     startsAt: z.ZodString;
     endsAt: z.ZodString;
@@ -393,13 +393,18 @@ export declare const eventSchema: z.ZodObject<{
     priceRwf: z.ZodDefault<z.ZodNumber>;
     cpdMinutes: z.ZodDefault<z.ZodNumber>;
     language: z.ZodDefault<z.ZodString>;
+    prizes: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    rules: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    teamSizeMax: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    submissionClosesAt: z.ZodUnion<[z.ZodNullable<z.ZodOptional<z.ZodString>>, z.ZodLiteral<"">]>;
+    results: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     sponsorOrganisationId: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     circleId: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     status: z.ZodDefault<z.ZodEnum<["draft", "published", "cancelled", "completed"]>>;
 }, "strip", z.ZodTypeAny, {
     pillarIds: string[];
     status: "draft" | "published" | "cancelled" | "completed";
-    type: "webinar" | "physical" | "hybrid" | "roundtable" | "circle_meeting";
+    type: "webinar" | "physical" | "hybrid" | "roundtable" | "circle_meeting" | "hackathon";
     title: string;
     description: string;
     startsAt: string;
@@ -415,10 +420,15 @@ export declare const eventSchema: z.ZodObject<{
     venue?: string | null | undefined;
     videoUrl?: string | null | undefined;
     capacity?: number | null | undefined;
+    prizes?: string | null | undefined;
+    rules?: string | null | undefined;
+    teamSizeMax?: number | null | undefined;
+    submissionClosesAt?: string | null | undefined;
+    results?: string | null | undefined;
     sponsorOrganisationId?: string | null | undefined;
     circleId?: string | null | undefined;
 }, {
-    type: "webinar" | "physical" | "hybrid" | "roundtable" | "circle_meeting";
+    type: "webinar" | "physical" | "hybrid" | "roundtable" | "circle_meeting" | "hackathon";
     title: string;
     startsAt: string;
     endsAt: string;
@@ -436,8 +446,27 @@ export declare const eventSchema: z.ZodObject<{
     priceRwf?: number | undefined;
     cpdMinutes?: number | undefined;
     language?: string | undefined;
+    prizes?: string | null | undefined;
+    rules?: string | null | undefined;
+    teamSizeMax?: number | null | undefined;
+    submissionClosesAt?: string | null | undefined;
+    results?: string | null | undefined;
     sponsorOrganisationId?: string | null | undefined;
     circleId?: string | null | undefined;
+}>;
+/** A hackathon participant's project: a public link (repository, slides or video) and a short note. */
+export declare const hackathonSubmissionSchema: z.ZodObject<{
+    teamName: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    projectUrl: z.ZodEffects<z.ZodString, string, string>;
+    projectNote: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+}, "strip", z.ZodTypeAny, {
+    projectUrl: string;
+    teamName?: string | null | undefined;
+    projectNote?: string | null | undefined;
+}, {
+    projectUrl: string;
+    teamName?: string | null | undefined;
+    projectNote?: string | null | undefined;
 }>;
 export declare const feedbackSchema: z.ZodObject<{
     rating: z.ZodNumber;
@@ -946,4 +975,105 @@ export declare const sessionUpdateSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<
     scheduledAt?: string | null | undefined;
     meetingUrl?: string | null | undefined;
     staffNote?: string | null | undefined;
+}>;
+export declare const STORY_OUTCOMES: readonly ["job", "internship", "scholarship", "skills", "network", "business", "other"];
+export declare const STORY_STATUSES: readonly ["submitted", "published", "hidden", "rejected", "withdrawn"];
+/** A member sends their own story. The consent box must be ticked; it is recorded with the wording shown. */
+export declare const storySubmitSchema: z.ZodObject<{
+    name: z.ZodString;
+    role: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    outcome: z.ZodEnum<["job", "internship", "scholarship", "skills", "network", "business", "other"]>;
+    quote: z.ZodString;
+    body: z.ZodDefault<z.ZodString>;
+    pillarIds: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    useProfilePhoto: z.ZodDefault<z.ZodBoolean>;
+    consent: z.ZodLiteral<true>;
+}, "strip", z.ZodTypeAny, {
+    pillarIds: string[];
+    outcome: "job" | "internship" | "scholarship" | "skills" | "network" | "business" | "other";
+    name: string;
+    body: string;
+    consent: true;
+    quote: string;
+    useProfilePhoto: boolean;
+    role?: string | null | undefined;
+}, {
+    outcome: "job" | "internship" | "scholarship" | "skills" | "network" | "business" | "other";
+    name: string;
+    consent: true;
+    quote: string;
+    pillarIds?: string[] | undefined;
+    body?: string | undefined;
+    role?: string | null | undefined;
+    useProfilePhoto?: boolean | undefined;
+}>;
+/** Staff add a story for which they hold the person's written consent, or edit and review one. */
+export declare const storyStaffSchema: z.ZodObject<{
+    name: z.ZodString;
+    role: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    outcome: z.ZodEnum<["job", "internship", "scholarship", "skills", "network", "business", "other"]>;
+    quote: z.ZodString;
+    body: z.ZodDefault<z.ZodString>;
+    pillarIds: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    featured: z.ZodDefault<z.ZodBoolean>;
+    status: z.ZodDefault<z.ZodEnum<["submitted", "published", "hidden", "rejected"]>>;
+    reviewNote: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+}, "strip", z.ZodTypeAny, {
+    pillarIds: string[];
+    status: "published" | "submitted" | "hidden" | "rejected";
+    outcome: "job" | "internship" | "scholarship" | "skills" | "network" | "business" | "other";
+    name: string;
+    body: string;
+    quote: string;
+    featured: boolean;
+    role?: string | null | undefined;
+    reviewNote?: string | null | undefined;
+}, {
+    outcome: "job" | "internship" | "scholarship" | "skills" | "network" | "business" | "other";
+    name: string;
+    quote: string;
+    pillarIds?: string[] | undefined;
+    status?: "published" | "submitted" | "hidden" | "rejected" | undefined;
+    body?: string | undefined;
+    role?: string | null | undefined;
+    featured?: boolean | undefined;
+    reviewNote?: string | null | undefined;
+}>;
+export declare const storyStaffCreateSchema: z.ZodObject<{
+    name: z.ZodString;
+    role: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    outcome: z.ZodEnum<["job", "internship", "scholarship", "skills", "network", "business", "other"]>;
+    quote: z.ZodString;
+    body: z.ZodDefault<z.ZodString>;
+    pillarIds: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    featured: z.ZodDefault<z.ZodBoolean>;
+    status: z.ZodDefault<z.ZodEnum<["submitted", "published", "hidden", "rejected"]>>;
+    reviewNote: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+} & {
+    consentConfirmed: z.ZodLiteral<true>;
+    consentNote: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    pillarIds: string[];
+    status: "published" | "submitted" | "hidden" | "rejected";
+    outcome: "job" | "internship" | "scholarship" | "skills" | "network" | "business" | "other";
+    name: string;
+    body: string;
+    quote: string;
+    featured: boolean;
+    consentConfirmed: true;
+    consentNote: string;
+    role?: string | null | undefined;
+    reviewNote?: string | null | undefined;
+}, {
+    outcome: "job" | "internship" | "scholarship" | "skills" | "network" | "business" | "other";
+    name: string;
+    quote: string;
+    consentConfirmed: true;
+    consentNote: string;
+    pillarIds?: string[] | undefined;
+    status?: "published" | "submitted" | "hidden" | "rejected" | undefined;
+    body?: string | undefined;
+    role?: string | null | undefined;
+    featured?: boolean | undefined;
+    reviewNote?: string | null | undefined;
 }>;

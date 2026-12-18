@@ -1,7 +1,7 @@
 import { BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, HttpCode, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
-import { introRequestSchema, reportSchema } from '@agi/shared';
+import { introRequestSchema, kigaliMonthKey, reportSchema } from '@agi/shared';
 import { PrismaService } from '../../common/prisma.service';
 import { SettingsService } from '../../common/settings.service';
 import { NotificationService } from '../../infra/notifications.service';
@@ -11,6 +11,14 @@ import { Auth, Entitled } from '../../common/decorators';
 import { ZodPipe } from '../../common/zod.pipe';
 import type { AuthContext } from '../../common/auth.types';
 import { M } from '../../i18n/messages';
+
+const mentorsSchema = z.object({
+  q: z.string().trim().max(80).optional(),
+  pillar: z.string().uuid().optional(),
+});
+
+/** Start of the current calendar month in Kigali (UTC+2), for monthly mentoring limits. */
+const kigaliMonthStart = (now = new Date()) => new Date(`${kigaliMonthKey(now)}-01T00:00:00+02:00`);
 
 const searchSchema = z.object({
   q: z.string().trim().max(80).optional(),
@@ -85,12 +93,61 @@ export class PeopleService {
     return { ...(await this.card(p)), bio: p.bio, languages: p.languages, goals: p.goals, education: p.education, mentorTopics: p.mentorStatus === 'approved' ? p.mentorTopics : [], introPending: !!pending };
   }
 
+  /** Mentoring requests a mentor has received this month that are waiting or accepted. */
+  private async mentoringThisMonth(mentorIds: string[]) {
+    if (!mentorIds.length) return new Map<string, number>();
+    const rows = await this.prisma.introductionRequest.groupBy({
+      by: ['recipientId'],
+      where: { recipientId: { in: mentorIds }, reason: 'mentoring', status: { in: ['pending', 'accepted'] }, createdAt: { gte: kigaliMonthStart() } },
+      _count: true,
+    });
+    return new Map(rows.map((r) => [r.recipientId, r._count]));
+  }
+
+  /**
+   * Approved mentors who show in the directory, with how many mentoring requests they can still take
+   * this month (their own monthly limit). Any signed-in member can see the list.
+   */
+  async mentors(auth: AuthContext, q: z.infer<typeof mentorsSchema>) {
+    const exclude = [auth.userId, ...(await this.blockedIds(auth.userId))];
+    const where: Prisma.MemberProfileWhereInput = {
+      mentorStatus: 'approved',
+      directoryVisible: true,
+      userId: { notIn: exclude },
+      user: { status: 'active' },
+      ...(q.pillar ? { pillarIds: { has: q.pillar } } : {}),
+      ...(q.q
+        ? { OR: [{ mentorTopics: { has: q.q } }, { firstName: { contains: q.q, mode: 'insensitive' } }, { lastName: { contains: q.q, mode: 'insensitive' } }, { headline: { contains: q.q, mode: 'insensitive' } }, { jobTitle: { contains: q.q, mode: 'insensitive' } }] }
+        : {}),
+    };
+    const rows = await this.prisma.memberProfile.findMany({ where, orderBy: [{ completeness: 'desc' }, { updatedAt: 'desc' }], take: 60 });
+    const used = await this.mentoringThisMonth(rows.map((r) => r.userId));
+    const pending = await this.prisma.introductionRequest.findMany({ where: { requesterId: auth.userId, reason: 'mentoring', status: 'pending', recipientId: { in: rows.map((r) => r.userId) } }, select: { recipientId: true } });
+    const asked = new Set(pending.map((p) => p.recipientId));
+    return {
+      items: await Promise.all(
+        rows.map(async (p) => ({
+          ...(await this.card(p)),
+          mentorTopics: p.mentorTopics,
+          spacesLeft: Math.max(0, p.mentorMonthlyCap - (used.get(p.userId) ?? 0)),
+          requested: asked.has(p.userId),
+        })),
+      ),
+      canRequest: auth.entitlements.has('introductions.send'),
+    };
+  }
+
   async requestIntro(auth: AuthContext, input: z.infer<typeof introRequestSchema>) {
     if (input.recipientId === auth.userId) throw new BadRequestException({ title: M.people.selfIntro });
     if ((await this.blockedIds(auth.userId)).includes(input.recipientId)) throw new NotFoundException({ title: M.people.notFound });
     const r = await this.prisma.memberProfile.findUnique({ where: { userId: input.recipientId } });
     if (!r || !r.directoryVisible) throw new NotFoundException({ title: M.people.notFound });
-    if (!r.openToIntros) throw new BadRequestException({ title: M.people.notOpen });
+    // An approved mentor takes mentoring requests up to their own monthly limit, even with general introductions off.
+    const mentoring = input.reason === 'mentoring' && r.mentorStatus === 'approved';
+    if (!r.openToIntros && !mentoring) throw new BadRequestException({ title: M.people.notOpen });
+    if (mentoring && ((await this.mentoringThisMonth([r.userId])).get(r.userId) ?? 0) >= r.mentorMonthlyCap) {
+      throw new BadRequestException({ title: M.people.mentorFull, code: 'mentor_full' });
+    }
     const maxPending = await this.settings.get('intros.maxPending');
     const maxMonth = await this.settings.get('intros.maxPerMonth');
     const [dup, pending, month] = await Promise.all([
@@ -175,6 +232,11 @@ export class PeopleController {
   @Get('people/:id')
   profile(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string) {
     return this.people.profile(auth, id);
+  }
+
+  @Get('mentors')
+  mentors(@Auth() auth: AuthContext, @Query(new ZodPipe(mentorsSchema)) q: z.infer<typeof mentorsSchema>) {
+    return this.people.mentors(auth, q);
   }
 
   @Entitled('introductions.send')

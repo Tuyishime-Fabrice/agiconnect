@@ -73,7 +73,9 @@ export function PlanComparison({ tiers, signedIn, currentKey }: { tiers: PlanTie
     { label: c.rows.certificates, cell: (x) => has(x, 'certificates') },
     { label: c.rows.priority, cell: (x) => has(x, 'circles.priority') },
     { label: c.rows.mentor, cell: (x) => has(x, 'mentor.apply') },
-    { label: c.rows.hackathons, cell: () => 'soon' },
+    { label: c.rows.mentorship, cell: (x) => has(x, 'introductions.send') },
+    // Hackathons follow each event's audience: members-only hackathons need member events.
+    { label: c.rows.hackathons, cell: (x) => (x.entitlements.includes('events.member') ? c.allHackathons : c.openHackathons) },
     { label: c.rows.learning, cell: () => 'soon' },
   ];
   const render = (v: Cell) => {

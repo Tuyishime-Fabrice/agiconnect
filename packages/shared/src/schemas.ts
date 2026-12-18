@@ -150,9 +150,22 @@ export const eventSchema = z.object({
   priceRwf: z.number().int().min(0).default(0),
   cpdMinutes: z.number().int().min(0).max(6000).default(0),
   language: shortText(40).min(2).default('English'),
+  // Hackathons only. Leave prizes empty until they are confirmed: nothing is shown then.
+  prizes: shortText(2000).optional().nullable(),
+  rules: shortText(8000).optional().nullable(),
+  teamSizeMax: z.number().int().min(1).max(20).optional().nullable(),
+  submissionClosesAt: z.string().datetime({ offset: true }).optional().nullable().or(z.literal('')),
+  results: shortText(8000).optional().nullable(),
   sponsorOrganisationId: uuid.optional().nullable(),
   circleId: uuid.optional().nullable(),
   status: z.enum(['draft', 'published', 'cancelled', 'completed']).default('draft'),
+});
+
+/** A hackathon participant's project: a public link (repository, slides or video) and a short note. */
+export const hackathonSubmissionSchema = z.object({
+  teamName: shortText(80).optional().nullable(),
+  projectUrl: z.string().trim().url().max(500).refine((u) => /^https:\/\//.test(u), { message: 'Use a link that starts with https://' }),
+  projectNote: shortText(1000).optional().nullable(),
 });
 
 export const feedbackSchema = z.object({ rating: z.number().int().min(1).max(5), text: shortText(1000).optional() });
@@ -354,3 +367,37 @@ export const sessionUpdateSchema = z
   })
   .refine((v) => v.status !== 'scheduled' || !!v.scheduledAt, { path: ['scheduledAt'], message: 'Choose a date and time.' })
   .refine((v) => !['declined', 'cancelled'].includes(v.status) || !!v.reason?.trim(), { path: ['reason'], message: 'Give a reason; the member sees it.' });
+
+// Phase 3: success stories, published only with the member's recorded consent.
+export const STORY_OUTCOMES = ['job', 'internship', 'scholarship', 'skills', 'network', 'business', 'other'] as const;
+export const STORY_STATUSES = ['submitted', 'published', 'hidden', 'rejected', 'withdrawn'] as const;
+
+/** A member sends their own story. The consent box must be ticked; it is recorded with the wording shown. */
+export const storySubmitSchema = z.object({
+  name: shortText(120).min(2),
+  role: shortText(160).optional().nullable(),
+  outcome: z.enum(STORY_OUTCOMES),
+  quote: shortText(240).min(10),
+  body: shortText(3000).default(''),
+  pillarIds: z.array(uuid).max(3).default([]),
+  useProfilePhoto: z.boolean().default(false),
+  consent: z.literal(true, { errorMap: () => ({ message: 'Tick the box to agree, or we cannot publish your story.' }) }),
+});
+
+/** Staff add a story for which they hold the person's written consent, or edit and review one. */
+export const storyStaffSchema = z.object({
+  name: shortText(120).min(2),
+  role: shortText(160).optional().nullable(),
+  outcome: z.enum(STORY_OUTCOMES),
+  quote: shortText(240).min(10),
+  body: shortText(3000).default(''),
+  pillarIds: z.array(uuid).max(3).default([]),
+  featured: z.boolean().default(false),
+  status: z.enum(['submitted', 'published', 'hidden', 'rejected']).default('submitted'),
+  reviewNote: shortText(500).optional().nullable(),
+});
+
+export const storyStaffCreateSchema = storyStaffSchema.extend({
+  consentConfirmed: z.literal(true, { errorMap: () => ({ message: 'Confirm that you hold the person’s written consent.' }) }),
+  consentNote: shortText(500).min(10),
+});

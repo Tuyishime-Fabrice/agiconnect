@@ -225,6 +225,7 @@ export function Crud<T extends { id: string }>({
   createPath,
   updatePath,
   fields,
+  createFields,
   columns,
   toInitial,
   keep,
@@ -236,6 +237,8 @@ export function Crud<T extends { id: string }>({
   createPath: string;
   updatePath: (row: T) => string;
   fields: FieldSpec[];
+  /** Fields for "New" when they differ from editing (for example a consent confirmation). */
+  createFields?: FieldSpec[];
   columns: Column<T>[];
   toInitial?: (row: T) => Record<string, unknown>;
   keep?: string[];
@@ -256,7 +259,7 @@ export function Crud<T extends { id: string }>({
         <div className="mb-6 rounded-3xl border-t-[6px] border-terracotta-500 bg-white p-5 shadow-[0_12px_32px_-24px_rgba(15,46,37,0.4)]">
           <SpecForm
             key={editing === 'new' ? 'new' : editing.id}
-            fields={fields}
+            fields={editing === 'new' && createFields ? createFields : fields}
             keep={keep}
             initial={editing === 'new' ? undefined : (toInitial ? toInitial(editing) : (editing as unknown as Record<string, unknown>))}
             submitLabel={editing === 'new' ? t.admin.common.create : t.common.save}

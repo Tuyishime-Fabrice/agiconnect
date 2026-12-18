@@ -23,6 +23,7 @@ export const ADMIN_NAV: { href: string; label: string; perm: string }[] = [
   { href: '/admin/content', label: n.pages, perm: 'pages.manage' },
   { href: '/admin/team', label: n.team, perm: 'pages.manage' },
   { href: '/admin/faq', label: n.faq, perm: 'pages.manage' },
+  { href: '/admin/stories', label: t.community.admin.storiesNav, perm: 'pages.manage' },
   { href: '/admin/newsletter', label: n.newsletter, perm: 'announcements.send' },
   { href: '/admin/imports', label: n.imports, perm: 'imports.run' },
   { href: '/admin/pillars', label: n.pillars, perm: 'pillars.manage' },

@@ -6,6 +6,7 @@ import { Icon } from '@/components/icons';
 import { dateTime, dayBlock, hours, rwf, time } from '@/lib/format';
 import Link from 'next/link';
 import { EventActions } from './actions';
+import { ProjectForm } from './hackathon';
 import type { EventDetail } from '@/lib/types';
 import { LocalTime } from '@/components/local-time';
 import { SpeakerAvatar } from '@/components/webinars';
@@ -30,7 +31,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   return (
     <div className="grid gap-8 pt-2 lg:grid-cols-[1fr_380px]">
       <div>
-        <Link href="/events" className="mb-5 inline-flex items-center gap-1 text-sm font-bold no-underline">
+        <Link href={e.type === 'hackathon' ? '/events/hackathons' : '/events'} className="mb-5 inline-flex items-center gap-1 text-sm font-bold no-underline">
           <Icon name="chevron" size={16} className="rotate-180" />
           {t.pub.heroes.events.allLabel}
         </Link>
@@ -48,6 +49,58 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         {e.status === 'cancelled' && <Alert tone="error">{s.cancelled}</Alert>}
         <PillarChips ids={e.pillarIds} pillars={pillars} />
         <div className="mt-8 whitespace-pre-line rounded-[2rem] border border-forest-100/70 bg-white p-6 text-[1.0625rem] leading-relaxed sm:p-8">{e.description}</div>
+        {e.hackathon && (
+          <section className="mt-8 grid gap-4" aria-labelledby="hackathon-facts">
+            <h2 id="hackathon-facts" className="sr-only">
+              {t.labels.eventType.hackathon}
+            </h2>
+            <ul className="grid gap-3 sm:grid-cols-3">
+              {e.hackathon.teamSizeMax != null && (
+                <li className="flex items-center gap-3 rounded-3xl border border-forest-100/70 bg-white p-4 text-sm font-semibold">
+                  <Icon name="users" className="shrink-0 text-green-600" />
+                  {t.community.hackathons.teamSize(e.hackathon.teamSizeMax)}
+                </li>
+              )}
+              <li className="flex items-center gap-3 rounded-3xl border border-forest-100/70 bg-white p-4 text-sm font-semibold">
+                <Icon name="clock" className="shrink-0 text-green-600" />
+                {t.community.hackathons.submissionsClose(dateTime(e.hackathon.submissionClosesAt))}
+              </li>
+              {!e.hackathon.prizes && (
+                <li className="flex items-center gap-3 rounded-3xl border border-forest-100/70 bg-white p-4 text-sm font-semibold">
+                  <Icon name="award" className="shrink-0 text-green-600" />
+                  {t.community.hackathons.prizesLater}
+                </li>
+              )}
+            </ul>
+            {e.hackathon.prizes && (
+              <div className="rounded-[2rem] border border-terracotta-200 bg-terracotta-50 p-6 sm:p-8">
+                <h3 className="display mb-3 flex items-center gap-2 text-xl">
+                  <Icon name="award" className="text-terracotta-600" />
+                  {t.community.hackathons.prizes}
+                </h3>
+                <p className="whitespace-pre-line leading-relaxed">{e.hackathon.prizes}</p>
+              </div>
+            )}
+            {e.hackathon.results && (
+              <div className="rounded-[2rem] border border-green-100 bg-green-50 p-6 sm:p-8">
+                <h3 className="display mb-3 text-xl">{t.community.hackathons.results}</h3>
+                <p className="whitespace-pre-line leading-relaxed">{e.hackathon.results}</p>
+              </div>
+            )}
+            {e.hackathon.rules && (
+              <details className="group rounded-[2rem] border border-forest-100/70 bg-white p-6">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-bold [&::-webkit-details-marker]:hidden">
+                  {t.community.hackathons.rules}
+                  <Icon name="plus" size={18} className="transition-transform group-open:rotate-45" />
+                </summary>
+                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{e.hackathon.rules}</p>
+              </details>
+            )}
+            {me && !past && e.status === 'published' && (
+              <ProjectForm eventId={e.id} startsAt={e.startsAt} h={e.hackathon} registered={!!e.myRegistration && ['registered', 'attended'].includes(e.myRegistration.status)} />
+            )}
+          </section>
+        )}
         {e.speakers.length > 0 && (
           <section className="mt-8">
             <h2 className="display mb-4 text-xl">{s.speakers}</h2>

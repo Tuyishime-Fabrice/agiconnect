@@ -2,7 +2,7 @@
 
 Generated from `apps/api/prisma/schema.prisma` by `python3 tools/erd.py`. Do not edit by hand.
 
-60 tables. Conventions: UUID v7 keys, `createdAt` and `updatedAt` on every table, money as whole RWF integers, timestamps in UTC, deletion by anonymisation. Relationships drawn below are the ones enforced by foreign keys; other `...Id` columns (marked FK) are soft references kept so that modules do not share tables.
+61 tables. Conventions: UUID v7 keys, `createdAt` and `updatedAt` on every table, money as whole RWF integers, timestamps in UTC, deletion by anonymisation. Relationships drawn below are the ones enforced by foreign keys; other `...Id` columns (marked FK) are soft references kept so that modules do not share tables.
 
 ```mermaid
 erDiagram
@@ -369,6 +369,11 @@ erDiagram
         String audioUrl
         String recap
         String language
+        String prizes
+        String rules
+        Int teamSizeMax
+        DateTime submissionClosesAt
+        String results
         DateTime feedbackSentAt
         DateTime attendanceFinalisedAt
         String createdBy
@@ -403,6 +408,10 @@ erDiagram
         Int feedbackRating
         String feedbackText
         DateTime feedbackAt
+        String teamName
+        String projectUrl
+        String projectNote
+        DateTime submittedAt
         DateTime createdAt
         DateTime updatedAt
     }
@@ -863,6 +872,30 @@ erDiagram
         String staffNote
         String handledBy
         DateTime handledAt
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    Story {
+        String id PK
+        String slug UK
+        String userId FK
+        String name
+        String role
+        String photoKey
+        Boolean useProfilePhoto
+        String pillarIds
+        String outcome
+        String quote
+        String body
+        String consentSource
+        DateTime consentAt
+        String consentNote
+        DateTime consentWithdrawnAt
+        String status
+        Boolean featured
+        DateTime publishedAt
+        String reviewedBy
+        String reviewNote
         DateTime createdAt
         DateTime updatedAt
     }

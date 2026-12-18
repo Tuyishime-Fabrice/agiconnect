@@ -6,7 +6,8 @@ import { admin } from './en/admin';
 import { site } from './en/site';
 import { listings } from './en/listings';
 import { benefits } from './en/benefits';
+import { community } from './en/community';
 
 // All interface strings live here so French and Kinyarwanda can be added in R2 without touching components.
-export const t = { common, nav, labels, pub, auth, member, admin, site, listings, benefits };
+export const t = { common, nav, labels, pub, auth, member, admin, site, listings, benefits, community };
 export type Messages = typeof t;

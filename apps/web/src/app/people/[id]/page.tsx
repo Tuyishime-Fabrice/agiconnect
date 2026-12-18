@@ -16,8 +16,9 @@ interface Full extends Person {
   introPending: boolean;
 }
 
-export default async function PersonPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function PersonPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ask?: string }> }) {
   const { id } = await params;
+  const { ask } = await searchParams;
   const me = await requireMember(`/people/${id}`);
   let p: Full;
   try {
@@ -65,7 +66,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
       {me.id !== p.id && (
         <aside>
           <Card>
-            <PersonActions id={p.id} open={p.openToIntros} pending={p.introPending} canRequest={me.entitlements.includes('introductions.send')} />
+            <PersonActions id={p.id} open={p.openToIntros} mentor={p.mentor} reason={ask} pending={p.introPending} canRequest={me.entitlements.includes('introductions.send')} />
           </Card>
         </aside>
       )}

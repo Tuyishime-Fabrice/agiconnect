@@ -13,7 +13,7 @@ export default async function ProfilePage() {
       <PageHeader title={t.member.profile.title} intro={t.member.home.completeness(p.completeness)} actions={<a href={`/people/${me.id}`}>{t.member.profile.viewPublic}</a>} />
       <PhotoForm url={me.photoUrl} name={`${me.firstName} ${me.lastName}`} />
       <ProfileForm p={p} pillars={pillars.map((x) => ({ id: x.id, name: x.name }))} />
-      {(p.careerStage === 'professional' || p.careerStage === 'senior' || p.mentorStatus !== 'none') && <MentorForm status={p.mentorStatus} topics={p.mentorTopics} cap={p.mentorMonthlyCap} />}
+      {(p.careerStage === 'professional' || p.careerStage === 'senior' || p.mentorStatus !== 'none') && <MentorForm status={p.mentorStatus} topics={p.mentorTopics} cap={p.mentorMonthlyCap} listed={!!p.directoryVisible} />}
     </div>
   );
 }

@@ -1245,6 +1245,29 @@
         ]
       }
     },
+    "/api/events/{id}/submission": {
+      "put": {
+        "operationId": "EventsController_submission",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Events"
+        ]
+      }
+    },
     "/api/events/{id}/registration": {
       "delete": {
         "operationId": "EventsController_cancel",
@@ -2201,6 +2224,20 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "People"
+        ]
+      }
+    },
+    "/api/mentors": {
+      "get": {
+        "operationId": "PeopleController_mentors",
+        "parameters": [],
         "responses": {
           "200": {
             "description": ""
@@ -4368,6 +4405,199 @@
         },
         "tags": [
           "MemberSessions"
+        ]
+      }
+    },
+    "/api/stories": {
+      "get": {
+        "operationId": "StoriesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Stories"
+        ]
+      }
+    },
+    "/api/stories/{slug}": {
+      "get": {
+        "operationId": "StoriesController_one",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Stories"
+        ]
+      }
+    },
+    "/api/me/stories": {
+      "get": {
+        "operationId": "StoriesController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Stories"
+        ]
+      },
+      "post": {
+        "operationId": "StoriesController_submit",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Stories"
+        ]
+      }
+    },
+    "/api/me/stories/{id}/withdraw": {
+      "post": {
+        "operationId": "StoriesController_withdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Stories"
+        ]
+      }
+    },
+    "/api/admin/stories": {
+      "get": {
+        "operationId": "StoriesController_adminList",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Stories"
+        ]
+      },
+      "post": {
+        "operationId": "StoriesController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Stories"
+        ]
+      }
+    },
+    "/api/admin/stories/{id}": {
+      "get": {
+        "operationId": "StoriesController_adminOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Stories"
+        ]
+      },
+      "put": {
+        "operationId": "StoriesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Stories"
+        ]
+      }
+    },
+    "/api/admin/stories/{id}/photo": {
+      "post": {
+        "operationId": "StoriesController_photo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Stories"
+        ]
+      }
+    },
+    "/api/search": {
+      "get": {
+        "operationId": "SearchController_run",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Search"
         ]
       }
     }

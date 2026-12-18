@@ -113,6 +113,7 @@ export class EventsService implements OnModuleInit {
         hasSlides: !!e.slidesUrl,
         hasRecap: !!e.recap,
         materialsOpen: canSeeAll || ['registered', 'attended'].includes(mine.find((m) => m.eventId === e.id)?.status ?? ''),
+        hackathon: e.type === 'hackathon' ? { hasPrizes: !!e.prizes, teamSizeMax: e.teamSizeMax, submissionClosesAt: e.submissionClosesAt, hasResults: !!e.results } : null,
       })),
       page,
     };
@@ -160,7 +161,44 @@ export class EventsService implements OnModuleInit {
       recap: canSeeMaterials ? e.recap : null,
       materialsLocked: !!(e.recordingUrl || e.slidesUrl || e.recap) && !canSeeMaterials,
       speakers: e.speakers.map((sp) => speakerMap.get(sp.id)).filter(Boolean),
+      hackathon: e.type === 'hackathon' ? this.hackathonView(e, reg) : null,
     };
+  }
+
+  /** When project submissions close: the set deadline, or the end of the hackathon. */
+  private submissionDeadline(e: Event) {
+    return e.submissionClosesAt ?? e.endsAt;
+  }
+
+  private hackathonView(e: Event, reg: { status: string; teamName: string | null; projectUrl: string | null; projectNote: string | null; submittedAt: Date | null } | null) {
+    const going = !!reg && ['registered', 'attended'].includes(reg.status);
+    const now = Date.now();
+    return {
+      prizes: e.prizes,
+      rules: e.rules,
+      teamSizeMax: e.teamSizeMax,
+      submissionClosesAt: this.submissionDeadline(e),
+      results: e.results,
+      submissionOpen: going && e.status === 'published' && now >= e.startsAt.getTime() && now <= this.submissionDeadline(e).getTime(),
+      mySubmission: going && reg?.submittedAt ? { teamName: reg.teamName, projectUrl: reg.projectUrl, projectNote: reg.projectNote, submittedAt: reg.submittedAt } : null,
+    };
+  }
+
+  /** A registered participant sends or updates their project link while submissions are open. */
+  async submitProject(auth: AuthContext, eventId: string, input: { teamName?: string | null; projectUrl: string; projectNote?: string | null }) {
+    const e = await this.prisma.event.findUnique({ where: { id: eventId } });
+    if (!e || e.type !== 'hackathon' || e.status !== 'published') throw new NotFoundException({ title: M.events.notFound });
+    const reg = await this.prisma.eventRegistration.findUnique({ where: { eventId_userId: { eventId, userId: auth.userId } } });
+    if (!reg || !['registered', 'attended'].includes(reg.status)) throw new ForbiddenException({ title: M.events.submitNeedsRegistration });
+    const now = Date.now();
+    if (now < e.startsAt.getTime()) throw new BadRequestException({ title: M.events.submitNotYet });
+    if (now > this.submissionDeadline(e).getTime()) throw new BadRequestException({ title: M.events.submitClosed });
+    const upd = await this.prisma.eventRegistration.update({
+      where: { id: reg.id },
+      data: { teamName: input.teamName?.trim() || null, projectUrl: input.projectUrl.trim(), projectNote: input.projectNote?.trim() || null, submittedAt: new Date() },
+    });
+    await this.analytics.track('hackathon_submitted', auth.userId, { eventId });
+    return { teamName: upd.teamName, projectUrl: upd.projectUrl, projectNote: upd.projectNote, submittedAt: upd.submittedAt };
   }
 
   /**
@@ -346,7 +384,20 @@ export class EventsService implements OnModuleInit {
 
   async upsert(actor: AuthContext, id: string | null, input: z.infer<typeof eventSchema>, ip?: string) {
     if (new Date(input.endsAt) <= new Date(input.startsAt)) throw new BadRequestException({ title: M.events.endBeforeStart, errors: [{ field: 'endsAt', message: M.events.endBeforeStart }] });
-    const data = { ...input, startsAt: new Date(input.startsAt), endsAt: new Date(input.endsAt), videoUrl: input.videoUrl || null };
+    const hack = input.type === 'hackathon';
+    const data = {
+      ...input,
+      startsAt: new Date(input.startsAt),
+      endsAt: new Date(input.endsAt),
+      videoUrl: input.videoUrl || null,
+      // Hackathon fields are kept only on hackathons, and blank text is stored as nothing.
+      prizes: hack ? input.prizes?.trim() || null : null,
+      rules: hack ? input.rules?.trim() || null : null,
+      teamSizeMax: hack ? input.teamSizeMax ?? null : null,
+      submissionClosesAt: hack && input.submissionClosesAt ? new Date(input.submissionClosesAt) : null,
+      results: hack ? input.results?.trim() || null : null,
+    };
+    if (data.submissionClosesAt && data.submissionClosesAt <= data.startsAt) throw new BadRequestException({ title: M.events.submitBeforeStart, errors: [{ field: 'submissionClosesAt', message: M.events.submitBeforeStart }] });
     const before = id ? await this.prisma.event.findUnique({ where: { id } }) : null;
     let e: Event;
     if (id) e = await this.prisma.event.update({ where: { id }, data });
