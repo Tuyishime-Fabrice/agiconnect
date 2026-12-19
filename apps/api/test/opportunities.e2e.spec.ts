@@ -32,7 +32,9 @@ describe('Verified opportunities (OPP)', () => {
 
   it('needs the full checklist, and a second reviewer for unknown sources', async () => {
     const m = await login(app, (await makeUser(prisma)).email);
-    const r = await submit(m);
+    // A word only this listing has, so the search finds it however many test listings exist.
+    const word = `zebra${Date.now().toString(36)}`;
+    const r = await submit(m, { title: `Junior data analyst ${word}` });
     const e1 = await login(app, (await makeUser(prisma, { roles: ['opportunities_editor'], totp: true })).email, true);
     const e2 = await login(app, (await makeUser(prisma, { roles: ['opportunities_editor'], totp: true })).email, true);
     expect((await e1.post(`/admin/opportunities/${r.body.id}/publish`)).body.code).toBe('checklist_incomplete');
@@ -43,7 +45,7 @@ describe('Verified opportunities (OPP)', () => {
     const pub = await e1.post(`/admin/opportunities/${r.body.id}/publish`);
     expect(pub.status).toBe(200);
     expect(pub.body.status).toBe('published');
-    const list = await m.get('/opportunities?q=analyst');
+    const list = await m.get(`/opportunities?q=${word}`);
     expect(list.body.items.map((i: { id: string }) => i.id)).toContain(r.body.id);
     const n = await prisma.notification.findFirst({ where: { type: 'opportunity_published' } });
     expect(n).toBeTruthy();

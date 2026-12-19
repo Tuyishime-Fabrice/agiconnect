@@ -6,6 +6,7 @@ import { ApiError, api, requireMember } from '@/lib/server-api';
 import { Icon } from '@/components/icons';
 import { Prose } from '@/components/prose';
 import { ProgressBar } from '@/components/courses';
+import { fileSize } from '@/lib/format';
 import { LessonActions } from './actions';
 import type { LessonView } from '@/lib/types';
 
@@ -46,6 +47,16 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
             <Icon name="external" size={18} />
             {l.video}
             <span className="sr-only">{l.newTab}</span>
+          </a>
+        </div>
+      )}
+
+      {v.notes && (
+        <div className="mt-4 flex flex-col gap-2 rounded-3xl border border-forest-100/70 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-sage-700">{l.notesSize(fileSize(v.notes.bytes))}</p>
+          <a href={v.notes.url} download className="inline-flex min-h-11 shrink-0 items-center gap-2 font-bold">
+            <Icon name="download" size={18} />
+            {l.notes}
           </a>
         </div>
       )}

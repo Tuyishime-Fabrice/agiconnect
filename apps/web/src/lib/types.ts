@@ -240,11 +240,12 @@ export type CourseDetail = CourseCard & {
   description: string;
   passMark: number;
   access: 'ok' | 'sign_in' | 'upgrade';
-  lessons: { id: string; title: string; minutes: number; hasVideo: boolean }[];
+  lessons: { id: string; title: string; minutes: number; hasVideo: boolean; hasNotes: boolean }[];
 };
 export type LessonView = {
   course: { id: string; slug: string; title: string };
   lesson: { id: string; title: string; body: string; minutes: number; videoUrl: string | null; videoMb: number | null };
+  notes: { url: string; bytes: number } | null;
   index: number;
   total: number;
   prevId: string | null;

@@ -1,25 +1,27 @@
 'use client';
-import { use, useState } from 'react';
+import { use, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { t } from '@/i18n';
 import { call, useApi } from '@/lib/client-api';
-import { ActionButton, AdminHeader, Loading, SpecForm, Table, type Column, type FieldSpec } from '@/components/admin/kit';
+import { ActionButton, AdminHeader, Loading, SpecForm, Table, UploadButton, type Column, type FieldSpec } from '@/components/admin/kit';
 import { courseFields, lessonFields, questionFields } from '@/components/admin/specs';
 import { Alert, Badge, Button, Card, Section, btn } from '@/components/ui';
 import { Icon } from '@/components/icons';
-import { dateTime } from '@/lib/format';
+import { dateTime, fileSize } from '@/lib/format';
 import type { Pillar } from '@/lib/types';
 
 const s = t.learn.admin;
-type Lesson = { id: string; order: number; title: string; body: string; minutes: number; videoUrl: string | null; videoMb: number | null };
+type Lesson = { id: string; order: number; title: string; body: string; minutes: number; videoUrl: string | null; videoMb: number | null; notesBytes: number | null };
 type Question = { id: string; order: number; prompt: string; options: string[]; correctAnswer: number; explanation: string };
 type Course = Record<string, unknown> & { id: string; slug: string; title: string; status: string; lessons: Lesson[]; questions: Question[] };
 type Learner = { id: string; name: string; email: string; startedAt: string; lessonsDone: number; lessonsTotal: number; attempts: number; bestScore: number | null; passedAt: string | null; certificateCode: string | null };
 
 /** A list of child rows (lessons or questions) with add, edit and delete, kept on the course page. */
-function Rows<T extends { id: string }>({ title, intro, rows, fields, columns, initial, createPath, updatePath, onChange }: { title: string; intro: string; rows: T[]; fields: FieldSpec[]; columns: Column<T>[]; initial: Record<string, unknown>; createPath: string; updatePath: (r: T) => string; onChange: () => Promise<unknown> | void }) {
+function Rows<T extends { id: string }>({ title, intro, rows, fields, columns, initial, createPath, updatePath, onChange, extra }: { title: string; intro: string; rows: T[]; fields: FieldSpec[]; columns: Column<T>[]; initial: Record<string, unknown>; createPath: string; updatePath: (r: T) => string; onChange: () => Promise<unknown> | void; extra?: (row: T) => ReactNode }) {
   const [editing, setEditing] = useState<T | 'new' | null>(null);
+  // The row as last loaded, so extras (such as notes) show changes made while the form is open.
+  const current = editing && editing !== 'new' ? (rows.find((r) => r.id === editing.id) ?? editing) : null;
   const [note, setNote] = useState<string | null>(null);
   return (
     <Section title={title} className="mt-10" action={!editing && <Button variant="secondary" onClick={() => { setEditing('new'); setNote(null); }}>{t.admin.common.new}</Button>}>
@@ -45,6 +47,7 @@ function Rows<T extends { id: string }>({ title, intro, rows, fields, columns, i
               await onChange();
             }}
           />
+          {current && extra && <div className="mt-4 border-t border-forest-100/70 pt-4">{extra(current)}</div>}
           {editing !== 'new' && (
             <div className="mt-4 border-t border-forest-100/70 pt-4">
               <ActionButton
@@ -148,7 +151,18 @@ export default function AdminCourse({ params }: { params: Promise<{ id: string }
           { label: t.admin.f.title, render: (r) => <strong>{r.title}</strong> },
           { label: s.cols.minutes, render: (r) => r.minutes },
           { label: s.cols.video, render: (r) => (r.videoUrl ? `${r.videoMb ?? '?'} MB` : '') },
+          { label: s.cols.notes, render: (r) => (r.notesBytes ? fileSize(r.notesBytes) : '') },
         ]}
+        extra={(r) => (
+          <div>
+            <p className="mb-1 text-sm font-semibold text-forest-900">{r.notesBytes ? s.f.notesHas(fileSize(r.notesBytes)) : s.f.notesNone}</p>
+            <p className="mb-3 text-sm text-sage-700">{s.f.notesHint}</p>
+            <div className="flex flex-wrap items-start gap-3">
+              <UploadButton path={`/admin/course-lessons/${r.id}/notes`} label={r.notesBytes ? s.f.notesReplace : s.f.notesUpload} accept="application/pdf" onDone={() => void reload()} />
+              {r.notesBytes != null && <ActionButton label={s.f.notesRemove} onClick={async () => { await call('DELETE', `/admin/course-lessons/${r.id}/notes`); await reload(); }} />}
+            </div>
+          </div>
+        )}
       />
 
       <Rows<Question>

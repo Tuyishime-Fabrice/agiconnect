@@ -92,6 +92,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
                     <span className="text-xs text-sage-600">
                       {t.learn.lesson.read(x.minutes)}
                       {x.hasVideo ? `, ${c0.video.toLowerCase()}` : ''}
+                      {x.hasNotes ? `, ${c0.notes}` : ''}
                     </span>
                   </span>
                   {isDone && <span className="sr-only">{c0.done}</span>}
@@ -141,6 +142,12 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
               <Icon name="phone" size={18} className="mt-0.5 shrink-0 text-green-600" />
               {c0.getLowData}
             </li>
+            {c.lessons.some((x) => x.hasNotes) && (
+              <li className="flex items-start gap-2">
+                <Icon name="download" size={18} className="mt-0.5 shrink-0 text-green-600" />
+                {c0.getNotes}
+              </li>
+            )}
           </ul>
 
           <div id="course-actions" className="mt-6 scroll-mt-24 border-t border-forest-100/70 pt-5">

@@ -21,6 +21,8 @@ export const ALLOWED_UPLOADS: Record<string, { types: string[]; maxBytes: number
     ],
     maxBytes: 50 * 1024 * 1024,
   },
+  // Lesson notes: PDF only, kept small for members on mobile data.
+  notes: { types: ['application/pdf'], maxBytes: 5 * 1024 * 1024 },
   cover: { types: ['image/jpeg', 'image/png', 'image/webp'], maxBytes: 3 * 1024 * 1024 },
   // SVG is refused: it can carry script, and files are served from the app's own origin.
   logo: { types: ['image/png', 'image/jpeg', 'image/webp'], maxBytes: 1024 * 1024 },

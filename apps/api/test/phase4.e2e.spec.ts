@@ -1,5 +1,5 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { createApp, login, makeUser, seedReference } from './helpers';
+import { Client, createApp, login, makeUser, seedReference } from './helpers';
 import type { PrismaService } from '../src/common/prisma.service';
 
 describe('Phase 4: courses, quizzes, progress and certificates', () => {
@@ -90,6 +90,34 @@ describe('Phase 4: courses, quizzes, progress and certificates', () => {
     expect((await anon.get(`/api/search?q=${word}`)).body.groups.courses[0]).toMatchObject({ kind: 'courses', href: `/courses/${course.slug}` });
     const exp = (await m.get('/me/data-export')).body;
     expect(exp.courses[0]).toMatchObject({ bestScore: 100 });
+  });
+
+  it('lets staff attach PDF notes to a lesson that members can download', async () => {
+    const { staff, course, l1 } = await makeCourse();
+    const pdf = Buffer.from('%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n');
+    // Only PDFs, checked by content and not only by name.
+    expect((await staff.upload(`/admin/course-lessons/${l1.id}/notes`, Buffer.from('not a pdf'), 'notes.pdf', 'application/pdf')).status).toBe(400);
+    expect((await staff.upload(`/admin/course-lessons/${l1.id}/notes`, pdf, 'notes.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')).status).toBe(400);
+    expect((await staff.upload(`/admin/course-lessons/${l1.id}/notes`, pdf, 'notes.pdf', 'application/pdf')).body).toEqual({ notesBytes: pdf.length });
+
+    const m = await login(app, (await makeUser(prisma)).email);
+    expect((await m.upload(`/admin/course-lessons/${l1.id}/notes`, pdf, 'notes.pdf', 'application/pdf')).status).toBe(403);
+    expect((await m.get(`/courses/${course.slug}`)).body.lessons[0]).toMatchObject({ hasNotes: true });
+    const view = (await m.get(`/courses/${course.slug}/lessons/${l1.id}`)).body;
+    expect(view.notes.bytes).toBe(pdf.length);
+    const file = await m.raw(view.notes.url);
+    expect(file.status).toBe(200);
+    expect(file.headers['content-type']).toContain('application/pdf');
+    expect(file.headers['content-disposition']).toContain('attachment');
+    // Visitors get no link at all.
+    const anon = await new Client(app).init();
+    expect((await anon.get(`/courses/${course.slug}/lessons/${l1.id}`)).status).toBe(401);
+
+    expect((await staff.del(`/admin/course-lessons/${l1.id}/notes`)).body).toEqual({ ok: true });
+    expect((await m.get(`/courses/${course.slug}/lessons/${l1.id}`)).body.notes).toBeNull();
+    // The old file is gone, so an old link stops working.
+    expect((await m.raw(view.notes.url)).status).not.toBe(200);
+    expect(await prisma.auditLog.count({ where: { entityId: l1.id, action: { in: ['course_lesson.notes', 'course_lesson.notes_delete'] } } })).toBe(2);
   });
 
   it('keeps paid courses for paid plans, hides drafts, and needs no quiz when a course has none', async () => {

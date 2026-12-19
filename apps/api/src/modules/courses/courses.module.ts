@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, HttpCode, HttpException, HttpStatus, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, Put, Query, Res, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, HttpCode, HttpException, HttpStatus, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, Put, Query, Res, UnauthorizedException, UploadedFile, UseInterceptors } from '@nestjs/common';
 import type { Response } from 'express';
 import type { Course, CourseEnrolment, CourseLesson, Prisma } from '@prisma/client';
 import { z } from 'zod';
@@ -7,6 +7,8 @@ import { PrismaService } from '../../common/prisma.service';
 import { AuditService } from '../../common/audit.service';
 import { RateLimitService } from '../../common/rate-limit.service';
 import { AnalyticsService } from '../../infra/analytics.service';
+import { StorageService } from '../../infra/storage.service';
+import { upload } from '../profiles/profiles.controller';
 import { Auth, ClientIp, MaybeAuth, OptionalAuth, Perm } from '../../common/decorators';
 import { ZodPipe } from '../../common/zod.pipe';
 import type { AuthContext } from '../../common/auth.types';
@@ -32,6 +34,7 @@ export class CoursesService {
     private readonly rl: RateLimitService,
     private readonly analytics: AnalyticsService,
     private readonly rec: RecognitionService,
+    private readonly storage: StorageService,
   ) {}
 
   access(c: Pick<Course, 'accessLevel'>, auth?: AuthContext): Access {
@@ -120,7 +123,7 @@ export class CoursesService {
       description: c.description,
       passMark: c.passMark,
       access: this.access(c, auth),
-      lessons: c.lessons.map((l) => ({ id: l.id, title: l.title, minutes: l.minutes, hasVideo: !!l.videoUrl })),
+      lessons: c.lessons.map((l) => ({ id: l.id, title: l.title, minutes: l.minutes, hasVideo: !!l.videoUrl, hasNotes: !!l.notesKey })),
       progress,
     };
   }
@@ -144,6 +147,8 @@ export class CoursesService {
     return {
       course: { id: c.id, slug: c.slug, title: c.title },
       lesson: { id: l.id, title: l.title, body: l.body, minutes: l.minutes, videoUrl: l.videoUrl, videoMb: l.videoMb },
+      // A short-lived download link, only for members who can open the course.
+      notes: l.notesKey ? { url: await this.storage.signedUrl(l.notesKey, 600, true), bytes: l.notesBytes ?? 0 } : null,
       index: i,
       total: c.lessons.length,
       prevId: c.lessons[i - 1]?.id ?? null,
@@ -283,11 +288,37 @@ export class CoursesService {
     return l;
   }
 
+  /** Upload or replace a lesson's PDF notes. The old file is removed. Audited. */
+  async attachNotes(actor: AuthContext, lessonId: string, file: Express.Multer.File | undefined, ip?: string) {
+    if (!file) throw new BadRequestException({ title: M.courses.chooseNotes });
+    const l = await this.prisma.courseLesson.findUnique({ where: { id: lessonId } });
+    if (!l) throw new NotFoundException({ title: M.courses.lessonNotFound });
+    const err = this.storage.validate('notes', file.mimetype, file.buffer);
+    if (err) throw new BadRequestException({ title: err });
+    const key = await this.storage.put('notes', null, file.mimetype, file.buffer, 'pdf');
+    const updated = await this.prisma.courseLesson.update({ where: { id: lessonId }, data: { notesKey: key, notesBytes: file.size } });
+    if (l.notesKey) await this.storage.remove(l.notesKey);
+    await this.audit.log({ actorId: actor.userId, action: 'course_lesson.notes', entity: 'course_lesson', entityId: lessonId, after: { bytes: file.size }, ip });
+    return { notesBytes: updated.notesBytes };
+  }
+
+  async removeNotes(actor: AuthContext, lessonId: string, ip?: string) {
+    const l = await this.prisma.courseLesson.findUnique({ where: { id: lessonId } });
+    if (!l) throw new NotFoundException({ title: M.courses.lessonNotFound });
+    if (l.notesKey) {
+      await this.prisma.courseLesson.update({ where: { id: lessonId }, data: { notesKey: null, notesBytes: null } });
+      await this.storage.remove(l.notesKey);
+      await this.audit.log({ actorId: actor.userId, action: 'course_lesson.notes_delete', entity: 'course_lesson', entityId: lessonId, ip });
+    }
+    return { ok: true };
+  }
+
   async removeLesson(actor: AuthContext, lessonId: string, ip?: string) {
     const l = await this.prisma.courseLesson.findUnique({ where: { id: lessonId }, include: { course: { include: { _count: { select: { lessons: true } } } } } });
     if (!l) throw new NotFoundException({ title: M.courses.lessonNotFound });
     if (l.course.status === 'published' && l.course._count.lessons <= 1) throw new BadRequestException({ title: M.courses.publishNeedsLesson });
     await this.prisma.courseLesson.delete({ where: { id: lessonId } });
+    if (l.notesKey) await this.storage.remove(l.notesKey);
     await this.audit.log({ actorId: actor.userId, action: 'course_lesson.delete', entity: 'course_lesson', entityId: lessonId, before: { courseId: l.courseId, title: l.title }, ip });
     return { ok: true };
   }
@@ -442,6 +473,19 @@ export class CoursesController {
   @Delete('admin/course-lessons/:id')
   removeLesson(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @ClientIp() ip?: string) {
     return this.courses.removeLesson(auth, id, ip);
+  }
+
+  @Perm('library.manage')
+  @Post('admin/course-lessons/:id/notes')
+  @UseInterceptors(upload(5))
+  addNotes(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @UploadedFile() file?: Express.Multer.File, @ClientIp() ip?: string) {
+    return this.courses.attachNotes(auth, id, file, ip);
+  }
+
+  @Perm('library.manage')
+  @Delete('admin/course-lessons/:id/notes')
+  removeNotes(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @ClientIp() ip?: string) {
+    return this.courses.removeNotes(auth, id, ip);
   }
 
   @Perm('library.manage')

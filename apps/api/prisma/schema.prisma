@@ -1338,6 +1338,9 @@ model CourseLesson {
   minutes   Int      @default(5)
   videoUrl  String?
   videoMb   Int?
+  /// Optional PDF of notes to download and read offline.
+  notesKey   String?
+  notesBytes Int?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)

@@ -69,6 +69,15 @@ export class Client {
   del(path: string) {
     return this.send('delete', path);
   }
+  /** A multipart upload in the field "file", as the admin upload buttons send it. */
+  async upload(path: string, buf: Buffer, filename: string, contentType: string) {
+    const r = request(this.app.getHttpServer()).post('/api' + path).set('Cookie', this.header()).set('x-csrf-token', this.cookies.get('agi_csrf') ?? '');
+    return this.store(await r.attach('file', buf, { filename, contentType }));
+  }
+  /** A GET of a full path, such as a signed file link that already starts with /api. */
+  async raw(path: string) {
+    return this.store(await request(this.app.getHttpServer()).get(path).set('Cookie', this.header()));
+  }
 }
 
 let counter = 0;

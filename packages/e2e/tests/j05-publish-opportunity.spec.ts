@@ -7,7 +7,8 @@ test('J5 submit, verify with the checklist and publish', async ({ browser, baseU
   const member = await browser.newContext();
   const page = await member.newPage();
   await newMember(member, baseURL!, { prefix: 'j5' });
-  const title = `Graduate analyst programme ${unique('')}`;
+  const word = unique('');
+  const title = `Graduate analyst programme ${word}`;
   await page.goto('/opportunities/submit');
   await page.getByLabel('Title').fill(title);
   await page.getByLabel('Organisation').fill('Example Microfinance Ltd');
@@ -38,6 +39,7 @@ test('J5 submit, verify with the checklist and publish', async ({ browser, baseU
 
   const anon = await browser.newContext();
   const pub = await anon.newPage();
-  await pub.goto('/opportunities');
+  // Searched by its own word, so it is found however many test listings exist.
+  await pub.goto(`/opportunities?q=${word}`);
   await expect(pub.getByText(title)).toBeVisible();
 });

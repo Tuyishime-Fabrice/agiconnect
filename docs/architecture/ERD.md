@@ -927,6 +927,8 @@ erDiagram
         Int minutes
         String videoUrl
         Int videoMb
+        String notesKey
+        Int notesBytes
         DateTime createdAt
         DateTime updatedAt
     }

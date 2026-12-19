@@ -31,6 +31,12 @@ test('J14 staff build a course, a member passes it and the certificate verifies'
   await page.getByRole('button', { name: 'Create' }).click();
   await expect(page.getByRole('cell', { name: 'Check the sender' })).toBeVisible();
 
+  // Notes to download: staff attach a small PDF to the lesson.
+  await page.getByRole('button', { name: 'Edit' }).first().click();
+  await page.getByLabel('Upload notes (PDF)').setInputFiles({ name: 'notes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n') });
+  await expect(page.getByText('Notes attached: PDF, 1 KB.')).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
   await page.getByRole('button', { name: 'New' }).last().click();
   await page.getByLabel('Question', { exact: true }).fill('Should you pay a fee to apply for a job?');
   await page.getByLabel('Answers, one per line').fill('Yes, always\nNo, never');
@@ -61,6 +67,11 @@ test('J14 staff build a course, a member passes it and the certificate verifies'
   await m.getByRole('link', { name: new RegExp(title) }).click();
   await m.getByRole('link', { name: 'Start the course' }).first().click();
   await expect(m.getByRole('heading', { name: 'Check the sender' })).toBeVisible();
+  const notes = m.getByRole('link', { name: 'Download the notes' });
+  await expect(m.getByText('PDF, 1 KB. Save it once and read it offline.')).toBeVisible();
+  const file = await m.request.get((await notes.getAttribute('href'))!);
+  expect(file.status()).toBe(200);
+  expect(file.headers()['content-type']).toContain('application/pdf');
   await axe(m);
   await m.getByRole('button', { name: 'Mark as done and go to the quiz' }).click();
   await m.waitForURL(/\/quiz$/);
