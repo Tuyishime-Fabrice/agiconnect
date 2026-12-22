@@ -10,6 +10,7 @@ import { PrismaService } from '../common/prisma.service';
 import { SettingsService } from '../common/settings.service';
 import { EmailAdapter, SmsAdapter, WhatsAppAdapter } from './channels';
 import { config } from '../config';
+import type { OutboundMessage } from '@prisma/client';
 
 export interface NotifyInput {
   category: NotificationCategory;
@@ -38,6 +39,7 @@ export function defaultChannelEnabled(category: NotificationCategory, channel: C
 /**
  * One place that decides who hears what, on which channel (NTF-01 to NTF-04, build prompt Part 2.4).
  * In-app rows are written immediately; email, SMS and WhatsApp go to the outbound queue that the worker sends.
+ * Where no worker runs (Vercel), an email that is due now is also sent at once, before the request ends (`sendEmailNow`).
  */
 @Injectable()
 export class NotificationService {
@@ -142,11 +144,25 @@ export class NotificationService {
     dedupeKey?: string;
     headers?: Record<string, string>;
   }) {
+    const scheduledFor = m.scheduledFor ?? new Date();
+    let id: string;
     try {
-      await this.prisma.outboundMessage.create({ data: { ...m, scheduledFor: m.scheduledFor ?? new Date() } });
+      id = (await this.prisma.outboundMessage.create({ data: { ...m, scheduledFor }, select: { id: true } })).id;
     } catch (e) {
       if ((e as { code?: string }).code !== 'P2002') throw e; // duplicate dedupe key: already queued
+      return;
     }
+    if (m.channel === 'email' && sendEmailNow() && scheduledFor.getTime() <= Date.now()) {
+      // A failed send stays in the queue with its error, so a worker (if one is added) or the member's "send again" can retry.
+      await this.dispatchOne(id).catch((e) => this.log.warn(`immediate email ${id} failed: ${(e as Error).message}`));
+    }
+  }
+
+  /** Sends one queued message now, if it is still queued. Used where no worker runs. */
+  async dispatchOne(id: string): Promise<boolean> {
+    const m = await this.prisma.outboundMessage.findUnique({ where: { id } });
+    if (!m || m.status !== 'queued') return false;
+    return this.sendMessage(m, await this.sendContext());
   }
 
   async whatsappSpendThisMonthUsd(pricing?: string): Promise<number> {
@@ -167,57 +183,71 @@ export class NotificationService {
       orderBy: [{ urgent: 'desc' }, { scheduledFor: 'asc' }],
       take: limit,
     });
-    const rates = await this.settings.get('whatsapp.rates');
-    const cap = await this.settings.get('whatsapp.monthlyCapUsd');
-    const usdToRwf = await this.settings.get('usdToRwf');
-    const smsCost = await this.settings.get('sms.costRwf');
+    const ctx = await this.sendContext();
     let sent = 0;
-    for (const m of due) {
-      const claimed = await this.prisma.outboundMessage.updateMany({ where: { id: m.id, status: 'queued' }, data: { status: 'sending', attempts: { increment: 1 } } });
-      if (!claimed.count) continue;
-      let r;
-      let costMicroUsd = 0;
-      let costRwf = 0;
-      if (m.channel === 'email') r = await this.email.send(m.toAddress, m.subject ?? 'AGI Community', m.body, undefined, (m.headers as Record<string, string> | null) ?? undefined);
-      else if (m.channel === 'sms') {
-        r = await this.sms.send(m.toAddress, m.body);
-        costRwf = smsCost;
-      } else if (m.channel === 'whatsapp') {
-        const pricing = (m.pricingCategory ?? 'utility') as keyof typeof rates;
-        const rate = (rates as Record<string, number>)[pricing] ?? 0;
-        if (pricing === 'marketing' && (await this.whatsappSpendThisMonthUsd('marketing')) + rate > cap) {
-          await this.prisma.outboundMessage.update({ where: { id: m.id }, data: { status: 'skipped', error: 'Monthly WhatsApp marketing cap reached' } });
-          continue;
-        }
-        const { params, preview } = JSON.parse(m.body) as { params: string[]; preview: string };
-        r = await this.whatsapp.sendTemplate(m.toAddress, m.template, params, preview);
-        costMicroUsd = Math.round(rate * 1_000_000);
-        costRwf = Math.round(rate * usdToRwf);
-      } else r = { ok: false, error: 'unknown channel', permanent: true };
-
-      if (r.ok) {
-        sent++;
-        await this.prisma.outboundMessage.update({
-          where: { id: m.id },
-          data: { status: 'sent', sentAt: new Date(), providerRef: r.providerRef ?? null, error: null, costMicroUsd, costRwf },
-        });
-      } else {
-        const attempts = m.attempts + 1;
-        const giveUp = r.permanent || attempts >= 5;
-        await this.prisma.outboundMessage.update({
-          where: { id: m.id },
-          data: {
-            status: giveUp ? 'failed' : 'queued',
-            error: r.error?.slice(0, 500),
-            scheduledFor: new Date(Date.now() + Math.min(2 ** attempts * 30_000, 3600_000)),
-          },
-        });
-        if (giveUp) {
-          this.log.warn(`message ${m.id} on ${m.channel} failed: ${r.error}`);
-          await this.prisma.jobFailure.create({ data: { queue: 'outbound', jobName: m.channel, error: r.error ?? 'failed', payload: { id: m.id } } });
-        }
-      }
-    }
+    for (const m of due) if (await this.sendMessage(m, ctx)) sent++;
     return sent;
   }
+
+  private async sendContext() {
+    return {
+      rates: await this.settings.get('whatsapp.rates'),
+      cap: await this.settings.get('whatsapp.monthlyCapUsd'),
+      usdToRwf: await this.settings.get('usdToRwf'),
+      smsCost: await this.settings.get('sms.costRwf'),
+    };
+  }
+
+  /** Claims one queued message, sends it and records the outcome. Returns true when it was sent. */
+  private async sendMessage(m: OutboundMessage, { rates, cap, usdToRwf, smsCost }: Awaited<ReturnType<NotificationService['sendContext']>>): Promise<boolean> {
+    const claimed = await this.prisma.outboundMessage.updateMany({ where: { id: m.id, status: 'queued' }, data: { status: 'sending', attempts: { increment: 1 } } });
+    if (!claimed.count) return false;
+    let r;
+    let costMicroUsd = 0;
+    let costRwf = 0;
+    if (m.channel === 'email') r = await this.email.send(m.toAddress, m.subject ?? 'AGI Community', m.body, undefined, (m.headers as Record<string, string> | null) ?? undefined);
+    else if (m.channel === 'sms') {
+      r = await this.sms.send(m.toAddress, m.body);
+      costRwf = smsCost;
+    } else if (m.channel === 'whatsapp') {
+      const pricing = (m.pricingCategory ?? 'utility') as keyof typeof rates;
+      const rate = (rates as Record<string, number>)[pricing] ?? 0;
+      if (pricing === 'marketing' && (await this.whatsappSpendThisMonthUsd('marketing')) + rate > cap) {
+        await this.prisma.outboundMessage.update({ where: { id: m.id }, data: { status: 'skipped', error: 'Monthly WhatsApp marketing cap reached' } });
+        return false;
+      }
+      const { params, preview } = JSON.parse(m.body) as { params: string[]; preview: string };
+      r = await this.whatsapp.sendTemplate(m.toAddress, m.template, params, preview);
+      costMicroUsd = Math.round(rate * 1_000_000);
+      costRwf = Math.round(rate * usdToRwf);
+    } else r = { ok: false, error: 'unknown channel', permanent: true };
+
+    if (r.ok) {
+      await this.prisma.outboundMessage.update({
+        where: { id: m.id },
+        data: { status: 'sent', sentAt: new Date(), providerRef: r.providerRef ?? null, error: null, costMicroUsd, costRwf },
+      });
+    } else {
+      const attempts = m.attempts + 1;
+      const giveUp = r.permanent || attempts >= 5;
+      await this.prisma.outboundMessage.update({
+        where: { id: m.id },
+        data: {
+          status: giveUp ? 'failed' : 'queued',
+          error: r.error?.slice(0, 500),
+          scheduledFor: new Date(Date.now() + Math.min(2 ** attempts * 30_000, 3600_000)),
+        },
+      });
+      if (giveUp) {
+        this.log.warn(`message ${m.id} on ${m.channel} failed: ${r.error}`);
+        await this.prisma.jobFailure.create({ data: { queue: 'outbound', jobName: m.channel, error: r.error ?? 'failed', payload: { id: m.id } } });
+      }
+    }
+    return r.ok;
+  }
+}
+
+/** Send email at once instead of waiting for the worker: on by default on Vercel, where no worker runs. */
+function sendEmailNow(): boolean {
+  return config().SEND_EMAIL_NOW ?? Boolean(process.env.VERCEL);
 }

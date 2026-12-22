@@ -32,6 +32,8 @@ const schema = z.object({
   EMAIL_TRANSPORT: z.enum(['log', 'smtp']).default('log'),
   SMTP_URL: z.string().optional(),
   EMAIL_FROM: z.string().default('AGI Community <no-reply@agi.example>'),
+  // Send email as soon as it is queued, not by the worker. Defaults to on where Vercel runs the API (no worker there).
+  SEND_EMAIL_NOW: z.preprocess((v) => (v === '' ? undefined : v), bool.optional()),
 
   SMS_PROVIDER: z.enum(['mock', 'pindo']).default('mock'),
   PINDO_TOKEN: z.string().optional(),
@@ -87,6 +89,7 @@ export function config(): Config {
     if (c.ENCRYPTION_KEY?.trim() === c.SESSION_SECRET.trim()) throw new ConfigError('ENCRYPTION_KEY must differ from SESSION_SECRET');
     if (!c.COOKIE_SECURE) throw new ConfigError('COOKIE_SECURE must be true in production');
     if (c.ENABLE_DEV_TOOLS) throw new ConfigError('ENABLE_DEV_TOOLS must be false in production');
+    if (c.EMAIL_TRANSPORT === 'smtp' && !c.SMTP_URL) throw new ConfigError('EMAIL_TRANSPORT=smtp needs SMTP_URL');
   }
   cached = c;
   return c;

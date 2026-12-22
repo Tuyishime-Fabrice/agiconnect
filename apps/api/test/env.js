@@ -9,3 +9,5 @@ process.env.SMS_PROVIDER = 'mock';
 process.env.WHATSAPP_PROVIDER = 'mock';
 process.env.STORAGE_LOCAL_DIR = require('node:path').join(require('node:os').tmpdir(), 'agi-test-files');
 process.env.APP_URL = 'http://localhost:3000';
+delete process.env.VERCEL; // the API sends email at once on Vercel; tests choose with SEND_EMAIL_NOW
+delete process.env.SEND_EMAIL_NOW;

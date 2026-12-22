@@ -29,10 +29,10 @@ The mock provider writes the outcome and time into the payment reference, so a p
 
 | Part | In the demo |
 |---|---|
-| Worker | Not run. Queued emails and messages are not sent (they would go to the log anyway), unpaid payments are not expired, and reminders, the digest, reconciliation and retention do not run. To run them, start `node dist/worker.js` from the API image on any always-on host with the same `DATABASE_URL` and `DEMO_MODE` |
+| Worker | Not run. Emails are sent at once instead (see "Real emails" below); SMS and WhatsApp messages stay queued, unpaid payments are not expired, and reminders, the digest, reconciliation and retention do not run. To run them, start `node dist/worker.js` from the API image on any always-on host with the same `DATABASE_URL` and `DEMO_MODE` |
 | Redis | Not needed. Rate limits are kept per instance, so they are looser |
 | File storage | `STORAGE_LOCAL_DIR=/tmp/agi-files`: uploads work but disappear when an instance stops. Use `STORAGE_DRIVER=s3` for uploads that last |
-| Sign-up emails | Not delivered (`EMAIL_TRANSPORT=log`), so new visitors cannot confirm their email. Visitors use the demo accounts |
+| Sign-up emails | Not delivered while `EMAIL_TRANSPORT=log`, so new visitors cannot confirm their email. Set up real emails (below) so they can |
 
 ## Demo accounts are public
 
@@ -67,6 +67,25 @@ The demo accounts, their password and the staff two-factor secret are in this re
 5. Deploy. Check that the banner shows, `/api/health` answers, and `pro@demo.agi.example` can sign in. Then buy a membership with a phone number ending in 0: the payment page should turn to paid within a few seconds.
 
 Staff sign-in needs the two-factor secret that was encrypted when the database was seeded. If you seed with one `ENCRYPTION_KEY` and deploy with another, staff two-factor fails: seed with the same `ENCRYPTION_KEY` you set on Vercel.
+
+## Real emails
+
+With `EMAIL_TRANSPORT=log` the API only writes emails to its log, so sign-up confirmations, password resets and contact replies never arrive. To send them:
+
+1. Create an account with an email sending service that offers SMTP (for example Resend or Brevo) and add the domain `growthinsightafrica.com` there.
+2. Add the DNS records the service shows (SPF, DKIM, and a DMARC record such as `v=DMARC1; p=none`) wherever the domain's DNS is managed, and wait until the service says the domain is verified. Without them, mail lands in spam or is refused.
+3. In Vercel, Project Settings, Environment Variables (Production and Preview), set:
+
+   | Name | Value |
+   |---|---|
+   | `EMAIL_TRANSPORT` | `smtp` |
+   | `SMTP_URL` | The service's SMTP address with its login and key, for example `smtps://resend:<API key>@smtp.resend.com:465` for Resend, or `smtp://<SMTP login>:<SMTP key>@smtp-relay.brevo.com:587` for Brevo. Check the exact host, port and login on the service's SMTP page. If the login or key contains `@`, `:` or `/`, write it URL-encoded |
+   | `EMAIL_FROM` | `AGI Community <no-reply@growthinsightafrica.com>` (an address on the verified domain) |
+
+   `SMTP_URL` is a secret: enter it in Vercel only, never in the repository or in a chat.
+4. Redeploy, then sign up with an address you can read. The confirmation email should arrive within a minute.
+
+No worker runs on Vercel, so the API sends each email as soon as it is queued, before the request ends (`SEND_EMAIL_NOW`, on by default where `VERCEL` is set). A failed send is kept in `/admin/messages` with its error, and the member can ask for the email again from the "Check your email" page. With `EMAIL_TRANSPORT=smtp` the API refuses to start without `SMTP_URL`. Real emails reach real inboxes, so the demo now asks visitors for a real email address even though its banner asks them not to enter real personal details: the founder should decide whether that wording changes.
 
 ## When pages show "Something went wrong"
 

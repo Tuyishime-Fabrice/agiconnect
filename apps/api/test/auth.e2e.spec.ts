@@ -4,6 +4,7 @@ import { Client, createApp, legacyEncrypt, login, makeUser, PASSWORD, seedRefere
 import { decrypt } from '../src/common/crypto';
 import { reencryptSecrets } from '../src/tools/reencrypt-secrets';
 import type { PrismaService } from '../src/common/prisma.service';
+import { resetConfigForTests } from '../src/config';
 
 describe('Accounts and security (IAM)', () => {
   let app: NestExpressApplication;
@@ -38,6 +39,29 @@ describe('Accounts and security (IAM)', () => {
 
     const again = await c.post('/auth/verify-email', { token });
     expect(again.status).toBe(400);
+  });
+
+  it('sends the confirmation email at once where no worker runs (SEND_EMAIL_NOW), and queues it otherwise', async () => {
+    const register = async (flag: string) => {
+      process.env.SEND_EMAIL_NOW = flag;
+      resetConfigForTests();
+      const email = `now.${flag}.${Date.now()}@test.example`;
+      const c = await new Client(app).init();
+      expect((await c.post('/auth/register', { email, password: PASSWORD, firstName: 'Now', lastName: 'Person', acceptTerms: true })).status).toBe(202);
+      return prisma.outboundMessage.findFirstOrThrow({ where: { toAddress: email, template: 'email_verify' } });
+    };
+    try {
+      const now = await register('true');
+      expect(now.status).toBe('sent');
+      expect(now.sentAt).not.toBeNull();
+      expect(now.attempts).toBe(1);
+      const queued = await register('false');
+      expect(queued.status).toBe('queued');
+      expect(queued.sentAt).toBeNull();
+    } finally {
+      delete process.env.SEND_EMAIL_NOW;
+      resetConfigForTests();
+    }
   });
 
   it('does not reveal whether an email is registered', async () => {
