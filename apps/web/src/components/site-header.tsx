@@ -288,7 +288,8 @@ export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <footer className="on-terracotta relative z-10 mt-16">
       <div className="curve-t bg-terracotta-500 text-forest-900">
-        <div className="wrap grid gap-6 border-b border-forest-900/15 pb-10 pt-14 md:pt-20 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
+        {/* "Paid plans open soon" buttons link here, so visitors can ask to hear when they open. */}
+        <div id="stay-informed" className="wrap grid scroll-mt-24 gap-6 border-b border-forest-900/15 pb-10 pt-14 md:pt-20 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
           <div>
             <h2 className="font-display text-2xl font-extrabold">{t.site.newsletter.footerTitle}</h2>
             <p className="mt-2 max-w-sm text-sm">{t.site.newsletter.body}</p>

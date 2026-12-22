@@ -2,7 +2,11 @@
 
 Written 22 December 2026. This plan turns the public demo at https://www.growthinsightafrica.com into the real AGI Connect service. It puts the existing `GO-LIVE-CHECKLIST.md` in order and says who does each step. Nothing here is decided until the founder ratifies it; decision numbers point to `DECISIONS-OPEN.md`.
 
-## Where we are today
+## Update, 22 December 2026: launched on Vercel
+
+The session user chose to launch now on Vercel and Neon rather than wait for Rwandan hosting: demo mode off, demo data removed, the free plan only (A-27) and no email confirmation (A-26) until those services are connected. NCSA authorisation for data outside Rwanda is still to be obtained (A-28). The steps are in `DEPLOY-VERCEL.md` (Going live). The rest of this plan still applies, in particular Step 1 and real payments, email, storage and the worker.
+
+## Where we were (before the launch)
 
 | Part | State |
 |---|---|

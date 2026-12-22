@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { permissionsFor, STAFF_ROLES, type Entitlement, type Role } from '@agi/shared';
 import { PrismaService } from './prisma.service';
+import { SettingsService } from './settings.service';
 import { config } from '../config';
 import { hmac, ipHash, randomToken, safeEqual, sha256 } from './crypto';
 import type { AuthContext } from './auth.types';
@@ -29,7 +30,10 @@ export function setCsrfCookie(res: Response, token = newCsrfToken()) {
 
 @Injectable()
 export class SessionService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly settings: SettingsService,
+  ) {}
 
   async isStaff(userId: string): Promise<boolean> {
     const roles = await this.prisma.userRole.findMany({ where: { userId } });
@@ -99,7 +103,8 @@ export class SessionService {
     return {
       userId: user.id,
       email: user.email,
-      emailVerified: !!user.emailVerifiedAt,
+      // While email confirmation is switched off (A-26), unconfirmed accounts can use the platform too.
+      emailVerified: !!user.emailVerifiedAt || !(await this.settings.get('auth.requireEmailConfirmation')),
       phoneVerified: !!user.phoneVerifiedAt,
       status: user.status,
       roles,

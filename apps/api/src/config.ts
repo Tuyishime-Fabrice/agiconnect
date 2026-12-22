@@ -23,7 +23,8 @@ const schema = z.object({
   LINKEDIN_CLIENT_ID: z.string().optional(),
   LINKEDIN_CLIENT_SECRET: z.string().optional(),
 
-  PAYMENT_PROVIDER: z.enum(['mock', 'flutterwave']).default('mock'),
+  // none: no provider connected yet, paid checkout closed and the free plan only (A-27).
+  PAYMENT_PROVIDER: z.enum(['mock', 'flutterwave', 'none']).default('mock'),
   FLUTTERWAVE_BASE_URL: z.string().url().default('https://api.flutterwave.com'),
   FLUTTERWAVE_SECRET_KEY: z.string().optional(),
   FLUTTERWAVE_WEBHOOK_HASH: z.string().optional(),

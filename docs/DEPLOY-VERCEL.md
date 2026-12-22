@@ -68,6 +68,36 @@ The demo accounts, their password and the staff two-factor secret are in this re
 
 Staff sign-in needs the two-factor secret that was encrypted when the database was seeded. If you seed with one `ENCRYPTION_KEY` and deploy with another, staff two-factor fails: seed with the same `ENCRYPTION_KEY` you set on Vercel.
 
+## Going live: from the demo to the real service
+
+Decided by the session user on 22 December 2026 (A-26 to A-28): the site at `https://www.growthinsightafrica.com` leaves demo mode and serves real members from Vercel and Neon, with the free plan only until a payment provider is connected, and no email confirmation until an email service is connected. The NCSA authorisation for data outside Rwanda (D-07, D-32) is still to be obtained.
+
+In Vercel, Project Settings, Environment Variables (Production and Preview):
+
+| Name | Change |
+|---|---|
+| `DEMO_MODE` | Delete it (or set `false`). The banner goes, and the next build removes the demo data |
+| `PAYMENT_PROVIDER` | `none`. Paid plans and paid tickets show "open soon"; nobody can pay or be told they paid. Free sign-up, staff grants and waiver codes still work |
+| `SEED_SUPER_ADMIN_EMAIL` | The email addresses of the people who run the site, separated by commas. Each person signs up on the site first; the next deploy gives their account the Super Administrator role |
+| `APP_URL`, `API_PUBLIC_URL` | `https://www.growthinsightafrica.com` |
+| `SMS_PROVIDER`, `WHATSAPP_PROVIDER`, `EMAIL_TRANSPORT` | Leave as they are (`mock`, `mock`, `log`): nothing is sent until real providers are set up |
+
+Keep `SESSION_SECRET`, `ENCRYPTION_KEY`, `COOKIE_SECURE` and the database variables exactly as they are: a new `ENCRYPTION_KEY` would break stored secrets.
+
+Then redeploy. Without `DEMO_MODE`, the API's build step (`src/tools/vercel-prepare.ts`):
+
+1. Checks the settings with the production rules and stops the deploy, keeping the current site live, if the API would refuse them (for example `PAYMENT_PROVIDER` still `mock`). The build log names the setting.
+2. Applies the migrations (additive only), loads missing reference data and gives the Super Administrator role to the `SEED_SUPER_ADMIN_EMAIL` accounts that exist.
+3. Removes the demo data (`src/tools/remove-demo.ts`): the demo accounts, demo content (slugs starting with `demo-`, the demo organisation and institution domain), and every payment made through the mock provider with its receipts and the memberships it started. Real accounts stay; a real member who "bought" a plan on the demo goes back to the free plan. The audit log records what was removed. Safe on every deploy.
+
+After the deploy:
+
+- Each Super Administrator signs in, opens Me, Settings, Security, and sets up two-factor authentication. The admin area opens only after that.
+- In admin: fill in the Team names (now `[FOUNDER TO CONFIRM]`), check the FAQ (the "How do I pay?" answer describes mobile money), publish the pilot course when ready, and add real opportunities and events.
+- Email confirmation is off (Settings, `auth.requireEmailConfirmation`, Super Administrator only). Turn it on once real emails are set up (below).
+- Uploads (photos, notes) are still kept on the function's temporary disk and can disappear: set `STORAGE_DRIVER=s3` with an S3 compatible store before members rely on them.
+- Before NCSA authorisation, keep the privacy notice's "Cross-border transfers" section honest (admin, Pages).
+
 ## Real emails
 
 With `EMAIL_TRANSPORT=log` the API only writes emails to its log, so sign-up confirmations, password resets and contact replies never arrive. To send them:
@@ -83,7 +113,7 @@ With `EMAIL_TRANSPORT=log` the API only writes emails to its log, so sign-up con
    | `EMAIL_FROM` | `AGI Community <no-reply@growthinsightafrica.com>` (an address on the verified domain) |
 
    `SMTP_URL` is a secret: enter it in Vercel only, never in the repository or in a chat.
-4. Redeploy, then sign up with an address you can read. The confirmation email should arrive within a minute.
+4. Redeploy, then sign up with an address you can read. Then turn on email confirmation in admin, Settings (`auth.requireEmailConfirmation` to `true`), and sign up again: the confirmation email should arrive within a minute.
 
 No worker runs on Vercel, so the API sends each email as soon as it is queued, before the request ends (`SEND_EMAIL_NOW`, on by default where `VERCEL` is set). A failed send is kept in `/admin/messages` with its error, and the member can ask for the email again from the "Check your email" page. With `EMAIL_TRANSPORT=smtp` the API refuses to start without `SMTP_URL`. Real emails reach real inboxes, so the demo now asks visitors for a real email address even though its banner asks them not to enter real personal details: the founder should decide whether that wording changes.
 

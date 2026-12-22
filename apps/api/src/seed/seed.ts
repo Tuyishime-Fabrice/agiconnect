@@ -75,23 +75,40 @@ async function reference() {
   console.log('Reference data ready: tiers, pillars, points rules, legal pages, team roles and FAQ.');
 }
 
+/**
+ * The first Super Administrators, from SEED_SUPER_ADMIN_EMAIL (one address, or several separated by commas).
+ * An address that already has an account (the person signed up on the site) gets the role. An unknown address gets
+ * a new account with a one-time password printed here, except on Vercel, where build logs are shared: there the
+ * person signs up first and the next deploy grants the role. Safe to repeat: a role is only added once.
+ */
 async function superAdmin() {
-  const email = process.env.SEED_SUPER_ADMIN_EMAIL;
-  if (!email) return;
-  const exists = await prisma.user.findUnique({ where: { email } });
-  if (exists) return;
-  const password = randomBytes(12).toString('base64url');
-  const u = await prisma.user.create({
-    data: {
-      email,
-      emailVerifiedAt: new Date(),
-      passwordHash: await hash(password),
-      profile: { create: { firstName: 'Super', lastName: 'Administrator', onboardingCompletedAt: new Date() } },
-      roles: { create: { role: 'super_admin', reason: 'Initial setup' } },
-    },
-  });
-  console.log(`Super Administrator ${u.email} created. One-time password: ${password}`);
-  console.log('Sign in, set up two-factor authentication at once, and change this password.');
+  const emails = (process.env.SEED_SUPER_ADMIN_EMAIL ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+  for (const email of emails) {
+    const exists = await prisma.user.findUnique({ where: { email }, include: { roles: true } });
+    if (exists) {
+      if (exists.roles.some((r) => r.role === 'super_admin' && !r.scopeId)) continue;
+      await prisma.userRole.create({ data: { userId: exists.id, role: 'super_admin', reason: 'Initial setup (SEED_SUPER_ADMIN_EMAIL)' } });
+      await prisma.auditLog.create({ data: { actorId: null, action: 'role.grant', entity: 'user', entityId: exists.id, after: { role: 'super_admin', reason: 'Initial setup (SEED_SUPER_ADMIN_EMAIL)' } } });
+      console.log(`Super Administrator role given to the account ${email}. Sign in and set up two-factor authentication to open the admin area.`);
+      continue;
+    }
+    if (process.env.VERCEL) {
+      console.log(`No account yet for ${email}: sign up on the site with this address, then redeploy to give it the Super Administrator role.`);
+      continue;
+    }
+    const password = randomBytes(12).toString('base64url');
+    const u = await prisma.user.create({
+      data: {
+        email,
+        emailVerifiedAt: new Date(),
+        passwordHash: await hash(password),
+        profile: { create: { firstName: 'Super', lastName: 'Administrator', onboardingCompletedAt: new Date() } },
+        roles: { create: { role: 'super_admin', reason: 'Initial setup' } },
+      },
+    });
+    console.log(`Super Administrator ${u.email} created. One-time password: ${password}`);
+    console.log('Sign in, set up two-factor authentication at once, and change this password.');
+  }
 }
 
 async function demo() {

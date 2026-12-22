@@ -47,10 +47,15 @@ export class AuthService {
     return hash(p, ARGON);
   }
 
-  async register(input: RegisterInput, req: Request) {
+  async register(input: RegisterInput, req: Request, res: Response) {
     await this.rl.enforce(`register:${req.ip}`, 10, 3600);
     this.checkPasswordStrength(input.password, input.email);
+    const confirm = await this.settings.get('auth.requireEmailConfirmation');
     const existing = await this.prisma.user.findUnique({ where: { email: input.email } });
+    if (existing && !confirm) {
+      // Without email confirmation a new account signs in at once, so a neutral answer would hide nothing (A-26).
+      throw new ConflictException({ title: M.auth.emailTaken, code: 'email_taken', errors: [{ field: 'email', message: M.auth.emailTaken }] });
+    }
     if (existing) {
       // Same response either way so the form does not reveal who has an account (SRS 10.1).
       await this.notify.emailAddress(input.email, M.auth.existingAccountSubject, M.auth.existingAccountBody(config().APP_URL));
@@ -62,6 +67,8 @@ export class AuthService {
       data: {
         email: input.email,
         passwordHash: await this.hashPassword(input.password),
+        // Email confirmation switched off (A-26): the account is usable at once. emailVerifiedAt counts it as an active member.
+        emailVerifiedAt: confirm ? null : new Date(),
         profile: { create: { firstName: input.firstName, lastName: input.lastName } },
         consents: {
           create: [
@@ -72,8 +79,12 @@ export class AuthService {
         memberships: explorer ? { create: { tierId: explorer.id, source: 'signup', startAt: new Date() } } : undefined,
       },
     });
+    await this.analytics.track('signup', user.id, { method: 'email', emailConfirmation: confirm });
+    if (!confirm) {
+      await this.sessions.create(user.id, req, res, { mfaVerified: false });
+      return { status: 'signed_in' as const };
+    }
     await this.sendVerification(user.id, user.email, input.firstName);
-    await this.analytics.track('signup', user.id, { method: 'email' });
     return { status: 'check_email' as const };
   }
 

@@ -6,7 +6,7 @@ import { Star } from '@/components/brand';
 import { Icon } from '@/components/icons';
 import { rwf } from '@/lib/format';
 import { FaqSection, type FaqEntry } from '@/components/site-content';
-import { BenefitsSection, PlanComparison, planHref } from '@/components/plan-compare';
+import { BenefitsSection, PlanComparison, planHref, planLabel } from '@/components/plan-compare';
 
 export const metadata = { title: 'Membership' };
 
@@ -20,6 +20,7 @@ interface Tier {
   requiresVerification: boolean;
   benefits: string[];
   selfCheckout: boolean;
+  checkoutOpen: boolean;
   isFree: boolean;
   entitlements: string[];
   sessionsPerMonth: number;
@@ -28,11 +29,12 @@ interface Tier {
 export default async function Membership() {
   const [tiers, me, faq, courses] = await Promise.all([api<Tier[]>('/tiers'), getMe(), api<FaqEntry[]>('/faq?placement=membership').catch(() => []), api<unknown[]>('/courses').catch(() => [])]);
   const coursesLive = courses.length > 0;
+  const paidClosed = tiers.some((x) => x.selfCheckout && !x.isFree && !x.checkoutOpen);
   const m = t.pub.membership;
   const h = t.pub.heroes.membership;
   return (
     <>
-      <PageHero tone="light" eyebrow={h.eyebrow} title={h.title} highlight={h.highlight} intro={m.intro} />
+      <PageHero tone="light" eyebrow={h.eyebrow} title={h.title} highlight={h.highlight} intro={paidClosed ? m.introClosed : m.intro} />
       <ul className="-mt-2 grid items-stretch gap-5 md:grid-cols-2 lg:grid-cols-4" data-stagger>
         {tiers.map((tier) => {
           const current = me?.tierKey === tier.key;
@@ -79,7 +81,7 @@ export default async function Membership() {
               </ul>
               {!current && (
                 <LinkButton href={href} variant={featured ? 'accent' : 'secondary'} className="w-full">
-                  {tier.isFree ? t.common.joinFree : tier.selfCheckout ? m.choose(tier.name) : m.contactUs}
+                  {planLabel(tier)}
                 </LinkButton>
               )}
             </li>

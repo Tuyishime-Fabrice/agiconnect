@@ -33,8 +33,10 @@ export class MembershipService implements OnModuleInit {
     this.payments.registerFulfilment('membership', (p, tx) => this.activateFromPayment(p, tx), (p) => this.reverse(p));
   }
 
-  tiers() {
-    return this.prisma.membershipTier.findMany({ where: { active: true }, orderBy: { order: 'asc' } });
+  /** checkoutOpen: the plan can be bought online now (self-checkout, and a payment provider is connected). */
+  async tiers() {
+    const tiers = await this.prisma.membershipTier.findMany({ where: { active: true }, orderBy: { order: 'asc' } });
+    return tiers.map((t) => ({ ...t, checkoutOpen: t.selfCheckout && !t.isFree && this.payments.onlinePaymentsOpen }));
   }
 
   private async activePaid(userId: string, tx: Prisma.TransactionClient = this.prisma) {

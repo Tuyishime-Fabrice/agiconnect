@@ -1,6 +1,7 @@
 export const events = {
   notFound: 'Event not found.',
   closed: 'Registration for this event is closed.',
+  paidClosed: 'Paid tickets open soon. Follow us to hear when you can book.',
   membersOnly: 'This event is for paid members.',
   tierOnly: 'This event is for selected membership tiers.',
   invitationOnly: 'This event is by invitation.',

@@ -13,6 +13,7 @@ export const payments = {
   refundOverLimit: 'Refunds above your limit need a Super Administrator.',
   refundNotAllowed: 'Only successful payments can be refunded.',
   refundFailed: 'The payment provider did not accept the refund. Try again later.',
+  closed: 'Paid plans open soon. You can use the free plan now, and we will tell you when paid plans open.',
   providerDown: 'Payments are not available right now. Please try again in a few minutes.',
   successTitle: 'Payment received',
   successBody: (amount: string, what: string, receipt: string) => `We received ${amount} for ${what}. Your receipt number is ${receipt}.`,

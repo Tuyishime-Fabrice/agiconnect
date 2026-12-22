@@ -71,6 +71,7 @@ export class EventsService implements OnModuleInit {
     if (ev.audience === 'invitation') return { canRegister: false, reason: M.events.invitationOnly };
     if (ev.audience === 'members' && !auth?.entitlements.has('events.member')) return { canRegister: false, reason: M.events.membersOnly };
     if (ev.audience === 'tiers' && !(auth && ev.audienceTierKeys.includes(auth.tierKey))) return { canRegister: false, reason: M.events.tierOnly };
+    if (ev.priceRwf > 0 && !this.payments.onlinePaymentsOpen) return { canRegister: false, reason: M.events.paidClosed };
     return { canRegister: true };
   }
 

@@ -68,6 +68,11 @@ export class PaymentsService {
     return this.provider.name;
   }
 
+  /** False while no payment provider is connected (PAYMENT_PROVIDER=none): members cannot pay online. */
+  get onlinePaymentsOpen() {
+    return this.provider.name !== 'none';
+  }
+
   async create(input: CreatePaymentInput, user: { email: string; name: string }) {
     if (input.idempotencyKey) {
       const existing = await this.prisma.payment.findUnique({ where: { idempotencyKey: input.idempotencyKey } });
@@ -80,6 +85,10 @@ export class PaymentsService {
     const credit = input.creditRwf ?? 0;
     const amount = Math.max(0, input.listPriceRwf - discount - credit);
     const free = amount === 0;
+    if (!free && input.method !== 'offline' && !this.onlinePaymentsOpen) {
+      // Refused before any payment row exists, so nobody is told they paid (A-27).
+      throw new ServiceUnavailableException({ title: M.payments.closed, code: 'payments_closed' });
+    }
     const p = await this.prisma.payment.create({
       data: {
         userId: input.userId,

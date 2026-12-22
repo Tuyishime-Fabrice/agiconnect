@@ -141,6 +141,8 @@ export const member = {
   },
   checkout: {
     title: 'Checkout',
+    closed: 'You can use the free plan now. Leave your email at the bottom of the page and we will tell you when paid plans open.',
+    notifyMe: 'Tell me when they open',
     plan: 'Plan',
     price: 'Price',
     discount: 'Discount',

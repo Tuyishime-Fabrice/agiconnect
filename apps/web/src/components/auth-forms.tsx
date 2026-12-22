@@ -39,14 +39,20 @@ export function JoinForm({ next }: { next?: string }) {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
         void run(async () => {
-          await call('POST', '/auth/register', {
+          const r = await call<{ status: 'signed_in' | 'check_email' }>('POST', '/auth/register', {
             firstName: f.get('firstName'),
             lastName: f.get('lastName'),
             email: f.get('email'),
             password: f.get('password'),
             acceptTerms: f.get('terms') === 'on',
           });
-          sessionStorage.setItem('agi_next', safeNext(next, ''));
+          const after = safeNext(next, '');
+          if (r.status === 'signed_in') {
+            // Email confirmation is switched off: the account is ready, so go straight to onboarding (a full load refreshes the header).
+            window.location.href = `/onboarding${after ? `?next=${encodeURIComponent(after)}` : ''}`;
+            return;
+          }
+          sessionStorage.setItem('agi_next', after);
           router.push(`/check-email?email=${encodeURIComponent(String(f.get('email')))}`);
         });
       }}

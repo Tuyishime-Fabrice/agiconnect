@@ -15,7 +15,8 @@
     "db:seed": "node dist/seed/seed.js",
     "openapi": "node dist/openapi.js",
     "secrets:reencrypt": "node dist/tools/reencrypt-secrets.js",
-    "vercel:prepare": "node dist/tools/vercel-prepare.js"
+    "vercel:prepare": "node dist/tools/vercel-prepare.js",
+    "demo:remove": "node dist/tools/remove-demo.js"
   },
   "prisma": {
     "schema": "prisma/schema.prisma"

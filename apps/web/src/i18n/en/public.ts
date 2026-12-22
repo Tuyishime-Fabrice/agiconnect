@@ -128,6 +128,8 @@ export const pub = {
   membership: {
     title: 'Membership',
     intro: 'Start free. Upgrade when you want the full network. Prices are for 12 months and are paid with mobile money.',
+    introClosed: 'Start free today. Paid plans open soon: prices are for 12 months, and we will tell you when you can upgrade.',
+    opensSoon: 'Paid plans open soon',
     perYear: 'for 12 months',
     choose: (name: string) => `Choose ${name}`,
     current: 'Your current plan',

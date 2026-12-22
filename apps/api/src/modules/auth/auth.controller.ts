@@ -43,8 +43,8 @@ export class AuthController {
   @Public()
   @Post('register')
   @HttpCode(202)
-  register(@Body(new ZodPipe(registerSchema)) body: z.infer<typeof registerSchema>, @Req() req: Request) {
-    return this.auth.register(body, req);
+  register(@Body(new ZodPipe(registerSchema)) body: z.infer<typeof registerSchema>, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    return this.auth.register(body, req, res);
   }
 
   @Public()

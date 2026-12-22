@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { linkFromOutbox, resetLimits, testEmail } from './helpers';
+import { resetLimits, testEmail } from './helpers';
 
-// J1: join, confirm email, onboard in three steps and pay for membership with mobile money.
+// J1: join, onboard in three steps and pay for membership with mobile money. Email confirmation is off by default
+// (A-26), so a new account goes straight to onboarding; the API tests cover the confirmation flow when it is on.
 test('J1 join, onboard and pay with MTN MoMo', async ({ page, context, baseURL }) => {
   const email = testEmail('j1');
   await resetLimits(context, baseURL!);
@@ -12,9 +13,6 @@ test('J1 join, onboard and pay with MTN MoMo', async ({ page, context, baseURL }
   await page.getByLabel('Password').fill('kigali-hills-2026');
   await page.locator('input[name=terms]').check();
   await page.getByRole('button', { name: 'Create my account' }).click();
-  await page.waitForURL(/check-email/);
-
-  await page.goto(await linkFromOutbox(context, baseURL!, email, 'verify-email'));
   await page.waitForURL(/onboarding/);
 
   // Step 1: pillars. Step 2: about you. Step 3: privacy and WhatsApp.

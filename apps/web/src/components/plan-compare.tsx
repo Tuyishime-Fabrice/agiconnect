@@ -11,17 +11,30 @@ export interface PlanTier {
   priceRwf: number;
   isFree: boolean;
   selfCheckout: boolean;
+  /** False while online payments are not open yet (A-27): the button then asks to be told when they open. */
+  checkoutOpen?: boolean;
   entitlements: string[];
   sessionsPerMonth?: number;
 }
 
-/** Where each plan's button goes. Every plan has a working button (sign-up, checkout or contact). */
+/** A paid plan members could buy online, if payments were open. */
+const closedPaid = (tier: PlanTier) => !tier.isFree && tier.selfCheckout && tier.checkoutOpen === false;
+
+/** Where each plan's button goes. Every plan has a working button (sign-up, checkout, contact, or get told when paid plans open). */
 export function planHref(tier: PlanTier, signedIn: boolean) {
   if (tier.isFree) return signedIn ? '/home' : '/join';
   if (!tier.selfCheckout) return '/contact?topic=organisation';
+  if (closedPaid(tier)) return '#stay-informed';
   return signedIn
     ? `/checkout?tier=${tier.key}`
     : `/join?next=${encodeURIComponent(`/checkout?tier=${tier.key}`)}`;
+}
+
+/** The button text for a plan. */
+export function planLabel(tier: PlanTier) {
+  if (tier.isFree) return t.common.joinFree;
+  if (!tier.selfCheckout) return t.pub.membership.contactUs;
+  return closedPaid(tier) ? t.pub.membership.opensSoon : t.pub.membership.choose(tier.name);
 }
 
 /** The six headline benefits. Anything not live yet says "Coming soon"; nothing promises a job. */
@@ -211,11 +224,7 @@ export function PlanComparison({
                       variant={x.key === 'member' ? 'primary' : 'secondary'}
                       className="!min-h-11 whitespace-nowrap"
                     >
-                      {x.isFree
-                        ? t.common.joinFree
-                        : x.selfCheckout
-                          ? t.pub.membership.choose(x.name)
-                          : t.pub.membership.contactUs}
+                      {planLabel(x)}
                     </LinkButton>
                   )}
                 </td>

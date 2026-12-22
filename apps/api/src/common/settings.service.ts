@@ -39,6 +39,11 @@ export const DEFAULT_SETTINGS = {
   'audit.retentionDays': 730,
   /** Shows the home page numbers section (members, events, partners, counted without demo data). Off until the owner turns it on. */
   'home.showNumbers': false,
+  /**
+   * Ask new members to confirm their email address before they can use their account. Off while no email service is
+   * connected (A-26): accounts work straight after sign-up. Turn it on once emails are sent (docs/DEPLOY-VERCEL.md).
+   */
+  'auth.requireEmailConfirmation': false,
 } as const;
 
 export type SettingKey = keyof typeof DEFAULT_SETTINGS;
@@ -60,6 +65,7 @@ export const SUPER_ADMIN_SETTINGS: SettingKey[] = [
   'whatsapp.rates',
   'receipts.taxEnabled',
   'receipts.vatRatePct',
+  'auth.requireEmailConfirmation',
 ];
 
 @Injectable()

@@ -70,14 +70,16 @@ export async function staffContext(ctx: BrowserContext, base: string) {
   await api(ctx, base, 'POST', '/auth/login', { email: 'admin@demo.agi.example', password: PASSWORD, totp: authenticator.generate(STAFF_TOTP_SECRET) });
 }
 
-/** Registers, verifies and onboards a member through the API. With `paid`, buys Professional with mock mobile money. */
+/** Registers (confirming the email if the setting asks for it) and onboards a member through the API. With `paid`, buys Professional with mock mobile money. */
 export async function newMember(ctx: BrowserContext, base: string, opts: { paid?: boolean; prefix?: string } = {}) {
   const email = testEmail(opts.prefix ?? 'member');
   await resetLimits(ctx, base);
-  await api(ctx, base, 'POST', '/auth/register', { email, password: `${unique('pw')}-Strong!`, firstName: 'Test', lastName: 'Member', acceptTerms: true });
-  const link = await linkFromOutbox(ctx, base, email, 'verify-email');
-  const token = new URL(link).searchParams.get('token');
-  await api(ctx, base, 'POST', '/auth/verify-email', { token });
+  const r = await api<{ status: string }>(ctx, base, 'POST', '/auth/register', { email, password: `${unique('pw')}-Strong!`, firstName: 'Test', lastName: 'Member', acceptTerms: true });
+  if (r.status !== 'signed_in') {
+    // Email confirmation switched on (setting auth.requireEmailConfirmation): confirm with the link first.
+    const link = await linkFromOutbox(ctx, base, email, 'verify-email');
+    await api(ctx, base, 'POST', '/auth/verify-email', { token: new URL(link).searchParams.get('token') });
+  }
   const pillars = await api<{ id: string }[]>(ctx, base, 'GET', '/pillars');
   await api(ctx, base, 'POST', '/me/onboarding', { pillarIds: [pillars[0].id], careerStage: 'professional', directoryVisible: true, openToIntros: true });
   if (opts.paid) {

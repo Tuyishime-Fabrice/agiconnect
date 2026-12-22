@@ -1,5 +1,6 @@
 // Server-side message strings (English). French and Kinyarwanda files follow in R2.
 export const auth = {
+  emailTaken: 'There is already an account with this email. Sign in, or reset your password if you forgot it.',
   weakPassword: 'Choose a stronger password: avoid common words and your email name.',
   existingAccountSubject: 'Someone tried to create an AGI Connect account with your email',
   existingAccountBody: (appUrl: string) =>

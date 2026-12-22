@@ -5,6 +5,7 @@ import { decrypt } from '../src/common/crypto';
 import { reencryptSecrets } from '../src/tools/reencrypt-secrets';
 import type { PrismaService } from '../src/common/prisma.service';
 import { resetConfigForTests } from '../src/config';
+import { SettingsService } from '../src/common/settings.service';
 
 describe('Accounts and security (IAM)', () => {
   let app: NestExpressApplication;
@@ -13,7 +14,49 @@ describe('Accounts and security (IAM)', () => {
     ({ app, prisma } = await createApp());
     await seedReference(prisma);
   });
-  afterAll(() => app.close());
+  afterAll(async () => {
+    await setConfirmation(false);
+    await app.close();
+  });
+
+  /** Email confirmation is a setting (A-26), off by default; the confirmation tests switch it on. */
+  const setConfirmation = async (on: boolean) => {
+    await prisma.setting.upsert({ where: { key: 'auth.requireEmailConfirmation' }, create: { key: 'auth.requireEmailConfirmation', value: on }, update: { value: on } });
+    app.get(SettingsService).clearCache();
+  };
+
+  it('without email confirmation, signs a new member in at once and refuses a taken email', async () => {
+    await setConfirmation(false);
+    const email = `instant.${Date.now()}@test.example`;
+    const c = await new Client(app).init();
+    const r = await c.post('/auth/register', { email, password: PASSWORD, firstName: 'Instant', lastName: 'Member', acceptTerms: true });
+    expect(r.status).toBe(202);
+    expect(r.body).toEqual({ status: 'signed_in' });
+    const me = await c.get('/auth/me');
+    expect(me.status).toBe(200);
+    expect(me.body.user.emailVerified).toBe(true);
+    expect(await prisma.outboundMessage.count({ where: { toAddress: email, template: 'email_verify' } })).toBe(0);
+    // A member area route that needs a confirmed email works straight away.
+    expect((await c.get('/me/profile')).status).toBe(200);
+
+    const again = await new Client(app).init();
+    const taken = await again.post('/auth/register', { email, password: PASSWORD, firstName: 'X', lastName: 'Y', acceptTerms: true });
+    expect(taken.status).toBe(409);
+    expect(taken.body.errors[0].field).toBe('email');
+
+    // An older account that never confirmed can use the platform while confirmation is off, and is asked again when it is on.
+    const old = await makeUser(prisma);
+    await prisma.user.update({ where: { id: old.id }, data: { emailVerifiedAt: null } });
+    const o = await login(app, old.email);
+    expect((await o.get('/me/profile')).status).toBe(200);
+    await setConfirmation(true);
+    expect((await o.get('/me/profile')).status).toBe(403);
+    await setConfirmation(false);
+  });
+
+  describe('with email confirmation switched on', () => {
+    beforeAll(() => setConfirmation(true));
+    afterAll(() => setConfirmation(false));
 
   it('registers, verifies email with the link, signs in and reads /me', async () => {
     const email = `new.person.${Date.now()}@test.example`;
@@ -73,6 +116,8 @@ describe('Accounts and security (IAM)', () => {
     const f1 = await c.post('/auth/password/forgot', { email: u.email });
     const f2 = await c.post('/auth/password/forgot', { email: 'nobody@test.example' });
     expect([f1.status, f1.body]).toEqual([f2.status, f2.body]);
+  });
+
   });
 
   it('rejects state-changing requests without the CSRF header', async () => {
