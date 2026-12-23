@@ -11,7 +11,7 @@ import type { QuizView } from '@/lib/types';
 type Result = { score: number; passed: boolean; passMark: number; results: { id: string; correct: boolean; correctIndex?: number; explanation?: string }[]; certificateCode: string | null };
 
 /** One question per fieldset with radio answers. After sending: score, right or wrong per question, and the right answers once passed. */
-export function QuizForm({ quiz }: { quiz: QuizView }) {
+export function QuizForm({ quiz, courseHref, certificatesHref, verifyBase }: { quiz: QuizView; courseHref: string; certificatesHref: string; verifyBase: string }) {
   const q = t.learn.quiz;
   const router = useRouter();
   const [answers, setAnswers] = useState<(number | null)[]>(() => quiz.questions.map(() => null));
@@ -48,8 +48,8 @@ export function QuizForm({ quiz }: { quiz: QuizView }) {
           <div className="mt-4 flex flex-wrap gap-2">
             {result.passed && result.certificateCode ? (
               <>
-                <LinkButton href="/me/certificates">{t.learn.course.seeCertificate}</LinkButton>
-                <LinkButton href={`/verify/${result.certificateCode}`} variant="secondary">{t.learn.course.checkCertificate}</LinkButton>
+                <LinkButton href={certificatesHref}>{t.learn.course.seeCertificate}</LinkButton>
+                <LinkButton href={`${verifyBase}/${result.certificateCode}`} variant="secondary">{t.learn.course.checkCertificate}</LinkButton>
               </>
             ) : (
               <>
@@ -63,7 +63,7 @@ export function QuizForm({ quiz }: { quiz: QuizView }) {
                 >
                   {q.tryAgain}
                 </Button>
-                <Link href={`/courses/${quiz.course.slug}`} className={btn('secondary')}>
+                <Link href={courseHref} className={btn('secondary')}>
                   {q.backToCourse}
                 </Link>
               </>

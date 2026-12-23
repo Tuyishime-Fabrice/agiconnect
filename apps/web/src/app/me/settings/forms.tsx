@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { t } from '@/i18n';
 import { Alert, Button, Card, Check, Input } from '@/components/ui';
 import { call, useSubmit } from '@/lib/client-api';
+import { setCookie } from '@/components/client-bits';
 
 type Item = { category: string; channel: string; enabled: boolean; locked: boolean };
 const CHANNELS = ['in_app', 'email', 'sms', 'whatsapp'];
@@ -128,7 +129,7 @@ export function LowDataSetting({ on }: { on: boolean }) {
         hint={s.lowDataHint}
         checked={on}
         onChange={(e) => {
-          document.cookie = `agi_lowdata=${e.target.checked ? '1' : '0'}; path=/; max-age=31536000; samesite=lax`;
+          setCookie('agi_lowdata', e.target.checked ? '1' : '0');
           router.refresh();
         }}
       />

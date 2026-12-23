@@ -1,4 +1,37 @@
 "use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -66,5 +99,21 @@ const constants_1 = require("./constants");
     // 2027-01-31 22:30 UTC is 00:30 on 1 February in Kigali
     strict_1.default.equal((0, utils_1.kigaliMonthKey)(new Date('2027-01-31T22:30:00Z')), '2027-02');
     strict_1.default.equal((0, utils_1.kigaliMonthKey)(new Date('2027-01-31T21:59:00Z')), '2027-01');
+});
+(0, node_test_1.test)('youtubeId keeps only the 11 character ID from the usual YouTube links', async () => {
+    const { youtubeId } = await Promise.resolve().then(() => __importStar(require('./schemas')));
+    for (const link of [
+        'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+        'https://youtube.com/watch?v=M7lc1UVf-VE&t=30s',
+        'https://youtu.be/M7lc1UVf-VE?si=abc',
+        'https://www.youtube.com/embed/M7lc1UVf-VE',
+        'https://www.youtube-nocookie.com/embed/M7lc1UVf-VE',
+        'https://www.youtube.com/shorts/M7lc1UVf-VE',
+        'https://m.youtube.com/watch?v=M7lc1UVf-VE',
+        'M7lc1UVf-VE',
+    ])
+        strict_1.default.equal(youtubeId(link), 'M7lc1UVf-VE', link);
+    for (const bad of ['', 'https://vimeo.com/123', 'https://evil.example/watch?v=M7lc1UVf-VE', 'https://www.youtube.com/watch?v=short', 'javascript:alert(1)'])
+        strict_1.default.equal(youtubeId(bad), null, bad);
 });
 //# sourceMappingURL=utils.test.js.map

@@ -7,15 +7,21 @@ import { cx } from './ui';
 import { t } from '@/i18n';
 import { call } from '@/lib/client-api';
 
-function setCookie(name: string, value: string) {
-  document.cookie = `${name}=${value}; path=/; max-age=31536000; samesite=lax`;
+/** On www.example.com or learn.example.com, a preference is shared by both (AGI Learn has its own subdomain). */
+export function sharedCookieDomain(): string {
+  const m = window.location.hostname.match(/^(?:www|learn)\.(.+\..+)$/);
+  return m ? `; domain=.${m[1]}` : '';
+}
+
+export function setCookie(name: string, value: string) {
+  document.cookie = `${name}=${value}; path=/; max-age=31536000; samesite=lax${sharedCookieDomain()}`;
 }
 
 /**
  * Low-data mode switch. Also switches it on for slow connections or Data Saver the first time.
  * "pill" is the compact header button (member bar); "menu" is a full-width row for the public menus.
  */
-export function LowDataToggle({ on, variant = 'pill' }: { on: boolean; variant?: 'pill' | 'menu' }) {
+export function LowDataToggle({ on, variant = 'pill' }: { on: boolean; variant?: 'pill' | 'menu' | 'light' }) {
   const router = useRouter();
   useEffect(() => {
     if (document.cookie.includes('agi_lowdata=')) return;
@@ -30,6 +36,20 @@ export function LowDataToggle({ on, variant = 'pill' }: { on: boolean; variant?:
     // A full reload: a refresh keeps the root layout (and the images and motion already loaded) as they were.
     window.location.reload();
   };
+  if (variant === 'light') {
+    // AGI Learn's profile menu: forest text on white.
+    return (
+      <button type="button" onClick={toggle} aria-pressed={on} className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold text-forest-500 hover:bg-forest-50">
+        <span>
+          <span className="block">{t.common.lowData}</span>
+          <span className="block text-xs font-medium text-sage-600">{t.common.lowDataHint}</span>
+        </span>
+        <span aria-hidden="true" className={cx('shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold', on ? 'border-green-600 bg-green-600 text-white' : 'border-forest-200 text-sage-700')}>
+          {on ? t.common.on : t.common.off}
+        </span>
+      </button>
+    );
+  }
   if (variant === 'menu') {
     return (
       <button

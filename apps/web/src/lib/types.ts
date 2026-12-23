@@ -258,3 +258,52 @@ export type QuizView = {
   progress: CourseProgress;
   questions: { id: string; prompt: string; options: string[]; correctIndex?: number; explanation?: string }[];
 };
+
+// AGI Learn (LMS Phase 1)
+export type LearnProgress = CourseProgress & { resumeLessonId: string | null; completedAt: string | null };
+export type LearnCard = CourseCard & { isFree: boolean; isDemo: boolean; coverUrl: string | null; moduleCount: number; access: 'ok' | 'sign_in' | 'upgrade'; progress: LearnProgress | null };
+export type LearnOutlineLesson = { id: string; moduleId: string | null; title: string; kind: string; minutes: number; required: boolean; done: boolean; locked: boolean };
+export type LearnModule = { id: string; title: string; minutes: number; lessons: LearnOutlineLesson[] };
+export type LearnFinalQuiz = { questions: number; passMark: number; open: boolean; bestScore: number | null } | null;
+export type LearnCourse = LearnCard & {
+  description: string;
+  outcomes: string[];
+  audience: string;
+  certificateEnabled: boolean;
+  passMark: number;
+  cta: 'sign_in' | 'enrol' | 'continue' | 'review' | 'upgrade';
+  instructors: { name: string; headline: string; photoUrl: string | null }[];
+  modules: LearnModule[];
+  finalQuiz: LearnFinalQuiz;
+};
+export type LearnLesson = {
+  course: { id: string; slug: string; title: string; isDemo: boolean; accessLevel: string; certificateEnabled: boolean };
+  access: 'ok' | 'sign_in' | 'upgrade';
+  locked: boolean;
+  modules: LearnModule[];
+  progress: LearnProgress;
+  finalQuiz: LearnFinalQuiz;
+  index: number;
+  total: number;
+  prevId: string | null;
+  nextId: string | null;
+  lesson: {
+    id: string;
+    title: string;
+    kind: string;
+    minutes: number;
+    required: boolean;
+    done: boolean;
+    body?: string;
+    video?: { youtubeId: string; summary: string; keyPoints: string[]; position: number; percent: number; unavailable: boolean } | null;
+    file?: { url: string; mb: number | null } | null;
+    notes?: { url: string; bytes: number } | null;
+  };
+};
+export type LearnDashboard = {
+  continue: (LearnCard & { resumeLessonTitle: string | null; progress: LearnProgress }) | null;
+  courses: (LearnCard & { resumeLessonTitle: string | null; progress: LearnProgress; lastActiveAt: string })[];
+  deadlines: { courseSlug: string; courseTitle: string; lessonId: string; title: string; dueAt: string }[];
+  feedback: { courseSlug: string; courseTitle: string; lessonId: string; title: string; status: string; at: string }[];
+  certificates: { code: string; title: string; issuedAt: string; cpdMinutes: number }[];
+};

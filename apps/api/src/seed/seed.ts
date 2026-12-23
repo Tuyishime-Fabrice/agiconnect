@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { encrypt } from '../common/crypto';
 import { config } from '../config';
 import { PILOT_COURSE } from './pilot-course';
+import { createDemoCourse } from './learn-demo-course';
 
 const prisma = new PrismaClient();
 
@@ -197,7 +198,9 @@ async function demo() {
     update: {},
   });
   await prisma.newsArticle.upsert({ where: { slug: 'demo-welcome' }, create: { slug: 'demo-welcome', title: 'Welcome to AGI Connect', summary: 'A first look at the new platform.', body: '<p>Demo article for development.</p>', status: 'published', publishAt: new Date() }, update: {} });
-  console.log('Demo opportunities, events, resources, a Circle and an organisation created.');
+  // The AGI Learn Demo course, for testing every lesson type (A-30).
+  await createDemoCourse(prisma, null);
+  console.log('Demo opportunities, events, resources, a Circle, an organisation and the AGI Learn Demo course created.');
 }
 
 /** Creates the pilot course as a draft once. Staff review and publish it in Admin > Courses; the seed never changes it afterwards. */
@@ -205,15 +208,17 @@ async function pilotCourse() {
   if (await prisma.course.findUnique({ where: { slug: PILOT_COURSE.slug } })) return;
   const { lessons, questions, pillarSlug, ...course } = PILOT_COURSE;
   const pillar = await prisma.pillar.findUnique({ where: { slug: pillarSlug } });
-  await prisma.course.create({
+  const c = await prisma.course.create({
     data: {
       ...course,
       status: 'draft',
       pillarIds: pillar ? [pillar.id] : [],
-      lessons: { create: lessons.map((l, i) => ({ ...l, order: i + 1 })) },
       questions: { create: questions.map((q, i) => ({ ...q, order: i + 1 })) },
     },
   });
+  // AGI Learn: lessons sit in modules. The pilot has one.
+  const mod = await prisma.courseModule.create({ data: { courseId: c.id, title: 'Lessons', order: 0 } });
+  await prisma.courseLesson.createMany({ data: lessons.map((l, i) => ({ ...l, order: i + 1, courseId: c.id, moduleId: mod.id })) });
 }
 
 async function completeness() {

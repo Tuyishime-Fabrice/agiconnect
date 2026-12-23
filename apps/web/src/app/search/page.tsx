@@ -7,12 +7,13 @@ import { date } from '@/lib/format';
 import { PageHero } from '@/components/page-hero';
 import { Icon } from '@/components/icons';
 import { Tabs, btn } from '@/components/ui';
+import { learnUrl } from '@/lib/learn-urls';
 
 const s = t.community.search;
 const KINDS = ['opportunities', 'events', 'courses', 'library', 'articles', 'stories'] as const;
 type Kind = (typeof KINDS)[number];
 const ICON: Record<Kind, string> = { opportunities: 'briefcase', events: 'calendar', courses: 'graduation', library: 'book', articles: 'flag', stories: 'heart' };
-const BROWSE: Record<Kind, string> = { opportunities: '/opportunities', events: '/events', courses: '/courses', library: '/library', articles: '/news', stories: '/stories' };
+const BROWSE: Record<Kind, string> = { opportunities: '/opportunities', events: '/events', courses: learnUrl('/'), library: '/library', articles: '/news', stories: '/stories' };
 
 interface Hit {
   kind: Kind;

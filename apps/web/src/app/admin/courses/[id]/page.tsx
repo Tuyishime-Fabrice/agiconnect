@@ -5,16 +5,18 @@ import { useSearchParams } from 'next/navigation';
 import { t } from '@/i18n';
 import { call, useApi } from '@/lib/client-api';
 import { ActionButton, AdminHeader, Loading, SpecForm, Table, UploadButton, type Column, type FieldSpec } from '@/components/admin/kit';
-import { courseFields, lessonFields, questionFields } from '@/components/admin/specs';
+import { courseFields, lessonFields, moduleFields, questionFields } from '@/components/admin/specs';
 import { Alert, Badge, Button, Card, Section, btn } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { dateTime, fileSize } from '@/lib/format';
 import type { Pillar } from '@/lib/types';
+import { learnUrl } from '@/lib/learn-urls';
 
 const s = t.learn.admin;
-type Lesson = { id: string; order: number; title: string; body: string; minutes: number; videoUrl: string | null; videoMb: number | null; notesBytes: number | null };
+type Lesson = { id: string; order: number; title: string; body: string; minutes: number; videoUrl: string | null; videoMb: number | null; notesBytes: number | null; moduleId: string | null; kind: string; required: boolean; youtubeId: string | null; youtubeUrl: string; videoStatus: string | null };
+type Module = { id: string; order: number; title: string };
 type Question = { id: string; order: number; prompt: string; options: string[]; correctAnswer: number; explanation: string };
-type Course = Record<string, unknown> & { id: string; slug: string; title: string; status: string; lessons: Lesson[]; questions: Question[] };
+type Course = Record<string, unknown> & { id: string; slug: string; title: string; status: string; isDemo: boolean; lessons: Lesson[]; modules: Module[]; questions: Question[] };
 type Learner = { id: string; name: string; email: string; startedAt: string; lessonsDone: number; lessonsTotal: number; attempts: number; bestScore: number | null; passedAt: string | null; certificateCode: string | null };
 
 /** A list of child rows (lessons or questions) with add, edit and delete, kept on the course page. */
@@ -101,7 +103,7 @@ export default function AdminCourse({ params }: { params: Promise<{ id: string }
       <AdminHeader
         title={c.title}
         actions={
-          <Link href={`/courses/${c.slug}`} className={btn('secondary')} target="_blank" rel="noopener">
+          <Link href={learnUrl(`/courses/${c.slug}`)} className={btn('secondary')} target="_blank" rel="noopener">
             {s.preview}
             <span className="sr-only"> {t.learn.lesson.newTab}</span>
           </Link>
@@ -110,6 +112,7 @@ export default function AdminCourse({ params }: { params: Promise<{ id: string }
       <div className="mb-4 flex flex-wrap gap-2">
         <Badge tone={c.status === 'published' ? 'green' : 'neutral'}>{s.f.statuses[c.status] ?? c.status}</Badge>
         <Badge>{t.learn.courses.lessons(c.lessons.length)}</Badge>
+        {c.isDemo && <Badge tone="terracotta">{s.demo}</Badge>}
       </div>
       {created && !saved && (
         <div className="mb-4">
@@ -137,20 +140,38 @@ export default function AdminCourse({ params }: { params: Promise<{ id: string }
         </Card>
       </Section>
 
-      <Rows<Lesson>
-        title={s.lessons}
-        intro={s.lessonsIntro}
-        rows={c.lessons}
-        fields={lessonFields}
-        initial={{ minutes: 5, body: '' }}
-        createPath={`/admin/courses/${id}/lessons`}
-        updatePath={(r) => `/admin/course-lessons/${r.id}`}
+      <Rows<Module>
+        title={s.modules}
+        intro={s.modulesIntro}
+        rows={c.modules}
+        fields={moduleFields}
+        initial={{}}
+        createPath={`/admin/courses/${id}/modules`}
+        updatePath={(r) => `/admin/course-modules/${r.id}`}
         onChange={reload}
         columns={[
           { label: s.cols.order, render: (r) => r.order },
           { label: t.admin.f.title, render: (r) => <strong>{r.title}</strong> },
+          { label: s.cols.lessons, render: (r) => c.lessons.filter((l) => l.moduleId === r.id).length },
+        ]}
+      />
+
+      <Rows<Lesson>
+        title={s.lessons}
+        intro={s.lessonsIntro}
+        rows={c.lessons}
+        fields={lessonFields(c.modules)}
+        initial={{ minutes: 5, body: '', kind: 'text', required: true, moduleId: c.modules[0]?.id ?? '', videoSummary: '', keyPoints: [] }}
+        createPath={`/admin/courses/${id}/lessons`}
+        updatePath={(r) => `/admin/course-lessons/${r.id}`}
+        onChange={reload}
+        columns={[
+          { label: s.cols.module, render: (r) => c.modules.find((m) => m.id === r.moduleId)?.title ?? '' },
+          { label: s.cols.order, render: (r) => r.order },
+          { label: t.admin.f.title, render: (r) => <><strong>{r.title}</strong>{!r.required && <span className="block text-xs text-sage-600">{s.f.required}: {t.common.off}</span>}</> },
+          { label: s.cols.kind, render: (r) => s.f.kinds[r.kind] ?? r.kind },
           { label: s.cols.minutes, render: (r) => r.minutes },
-          { label: s.cols.video, render: (r) => (r.videoUrl ? `${r.videoMb ?? '?'} MB` : '') },
+          { label: s.cols.video, render: (r) => (r.youtubeId ? <>YouTube{r.videoStatus === 'unavailable' && <Badge tone="terracotta">{s.videoStatus.unavailable}</Badge>}</> : r.videoUrl ? `${r.videoMb ?? '?'} MB` : '') },
           { label: s.cols.notes, render: (r) => (r.notesBytes ? fileSize(r.notesBytes) : '') },
         ]}
         extra={(r) => (

@@ -61,14 +61,17 @@ export class PrivacyService {
       this.prisma.verificationRequest.findMany({ where: { userId: id }, select: { kind: true, status: true, createdAt: true, decidedAt: true, reason: true } }),
     ]);
     const newsletter = await this.prisma.newsletterSubscriber.findUnique({ where: { email: user.email.toLowerCase() }, select: { email: true, topics: true, status: true, consentText: true, consentAt: true, confirmedAt: true, unsubscribedAt: true, source: true } });
-    const [oneToOneSessions, stories, courses, quizAttempts] = await Promise.all([
+    const [oneToOneSessions, stories, courses, quizAttempts, lessonProgress, teaching] = await Promise.all([
       this.prisma.memberSession.findMany({ where: { userId: id }, select: { kind: true, topic: true, preferredTimes: true, status: true, monthKey: true, scheduledAt: true, staffNote: true, createdAt: true } }),
       this.prisma.story.findMany({ where: { userId: id }, select: { name: true, role: true, outcome: true, quote: true, body: true, status: true, consentAt: true, consentNote: true, consentWithdrawnAt: true, publishedAt: true, createdAt: true } }),
-      this.prisma.courseEnrolment.findMany({ where: { userId: id }, select: { course: { select: { title: true } }, completedLessonIds: true, bestScore: true, passedAt: true, startedAt: true } }),
+      this.prisma.courseEnrolment.findMany({ where: { userId: id }, select: { course: { select: { title: true } }, lastLessonId: true, bestScore: true, passedAt: true, startedAt: true } }),
       this.prisma.courseAttempt.findMany({ where: { userId: id }, select: { course: { select: { title: true } }, score: true, passed: true, createdAt: true } }),
+      // AGI Learn: per-lesson progress and saved video positions, and the courses this person teaches.
+      this.prisma.lessonProgress.findMany({ where: { userId: id }, select: { lesson: { select: { title: true, course: { select: { title: true } } } }, completedAt: true, videoSeconds: true, videoPercent: true, updatedAt: true } }),
+      this.prisma.courseInstructor.findMany({ where: { userId: id }, select: { course: { select: { title: true } }, createdAt: true } }),
     ]);
     await this.prisma.dataSubjectRequest.create({ data: { userId: id, type: 'access', status: 'completed', dueAt: new Date(), completedAt: new Date(), outcome: 'Self-service export' } });
-    return { exportedAt: new Date(), user, profile, memberships, payments, receipts, registrations, saved, outcomes, submissions, introsSent, introsReceived, circles, certificates, cpd, points, notifications, preferences, consents, channelConsents, verifications, newsletter, oneToOneSessions, stories, courses, quizAttempts };
+    return { exportedAt: new Date(), user, profile, memberships, payments, receipts, registrations, saved, outcomes, submissions, introsSent, introsReceived, circles, certificates, cpd, points, notifications, preferences, consents, channelConsents, verifications, newsletter, oneToOneSessions, stories, courses, quizAttempts, lessonProgress, teaching };
   }
 
   async consents(auth: AuthContext) {

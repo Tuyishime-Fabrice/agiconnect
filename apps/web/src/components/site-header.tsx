@@ -6,6 +6,7 @@ import { Star } from './brand';
 import { NewsletterForm } from './newsletter-form';
 import { t } from '@/i18n';
 import type { Me } from '@/lib/types';
+import { learnUrl } from '@/lib/learn-urls';
 
 type NavLink = { href: string; label: string };
 type NavGroup = { label: string; links: NavLink[] };
@@ -38,7 +39,7 @@ const groups: NavGroup[] = [
   {
     label: t.nav.learn,
     links: [
-      { href: '/courses', label: t.learn.courses.eyebrow },
+      { href: learnUrl('/'), label: t.learn.courses.eyebrow },
       { href: '/library', label: pub.library },
       { href: '/circles', label: pub.circles },
       { href: '/mentorship', label: t.community.mentorship.eyebrow },
@@ -268,7 +269,7 @@ export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
       links: [
         ['/partners', t.nav.public.partners],
         ['/news', t.nav.public.insights],
-        ['/courses', t.learn.courses.eyebrow],
+        [learnUrl('/'), t.learn.courses.eyebrow],
         ['/library', t.nav.public.library],
         ['/circles', t.nav.public.circles],
         ['/contact', t.nav.public.contact],

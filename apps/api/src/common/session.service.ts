@@ -23,8 +23,22 @@ export function validCsrf(cookie?: string, header?: string): boolean {
   return !!r && !!sig && safeEqual(sig, hmac('csrf:' + r));
 }
 
+/**
+ * With COOKIE_DOMAIN (for example .growthinsightafrica.com), sign-in is shared by www and the AGI Learn subdomain.
+ * Cookies set before that, without a domain, are cleared at the same time so the browser never holds two copies.
+ */
+export function cookieDomain(): { domain?: string } {
+  const d = config().COOKIE_DOMAIN;
+  return d ? { domain: d } : {};
+}
+
+function clearHostOnly(res: Response, name: string) {
+  if (config().COOKIE_DOMAIN) res.clearCookie(name, { path: '/' });
+}
+
 export function setCsrfCookie(res: Response, token = newCsrfToken()) {
-  res.cookie(CSRF_COOKIE, token, { httpOnly: false, secure: config().COOKIE_SECURE, sameSite: 'lax', path: '/' });
+  clearHostOnly(res, CSRF_COOKIE);
+  res.cookie(CSRF_COOKIE, token, { httpOnly: false, secure: config().COOKIE_SECURE, sameSite: 'lax', path: '/', ...cookieDomain() });
   return token;
 }
 
@@ -56,7 +70,9 @@ export class SessionService {
       },
     });
     await this.prisma.user.update({ where: { id: userId }, data: { lastLoginAt: new Date() } });
+    clearHostOnly(res, SESSION_COOKIE);
     res.cookie(SESSION_COOKIE, token, {
+      ...cookieDomain(),
       httpOnly: true,
       secure: config().COOKIE_SECURE,
       sameSite: 'lax',
@@ -68,7 +84,8 @@ export class SessionService {
   }
 
   clearCookies(res: Response) {
-    res.clearCookie(SESSION_COOKIE, { path: '/' });
+    clearHostOnly(res, SESSION_COOKIE);
+    res.clearCookie(SESSION_COOKIE, { path: '/', ...cookieDomain() });
     setCsrfCookie(res);
   }
 

@@ -419,7 +419,47 @@ export const courseSchema = z.object({
   cpdMinutes: z.number().int().min(0).max(6000).default(0),
   passMark: z.number().int().min(50).max(100).default(70),
   status: z.enum(COURSE_STATUSES).default('draft'),
+  // AGI Learn: what learners will be able to do, and who the course is for.
+  outcomes: z.array(shortText(200).min(2)).max(12).default([]),
+  audience: shortText(1000).default(''),
+  certificateEnabled: z.boolean().default(true),
 });
+
+export const LESSON_KINDS = ['text', 'video', 'quiz', 'assignment'] as const;
+export type LessonKind = (typeof LESSON_KINDS)[number];
+
+export const moduleSchema = z.object({
+  title: shortText(200).min(2),
+  order: z.number().int().min(0).max(999).default(0),
+});
+
+const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
+/**
+ * The 11 character video ID from a YouTube link (watch, youtu.be, embed, shorts, live, youtube-nocookie) or a bare ID.
+ * Returns null for anything else, so only the ID is ever stored.
+ */
+export function youtubeId(input: string | null | undefined): string | null {
+  const v = (input ?? '').trim();
+  if (!v) return null;
+  if (YOUTUBE_ID.test(v)) return v;
+  let u: URL;
+  try {
+    u = new URL(v);
+  } catch {
+    return null;
+  }
+  const host = u.hostname.replace(/^(www|m|music)\./, '');
+  let id: string | null = null;
+  if (host === 'youtu.be') id = u.pathname.split('/')[1] ?? null;
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    if (u.pathname === '/watch') id = u.searchParams.get('v');
+    else {
+      const m = u.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/?#]+)/);
+      id = m?.[1] ?? null;
+    }
+  }
+  return id && YOUTUBE_ID.test(id) ? id : null;
+}
 
 export const lessonSchema = z.object({
   title: shortText(200).min(2),
@@ -428,6 +468,39 @@ export const lessonSchema = z.object({
   minutes: z.number().int().min(1).max(120).default(5),
   videoUrl: z.string().url().startsWith('https://').optional().nullable().or(z.literal('')),
   videoMb: z.number().int().min(1).max(2000).optional().nullable(),
+  // AGI Learn
+  moduleId: uuid.optional().nullable(),
+  kind: z.enum(LESSON_KINDS).default('text'),
+  required: z.boolean().default(true),
+  /** A YouTube link or ID; only the ID is kept. */
+  youtubeUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .optional()
+    .nullable()
+    .refine((v) => !v || youtubeId(v) !== null, { message: 'Paste a YouTube link, for example https://www.youtube.com/watch?v=..., or leave it empty.' }),
+  videoSummary: z.string().max(20_000).default(''),
+  keyPoints: z.array(shortText(300).min(2)).max(12).default([]),
+});
+
+export const LEARN_LENGTHS = ['short', 'medium', 'long'] as const;
+/** Catalogue length filter in minutes: under 1 hour, 1 to 4 hours, over 4 hours. */
+export function learnLength(minutes: number): (typeof LEARN_LENGTHS)[number] {
+  return minutes < 60 ? 'short' : minutes <= 240 ? 'medium' : 'long';
+}
+
+export const learnCatalogueSchema = z.object({
+  q: shortText(100).optional(),
+  pillar: uuid.optional(),
+  level: z.enum(COURSE_LEVELS).optional(),
+  price: z.enum(['free', 'paid']).optional(),
+  length: z.enum(LEARN_LENGTHS).optional(),
+});
+
+export const videoProgressSchema = z.object({
+  position: z.number().min(0).max(86_400),
+  duration: z.number().min(1).max(86_400),
 });
 
 export const questionSchema = z

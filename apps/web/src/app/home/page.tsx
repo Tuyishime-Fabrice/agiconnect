@@ -9,6 +9,7 @@ import { Icon } from '@/components/icons';
 import { ProgressBar } from '@/components/courses';
 import type { CourseCard } from '@/lib/types';
 import { dateTime, dayBlock, rwf } from '@/lib/format';
+import { learnUrl } from '@/lib/learn-urls';
 
 export const metadata = { title: 'Home' };
 
@@ -108,13 +109,13 @@ export default async function Home() {
       )}
 
       {learning.length > 0 && (
-        <Section title={t.learn.dashboard.title} className="mt-6" action={<Link href="/courses">{t.learn.dashboard.browse}</Link>}>
+        <Section title={t.learn.dashboard.title} className="mt-6" action={<Link href={learnUrl('/')}>{t.learn.dashboard.browse}</Link>}>
           <ul className="grid gap-4 md:grid-cols-3">
             {learning.map((c) => (
               <Card as="li" key={c.id} className="flex flex-col gap-3">
                 <p className="font-bold text-forest-900">{c.title}</p>
                 <ProgressBar percent={c.progress!.percent} label={t.learn.courses.progress(c.progress!.done, c.progress!.total)} />
-                <LinkButton href={c.progress!.nextLessonId ? `/courses/${c.slug}/lessons/${c.progress!.nextLessonId}` : c.progress!.quizOpen ? `/courses/${c.slug}/quiz` : `/courses/${c.slug}`} className="mt-auto self-start">
+                <LinkButton href={learnUrl(c.progress!.lastLessonId || c.progress!.nextLessonId ? `/courses/${c.slug}/${c.progress!.lastLessonId ?? c.progress!.nextLessonId}` : c.progress!.quizOpen ? `/courses/${c.slug}/quiz` : `/courses/${c.slug}`)} className="mt-auto self-start">
                   {t.learn.dashboard.continue}
                   <span className="sr-only">: {c.title}</span>
                 </LinkButton>

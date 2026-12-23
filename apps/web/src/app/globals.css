@@ -338,3 +338,33 @@ main:has(> [data-hero]:first-child) { padding-top: 0; }
 .low-data .story-hero { padding-top: 8rem; }
 .low-data [data-hero] { padding-top: 10rem; }
 @media (min-width: 64rem) { .low-data .story-head { top: 9rem; } }
+
+/* AGI Learn (LMS): lesson text. Calm reading width, tables that scroll on small screens, plain code blocks. */
+.lesson-text { font-size: 1.0625rem; line-height: 1.7; }
+.lesson-text > * + * { margin-top: 1rem; }
+.lesson-text h2 { margin-top: 2.25rem; font-size: 1.375rem; line-height: 1.3; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.01em; }
+.lesson-text h3 { margin-top: 1.5rem; font-size: 1.125rem; font-weight: 700; }
+.lesson-text > :first-child { margin-top: 0; }
+.lesson-text a { color: var(--color-green-700); text-decoration: underline; }
+.lesson-text ul { list-style: disc; padding-left: 1.25rem; }
+.lesson-text ol { list-style: decimal; padding-left: 1.25rem; }
+.lesson-text li + li { margin-top: 0.35rem; }
+.lesson-text blockquote { border-left: 4px solid var(--color-green-500); background: #fff; border-radius: 0 0.75rem 0.75rem 0; padding: 0.75rem 1rem; color: var(--color-forest-500); }
+.lesson-text pre { overflow-x: auto; border-radius: 0.75rem; background: var(--color-forest-900); color: #F3EEE6; padding: 0.875rem 1rem; font-size: 0.875rem; line-height: 1.6; }
+.lesson-text code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+.lesson-text :not(pre) > code { background: var(--color-forest-50); border-radius: 0.375rem; padding: 0.1rem 0.35rem; }
+.lesson-text table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; }
+.lesson-text th, .lesson-text td { border: 1px solid var(--color-forest-100); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+.lesson-text th { background: var(--color-forest-50); font-weight: 700; }
+.lesson-text img { max-width: 100%; height: auto; border-radius: 0.75rem; }
+.lesson-text figcaption { margin-top: 0.4rem; font-size: 0.875rem; color: var(--color-sage-700); }
+
+/* The outline drawer on phones: a quick slide from the left, none with reduced motion. */
+.learn-drawer[open] { animation: learn-drawer-in 160ms ease-out; }
+.learn-drawer::backdrop { animation: learn-fade-in 160ms ease-out; }
+@keyframes learn-drawer-in { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes learn-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .learn-drawer[open], .learn-drawer::backdrop { animation: none; }
+}
+.learn-menu:not([open]) > div { display: none; }

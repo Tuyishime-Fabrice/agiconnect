@@ -9,6 +9,11 @@ export const courses = {
   tooManyAttempts: 'You have taken this quiz several times in the last hour. Take a break, read the lessons again, and try later.',
   chooseNotes: 'Choose a PDF of the notes to upload.',
   publishNeedsLesson: 'Add at least one lesson before publishing the course.',
+  moduleNotFound: 'Module not found in this course.',
+  moduleNotEmpty: 'Move or remove the lessons in this module first.',
+  defaultModule: 'Lessons',
+  chooseCover: 'Choose a cover image to upload (JPEG, PNG or WebP, up to 3 MB).',
+  notVideo: 'This lesson has no video.',
   certificateTitle: 'Course passed',
   certificateBody: (title: string) => `Well done. Your certificate for "${title}" is ready.`,
 };

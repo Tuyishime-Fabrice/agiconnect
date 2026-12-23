@@ -98,6 +98,19 @@ After the deploy:
 - Uploads (photos, notes) are still kept on the function's temporary disk and can disappear: set `STORAGE_DRIVER=s3` with an S3 compatible store before members rely on them.
 - Before NCSA authorisation, keep the privacy notice's "Cross-border transfers" section honest (admin, Pages).
 
+## AGI Learn on its own subdomain
+
+AGI Learn (A-29) is served by the same `web` service. With `LEARN_URL` set, requests to that host show the AGI Learn pages at its root, and the main site sends `/learn` and the old `/courses` addresses there. Without `LEARN_URL`, AGI Learn is at `/learn` on the main site. The `/api` rewrite works on every host, so the API needs nothing new beyond the shared cookie.
+
+Not done yet: this is LMS work on the branch `claude/agi-learn`, which has not been deployed. When it is merged:
+
+1. In Vercel, project Settings, Domains: add `learn.growthinsightafrica.com`. Vercel shows the DNS record to create (normally a `CNAME` for `learn` to `cname.vercel-dns.com`); add it where the domain's DNS is managed and wait until Vercel marks it valid.
+2. Environment variables (Production): set `LEARN_URL=https://learn.growthinsightafrica.com` and `COOKIE_DOMAIN=.growthinsightafrica.com`. Both services read the shared list, so one entry each is enough.
+3. Redeploy. The build applies the AGI Learn migration (modules, lesson progress, instructors), and every existing lesson goes into a module called "Lessons" with its progress kept.
+4. Check: sign in on `www`, open `https://learn.growthinsightafrica.com/my`, and you should stay signed in. Members who were signed in before the change sign in once more, because the old cookie belonged to `www` only.
+
+`agiconnect.vercel.app` is a different domain, so it cannot share the sign-in with the subdomain: a visitor there who opens a course is sent to `learn.growthinsightafrica.com` and has to sign in on `www`. Point people at `www` once the subdomain is live.
+
 ## Real emails
 
 With `EMAIL_TRANSPORT=log` the API only writes emails to its log, so sign-up confirmations, password resets and contact replies never arrive. To send them:

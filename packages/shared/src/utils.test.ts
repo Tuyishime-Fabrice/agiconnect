@@ -70,3 +70,18 @@ test('kigali month key rolls over at Kigali midnight', () => {
   assert.equal(kigaliMonthKey(new Date('2027-01-31T22:30:00Z')), '2027-02');
   assert.equal(kigaliMonthKey(new Date('2027-01-31T21:59:00Z')), '2027-01');
 });
+
+test('youtubeId keeps only the 11 character ID from the usual YouTube links', async () => {
+  const { youtubeId } = await import('./schemas');
+  for (const link of [
+    'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    'https://youtube.com/watch?v=M7lc1UVf-VE&t=30s',
+    'https://youtu.be/M7lc1UVf-VE?si=abc',
+    'https://www.youtube.com/embed/M7lc1UVf-VE',
+    'https://www.youtube-nocookie.com/embed/M7lc1UVf-VE',
+    'https://www.youtube.com/shorts/M7lc1UVf-VE',
+    'https://m.youtube.com/watch?v=M7lc1UVf-VE',
+    'M7lc1UVf-VE',
+  ]) assert.equal(youtubeId(link), 'M7lc1UVf-VE', link);
+  for (const bad of ['', 'https://vimeo.com/123', 'https://evil.example/watch?v=M7lc1UVf-VE', 'https://www.youtube.com/watch?v=short', 'javascript:alert(1)']) assert.equal(youtubeId(bad), null, bad);
+});

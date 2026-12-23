@@ -13,6 +13,8 @@ const schema = z.object({
   API_PUBLIC_URL: z.string().url().default('http://localhost:3000'),
   SESSION_SECRET: z.string().min(32).default('dev-only-session-secret-change-me-0000000000'),
   COOKIE_SECURE: bool.default(false),
+  /** Shares sign-in between www and the AGI Learn subdomain, for example .growthinsightafrica.com. Empty: cookies stay on one host. */
+  COOKIE_DOMAIN: z.preprocess((v) => (v === '' ? undefined : v), z.string().regex(/^\.?[a-z0-9.-]+\.[a-z]{2,}$/i, 'COOKIE_DOMAIN must be a domain such as .growthinsightafrica.com').optional()),
   // 32 random bytes, base64 (openssl rand -base64 32). Encrypts secrets at rest; separate from SESSION_SECRET.
   ENCRYPTION_KEY: z.string().optional(),
   // Older keys, comma separated, still accepted for reading during a rotation.

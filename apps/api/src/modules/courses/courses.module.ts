@@ -1,8 +1,8 @@
 import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, HttpCode, HttpException, HttpStatus, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, Put, Query, Res, UnauthorizedException, UploadedFile, UseInterceptors } from '@nestjs/common';
 import type { Response } from 'express';
-import type { Course, CourseEnrolment, CourseLesson, Prisma } from '@prisma/client';
+import type { Course, CourseEnrolment, CourseLesson, CourseModule, Prisma } from '@prisma/client';
 import { z } from 'zod';
-import { COURSE_LEVELS, courseSchema, lessonSchema, questionSchema, quizAnswersSchema, slugify } from '@agi/shared';
+import { COURSE_LEVELS, courseSchema, lessonSchema, moduleSchema, questionSchema, quizAnswersSchema, slugify, youtubeId } from '@agi/shared';
 import { PrismaService } from '../../common/prisma.service';
 import { AuditService } from '../../common/audit.service';
 import { RateLimitService } from '../../common/rate-limit.service';
@@ -20,10 +20,18 @@ import { RecognitionService } from '../recognition/recognition.service';
 import { M } from '../../i18n/messages';
 
 const listSchema = z.object({ pillar: z.string().uuid().optional(), level: z.enum(COURSE_LEVELS).optional() });
-type Access = 'ok' | 'sign_in' | 'upgrade';
-type CourseWithParts = Course & { lessons: CourseLesson[]; _count: { questions: number } };
+export type Access = 'ok' | 'sign_in' | 'upgrade';
+export type CourseWithParts = Course & { lessons: CourseLesson[]; modules: CourseModule[]; _count: { questions: number } };
 
-const byOrder = { orderBy: [{ order: 'asc' as const }, { createdAt: 'asc' as const }] };
+export const byOrder = { orderBy: [{ order: 'asc' as const }, { createdAt: 'asc' as const }] };
+export const courseParts = { lessons: byOrder, modules: byOrder, _count: { select: { questions: true } } } satisfies Prisma.CourseInclude;
+
+/** Lessons in reading order: by module, then by their order inside the module. Lessons outside a module come last. */
+export function orderLessons<C extends { lessons: CourseLesson[]; modules: CourseModule[] }>(c: C): C {
+  const rank = new Map(c.modules.map((m, i) => [m.id, i]));
+  const at = (l: CourseLesson) => (l.moduleId && rank.has(l.moduleId) ? rank.get(l.moduleId)! : c.modules.length);
+  return { ...c, lessons: [...c.lessons].sort((a, b) => at(a) - at(b) || a.order - b.order || a.createdAt.getTime() - b.createdAt.getTime()) };
+}
 
 /** Short courses with lessons, a quiz, saved progress and a certificate on Verify (Phase 4, see docs/PHASE4-LEARNING-PLAN.md). */
 @Injectable()
@@ -44,27 +52,35 @@ export class CoursesService {
     return auth.entitlements.has('library.full') ? 'ok' : 'upgrade';
   }
 
-  private async load(where: Prisma.CourseWhereUniqueInput, auth?: AuthContext): Promise<CourseWithParts> {
-    const c = await this.prisma.course.findUnique({ where, include: { lessons: byOrder, _count: { select: { questions: true } } } });
+  async load(where: Prisma.CourseWhereUniqueInput, auth?: AuthContext): Promise<CourseWithParts> {
+    const c = await this.prisma.course.findUnique({ where, include: courseParts });
     // Drafts and retired courses are visible to staff only, so they can preview before publishing.
     if (!c || (c.status !== 'published' && !auth?.permissions.has('library.manage'))) throw new NotFoundException({ title: M.courses.notFound });
-    return c;
+    return orderLessons(c);
   }
 
-  private guard(c: Course, auth?: AuthContext): asserts auth is AuthContext {
+  /** Lessons this member has completed, from lesson_progress (AGI Learn Phase 1 moved it there from the enrolment). */
+  async doneSet(userId: string, lessonIds: string[]): Promise<Set<string>> {
+    if (!lessonIds.length) return new Set();
+    const rows = await this.prisma.lessonProgress.findMany({ where: { userId, lessonId: { in: lessonIds }, completedAt: { not: null } }, select: { lessonId: true } });
+    return new Set(rows.map((r) => r.lessonId));
+  }
+
+  guard(c: Course, auth?: AuthContext): asserts auth is AuthContext {
     const a = this.access(c, auth);
     if (a === 'sign_in') throw new UnauthorizedException({ title: M.courses.signInNeeded, code: 'unauthenticated' });
     if (a === 'upgrade') throw new ForbiddenException({ title: M.courses.locked, code: 'upgrade_required' });
   }
 
-  private progress(c: CourseWithParts, e: CourseEnrolment | null, certificateCode: string | null) {
-    const ids = new Set(c.lessons.map((l) => l.id));
-    const done = (e?.completedLessonIds ?? []).filter((id) => ids.has(id));
-    const next = c.lessons.find((l) => !done.includes(l.id)) ?? null;
-    const total = c.lessons.length;
+  /** Progress counts the required lessons; optional lessons still get their tick. */
+  progress(c: CourseWithParts, e: CourseEnrolment | null, doneSet: Set<string>, certificateCode: string | null) {
+    const required = c.lessons.filter((l) => l.required);
+    const done = required.filter((l) => doneSet.has(l.id)).map((l) => l.id);
+    const next = c.lessons.find((l) => !doneSet.has(l.id)) ?? null;
+    const total = required.length;
     return {
       started: !!e,
-      completedLessonIds: done,
+      completedLessonIds: c.lessons.filter((l) => doneSet.has(l.id)).map((l) => l.id),
       done: done.length,
       total,
       percent: total ? Math.round((done.length / total) * 100) : 0,
@@ -77,7 +93,7 @@ export class CoursesService {
     };
   }
 
-  private card(c: CourseWithParts) {
+  card(c: CourseWithParts) {
     return {
       id: c.id,
       slug: c.slug,
@@ -94,7 +110,7 @@ export class CoursesService {
     };
   }
 
-  private async certCode(userId: string, courseId: string) {
+  async certCode(userId: string, courseId: string) {
     const cert = await this.prisma.certificate.findFirst({ where: { userId, courseId, revokedAt: null }, select: { code: true } });
     return cert?.code ?? null;
   }
@@ -103,21 +119,22 @@ export class CoursesService {
     const rows = await this.prisma.course.findMany({
       where: { status: 'published', ...(q.pillar ? { pillarIds: { has: q.pillar } } : {}), ...(q.level ? { level: q.level } : {}) },
       orderBy: { publishedAt: 'desc' },
-      include: { lessons: byOrder, _count: { select: { questions: true } } },
+      include: courseParts,
       take: 100,
     });
     const enrols = auth ? await this.prisma.courseEnrolment.findMany({ where: { userId: auth.userId, courseId: { in: rows.map((r) => r.id) } } }) : [];
     const certs = auth ? await this.prisma.certificate.findMany({ where: { userId: auth.userId, courseId: { in: rows.map((r) => r.id) }, revokedAt: null }, select: { courseId: true, code: true } }) : [];
-    return rows.map((c) => {
+    const done = auth ? await this.doneSet(auth.userId, rows.flatMap((r) => r.lessons.map((l) => l.id))) : new Set<string>();
+    return rows.map(orderLessons).map((c) => {
       const e = enrols.find((x) => x.courseId === c.id) ?? null;
-      return { ...this.card(c), access: this.access(c, auth), progress: e ? this.progress(c, e, certs.find((x) => x.courseId === c.id)?.code ?? null) : null };
+      return { ...this.card(c), access: this.access(c, auth), progress: e ? this.progress(c, e, done, certs.find((x) => x.courseId === c.id)?.code ?? null) : null };
     });
   }
 
   async detail(auth: AuthContext | undefined, slug: string) {
     const c = await this.load({ slug }, auth);
     const e = auth ? await this.prisma.courseEnrolment.findUnique({ where: { courseId_userId: { courseId: c.id, userId: auth.userId } } }) : null;
-    const progress = auth ? this.progress(c, e, await this.certCode(auth.userId, c.id)) : null;
+    const progress = auth ? this.progress(c, e, await this.doneSet(auth.userId, c.lessons.map((l) => l.id)), await this.certCode(auth.userId, c.id)) : null;
     return {
       ...this.card(c),
       description: c.description,
@@ -128,7 +145,7 @@ export class CoursesService {
     };
   }
 
-  private async enrol(c: Course, auth: AuthContext) {
+  async enrol(c: Course, auth: AuthContext) {
     const existing = await this.prisma.courseEnrolment.findUnique({ where: { courseId_userId: { courseId: c.id, userId: auth.userId } } });
     if (existing) return existing;
     const e = await this.prisma.courseEnrolment.upsert({ where: { courseId_userId: { courseId: c.id, userId: auth.userId } }, create: { courseId: c.id, userId: auth.userId }, update: {} });
@@ -153,7 +170,7 @@ export class CoursesService {
       total: c.lessons.length,
       prevId: c.lessons[i - 1]?.id ?? null,
       nextId: c.lessons[i + 1]?.id ?? null,
-      done: e.completedLessonIds.includes(l.id),
+      done: (await this.doneSet(auth.userId, [l.id])).has(l.id),
       hasQuiz: c._count.questions > 0,
     };
   }
@@ -162,7 +179,7 @@ export class CoursesService {
     const c = await this.load({ id }, auth);
     this.guard(c, auth);
     const e = await this.enrol(c, auth);
-    return this.progress(c, e, await this.certCode(auth.userId, c.id));
+    return this.progress(c, e, await this.doneSet(auth.userId, c.lessons.map((l) => l.id)), await this.certCode(auth.userId, c.id));
   }
 
   async markDone(auth: AuthContext, id: string, lessonId: string, done: boolean) {
@@ -170,25 +187,35 @@ export class CoursesService {
     this.guard(c, auth);
     if (!c.lessons.some((l) => l.id === lessonId)) throw new NotFoundException({ title: M.courses.lessonNotFound });
     const e = await this.enrol(c, auth);
-    const set = new Set(e.completedLessonIds);
-    if (done) set.add(lessonId);
-    else set.delete(lessonId);
-    const updated = await this.prisma.courseEnrolment.update({ where: { id: e.id }, data: { completedLessonIds: [...set], lastLessonId: lessonId } });
+    await this.setDone(auth.userId, lessonId, done);
+    const updated = await this.prisma.courseEnrolment.update({ where: { id: e.id }, data: { lastLessonId: lessonId } });
     await this.maybeComplete(auth.userId, c, updated);
-    return this.progress(c, await this.prisma.courseEnrolment.findUniqueOrThrow({ where: { id: e.id } }), await this.certCode(auth.userId, c.id));
+    return this.progress(c, await this.prisma.courseEnrolment.findUniqueOrThrow({ where: { id: e.id } }), await this.doneSet(auth.userId, c.lessons.map((l) => l.id)), await this.certCode(auth.userId, c.id));
   }
 
-  /** Passed when every lesson is done and, if the course has a quiz, the best score reaches the pass mark. Issues the certificate and CPD once. */
-  private async maybeComplete(userId: string, c: CourseWithParts, e: CourseEnrolment) {
-    if (e.passedAt || !c.lessons.length) return;
-    const ids = new Set(c.lessons.map((l) => l.id));
-    const allDone = [...ids].every((id) => e.completedLessonIds.includes(id));
+  async setDone(userId: string, lessonId: string, done: boolean) {
+    const completedAt = done ? new Date() : null;
+    await this.prisma.lessonProgress.upsert({
+      where: { lessonId_userId: { lessonId, userId } },
+      create: { lessonId, userId, completedAt },
+      // Keep the first completion time when a lesson is marked complete again.
+      update: done ? {} : { completedAt: null },
+    });
+    if (done) await this.prisma.lessonProgress.updateMany({ where: { lessonId, userId, completedAt: null }, data: { completedAt } });
+  }
+
+  /** Passed when every required lesson is done and, if the course has a quiz, the best score reaches the pass mark. Issues the certificate (if the course gives one) and CPD once. */
+  async maybeComplete(userId: string, c: CourseWithParts, e: CourseEnrolment) {
+    const required = c.lessons.filter((l) => l.required);
+    if (e.passedAt || !required.length) return;
+    const done = await this.doneSet(userId, required.map((l) => l.id));
+    const allDone = required.every((l) => done.has(l.id));
     const quizOk = c._count.questions === 0 || (e.bestScore ?? 0) >= c.passMark;
     if (!allDone || !quizOk) return;
     const now = new Date();
     const claimed = await this.prisma.courseEnrolment.updateMany({ where: { id: e.id, passedAt: null }, data: { passedAt: now } });
     if (!claimed.count) return;
-    await this.rec.issueCertificate(userId, 'course', c.title, { courseId: c.id }, c.cpdMinutes);
+    if (c.certificateEnabled) await this.rec.issueCertificate(userId, 'course', c.title, { courseId: c.id }, c.cpdMinutes);
     await this.rec.awardCpd(userId, c.cpdMinutes, 'course', c.id, c.title, now);
     await this.analytics.track('course_passed', userId, { course: c.id, score: e.bestScore ?? null });
   }
@@ -197,7 +224,7 @@ export class CoursesService {
     const c = await this.load({ slug }, auth);
     this.guard(c, auth);
     const e = await this.prisma.courseEnrolment.findUnique({ where: { courseId_userId: { courseId: c.id, userId: auth.userId } } });
-    const p = this.progress(c, e, await this.certCode(auth.userId, c.id));
+    const p = this.progress(c, e, await this.doneSet(auth.userId, c.lessons.map((l) => l.id)), await this.certCode(auth.userId, c.id));
     const questions = await this.prisma.courseQuestion.findMany({ where: { courseId: c.id }, ...byOrder });
     // The right answers are only shown once the member has passed.
     return {
@@ -213,7 +240,7 @@ export class CoursesService {
     const questions = await this.prisma.courseQuestion.findMany({ where: { courseId: c.id }, ...byOrder });
     if (!questions.length) throw new BadRequestException({ title: M.courses.noQuiz });
     const e = await this.prisma.courseEnrolment.findUnique({ where: { courseId_userId: { courseId: c.id, userId: auth.userId } } });
-    if (!this.progress(c, e, null).quizOpen || !e) throw new BadRequestException({ title: M.courses.quizNotYet });
+    if (!e || !this.progress(c, e, await this.doneSet(auth.userId, c.lessons.map((l) => l.id)), null).quizOpen) throw new BadRequestException({ title: M.courses.quizNotYet });
     if (answers.length !== questions.length) throw new BadRequestException({ title: M.courses.wrongCount });
     if (!(await this.rl.hit(`quiz:${auth.userId}:${c.id}`, 10, 3600))) throw new HttpException({ title: M.courses.tooManyAttempts }, HttpStatus.TOO_MANY_REQUESTS);
     const right = questions.map((q, i) => answers[i] === q.correctIndex);
@@ -236,11 +263,15 @@ export class CoursesService {
   async mine(auth: AuthContext) {
     const enrols = await this.prisma.courseEnrolment.findMany({
       where: { userId: auth.userId, course: { status: 'published' } },
-      include: { course: { include: { lessons: byOrder, _count: { select: { questions: true } } } } },
+      include: { course: { include: courseParts } },
       orderBy: { updatedAt: 'desc' },
     });
     const certs = await this.prisma.certificate.findMany({ where: { userId: auth.userId, courseId: { in: enrols.map((e) => e.courseId) }, revokedAt: null }, select: { courseId: true, code: true } });
-    return enrols.map((e) => ({ ...this.card(e.course), progress: this.progress(e.course, e, certs.find((x) => x.courseId === e.courseId)?.code ?? null) }));
+    const done = await this.doneSet(auth.userId, enrols.flatMap((e) => e.course.lessons.map((l) => l.id)));
+    return enrols.map((e) => {
+      const c = orderLessons(e.course);
+      return { ...this.card(c), progress: this.progress(c, e, done, certs.find((x) => x.courseId === e.courseId)?.code ?? null) };
+    });
   }
 
   // Staff
@@ -252,9 +283,15 @@ export class CoursesService {
   }
 
   async adminOne(id: string) {
-    const c = await this.prisma.course.findUnique({ where: { id }, include: { lessons: byOrder, questions: byOrder } });
+    const c = await this.prisma.course.findUnique({ where: { id }, include: { lessons: byOrder, modules: byOrder, questions: byOrder } });
     if (!c) throw new NotFoundException({ title: M.courses.notFound });
-    return { ...c, questions: c.questions.map((q) => ({ ...q, correctAnswer: q.correctIndex + 1 })) };
+    const o = orderLessons(c);
+    return {
+      ...o,
+      coverUrl: c.coverKey ? await this.storage.signedUrl(c.coverKey, 3600) : null,
+      lessons: o.lessons.map((l) => ({ ...l, youtubeUrl: l.youtubeId ? `https://www.youtube.com/watch?v=${l.youtubeId}` : '' })),
+      questions: c.questions.map((q) => ({ ...q, correctAnswer: q.correctIndex + 1 })),
+    };
   }
 
   async upsert(actor: AuthContext, id: string | null, input: z.infer<typeof courseSchema>, ip?: string) {
@@ -274,18 +311,79 @@ export class CoursesService {
   }
 
   async upsertLesson(actor: AuthContext, courseId: string | null, lessonId: string | null, input: z.infer<typeof lessonSchema>, ip?: string) {
-    const data = { ...input, body: cleanHtml(input.body), videoUrl: input.videoUrl || null, videoMb: input.videoUrl ? (input.videoMb ?? null) : null };
+    const { youtubeUrl, moduleId, ...rest } = input;
+    const yt = youtubeId(youtubeUrl);
+    const data = {
+      ...rest,
+      kind: yt && rest.kind === 'text' ? 'video' : rest.kind,
+      body: cleanHtml(rest.body),
+      videoSummary: cleanHtml(rest.videoSummary),
+      videoUrl: rest.videoUrl || null,
+      videoMb: rest.videoUrl ? (rest.videoMb ?? null) : null,
+      youtubeId: yt,
+    };
     let l: CourseLesson;
     if (lessonId) {
       const before = await this.prisma.courseLesson.findUnique({ where: { id: lessonId } });
       if (!before) throw new NotFoundException({ title: M.courses.lessonNotFound });
-      l = await this.prisma.courseLesson.update({ where: { id: lessonId }, data });
+      const mod = moduleId !== undefined ? await this.moduleFor(before.courseId, moduleId) : before.moduleId;
+      // A new or changed video is checked again on the next video check.
+      const videoReset = before.youtubeId !== yt ? { videoStatus: null, videoCheckedAt: null } : {};
+      l = await this.prisma.courseLesson.update({ where: { id: lessonId }, data: { ...data, ...videoReset, moduleId: mod } });
     } else {
       if (!(await this.prisma.course.findUnique({ where: { id: courseId! } }))) throw new NotFoundException({ title: M.courses.notFound });
-      l = await this.prisma.courseLesson.create({ data: { ...data, courseId: courseId! } });
+      l = await this.prisma.courseLesson.create({ data: { ...data, courseId: courseId!, moduleId: await this.moduleFor(courseId!, moduleId) } });
     }
     await this.audit.log({ actorId: actor.userId, action: lessonId ? 'course_lesson.update' : 'course_lesson.create', entity: 'course_lesson', entityId: l.id, after: { courseId: l.courseId, title: l.title, order: l.order }, ip });
     return l;
+  }
+
+  /** The module a lesson goes into: the one asked for (it must belong to the course), else the course's first module, created if needed. */
+  private async moduleFor(courseId: string, moduleId: string | null | undefined): Promise<string> {
+    if (moduleId) {
+      const m = await this.prisma.courseModule.findFirst({ where: { id: moduleId, courseId } });
+      if (!m) throw new BadRequestException({ title: M.courses.moduleNotFound });
+      return m.id;
+    }
+    const first = await this.prisma.courseModule.findFirst({ where: { courseId }, ...byOrder });
+    return (first ?? (await this.prisma.courseModule.create({ data: { courseId, title: M.courses.defaultModule } }))).id;
+  }
+
+  async upsertModule(actor: AuthContext, courseId: string | null, moduleId: string | null, input: z.infer<typeof moduleSchema>, ip?: string) {
+    let m: CourseModule;
+    if (moduleId) {
+      if (!(await this.prisma.courseModule.findUnique({ where: { id: moduleId } }))) throw new NotFoundException({ title: M.courses.moduleNotFound });
+      m = await this.prisma.courseModule.update({ where: { id: moduleId }, data: input });
+    } else {
+      if (!(await this.prisma.course.findUnique({ where: { id: courseId! } }))) throw new NotFoundException({ title: M.courses.notFound });
+      m = await this.prisma.courseModule.create({ data: { ...input, courseId: courseId! } });
+    }
+    await this.audit.log({ actorId: actor.userId, action: moduleId ? 'course_module.update' : 'course_module.create', entity: 'course_module', entityId: m.id, after: { courseId: m.courseId, title: m.title, order: m.order }, ip });
+    return m;
+  }
+
+  /** A module can be removed once it is empty, so no lesson is lost by accident. */
+  async removeModule(actor: AuthContext, moduleId: string, ip?: string) {
+    const m = await this.prisma.courseModule.findUnique({ where: { id: moduleId }, include: { _count: { select: { lessons: true } } } });
+    if (!m) throw new NotFoundException({ title: M.courses.moduleNotFound });
+    if (m._count.lessons) throw new BadRequestException({ title: M.courses.moduleNotEmpty });
+    await this.prisma.courseModule.delete({ where: { id: moduleId } });
+    await this.audit.log({ actorId: actor.userId, action: 'course_module.delete', entity: 'course_module', entityId: moduleId, before: { courseId: m.courseId, title: m.title }, ip });
+    return { ok: true };
+  }
+
+  /** Upload or replace the course cover image (JPEG, PNG or WebP, up to 3 MB). */
+  async attachCover(actor: AuthContext, courseId: string, file: Express.Multer.File | undefined, ip?: string) {
+    if (!file) throw new BadRequestException({ title: M.courses.chooseCover });
+    const c = await this.prisma.course.findUnique({ where: { id: courseId } });
+    if (!c) throw new NotFoundException({ title: M.courses.notFound });
+    const err = this.storage.validate('cover', file.mimetype, file.buffer);
+    if (err) throw new BadRequestException({ title: err });
+    const key = await this.storage.put('cover', null, file.mimetype, file.buffer, file.mimetype.split('/')[1].replace('jpeg', 'jpg'));
+    await this.prisma.course.update({ where: { id: courseId }, data: { coverKey: key } });
+    if (c.coverKey) await this.storage.remove(c.coverKey);
+    await this.audit.log({ actorId: actor.userId, action: 'course.cover', entity: 'course', entityId: courseId, after: { bytes: file.size }, ip });
+    return { coverUrl: await this.storage.signedUrl(key, 3600) };
   }
 
   /** Upload or replace a lesson's PDF notes. The old file is removed. Audited. */
@@ -342,9 +440,10 @@ export class CoursesService {
   }
 
   async learners(courseId: string) {
-    const c = await this.prisma.course.findUnique({ where: { id: courseId }, include: { lessons: { select: { id: true } } } });
+    const c = await this.prisma.course.findUnique({ where: { id: courseId }, include: { lessons: { where: { required: true }, select: { id: true } } } });
     if (!c) throw new NotFoundException({ title: M.courses.notFound });
     const ids = new Set(c.lessons.map((l) => l.id));
+    const doneRows = await this.prisma.lessonProgress.groupBy({ by: ['userId'], where: { lessonId: { in: [...ids] }, completedAt: { not: null } }, _count: true });
     const rows = await this.prisma.courseEnrolment.findMany({
       where: { courseId },
       orderBy: { startedAt: 'desc' },
@@ -359,7 +458,7 @@ export class CoursesService {
       name: `${e.user.profile?.firstName ?? ''} ${e.user.profile?.lastName ?? ''}`.trim(),
       email: e.user.email,
       startedAt: e.startedAt,
-      lessonsDone: e.completedLessonIds.filter((id) => ids.has(id)).length,
+      lessonsDone: doneRows.find((d) => d.userId === e.userId)?._count ?? 0,
       lessonsTotal: ids.size,
       attempts: attempts.find((a) => a.userId === e.userId)?._count ?? 0,
       bestScore: e.bestScore,
@@ -449,6 +548,31 @@ export class CoursesController {
   @Put('admin/courses/:id')
   update(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(courseSchema)) b: z.infer<typeof courseSchema>, @ClientIp() ip?: string) {
     return this.courses.upsert(auth, id, b, ip);
+  }
+
+  @Perm('library.manage')
+  @Post('admin/courses/:id/modules')
+  addModule(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(moduleSchema)) b: z.infer<typeof moduleSchema>, @ClientIp() ip?: string) {
+    return this.courses.upsertModule(auth, id, null, b, ip);
+  }
+
+  @Perm('library.manage')
+  @Put('admin/course-modules/:id')
+  editModule(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(moduleSchema)) b: z.infer<typeof moduleSchema>, @ClientIp() ip?: string) {
+    return this.courses.upsertModule(auth, null, id, b, ip);
+  }
+
+  @Perm('library.manage')
+  @Delete('admin/course-modules/:id')
+  removeModule(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @ClientIp() ip?: string) {
+    return this.courses.removeModule(auth, id, ip);
+  }
+
+  @Perm('library.manage')
+  @Post('admin/courses/:id/cover')
+  @UseInterceptors(upload(3))
+  addCover(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @UploadedFile() file?: Express.Multer.File, @ClientIp() ip?: string) {
+    return this.courses.attachCover(auth, id, file, ip);
   }
 
   @Perm('library.manage')

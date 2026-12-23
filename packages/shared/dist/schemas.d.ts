@@ -1092,6 +1092,9 @@ export declare const courseSchema: z.ZodObject<{
     cpdMinutes: z.ZodDefault<z.ZodNumber>;
     passMark: z.ZodDefault<z.ZodNumber>;
     status: z.ZodDefault<z.ZodEnum<["draft", "published", "retired"]>>;
+    outcomes: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    audience: z.ZodDefault<z.ZodString>;
+    certificateEnabled: z.ZodDefault<z.ZodBoolean>;
 }, "strip", z.ZodTypeAny, {
     pillarIds: string[];
     status: "draft" | "published" | "retired";
@@ -1099,10 +1102,13 @@ export declare const courseSchema: z.ZodObject<{
     level: "beginner" | "intermediate" | "advanced";
     description: string;
     summary: string;
+    audience: string;
     cpdMinutes: number;
     accessLevel: "explorer" | "member";
     estimatedMinutes: number;
     passMark: number;
+    outcomes: string[];
+    certificateEnabled: boolean;
 }, {
     title: string;
     pillarIds?: string[] | undefined;
@@ -1110,11 +1116,31 @@ export declare const courseSchema: z.ZodObject<{
     level?: "beginner" | "intermediate" | "advanced" | undefined;
     description?: string | undefined;
     summary?: string | undefined;
+    audience?: string | undefined;
     cpdMinutes?: number | undefined;
     accessLevel?: "explorer" | "member" | undefined;
     estimatedMinutes?: number | undefined;
     passMark?: number | undefined;
+    outcomes?: string[] | undefined;
+    certificateEnabled?: boolean | undefined;
 }>;
+export declare const LESSON_KINDS: readonly ["text", "video", "quiz", "assignment"];
+export type LessonKind = (typeof LESSON_KINDS)[number];
+export declare const moduleSchema: z.ZodObject<{
+    title: z.ZodString;
+    order: z.ZodDefault<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    title: string;
+    order: number;
+}, {
+    title: string;
+    order?: number | undefined;
+}>;
+/**
+ * The 11 character video ID from a YouTube link (watch, youtu.be, embed, shorts, live, youtube-nocookie) or a bare ID.
+ * Returns null for anything else, so only the ID is ever stored.
+ */
+export declare function youtubeId(input: string | null | undefined): string | null;
 export declare const lessonSchema: z.ZodObject<{
     title: z.ZodString;
     order: z.ZodDefault<z.ZodNumber>;
@@ -1122,20 +1148,71 @@ export declare const lessonSchema: z.ZodObject<{
     minutes: z.ZodDefault<z.ZodNumber>;
     videoUrl: z.ZodUnion<[z.ZodNullable<z.ZodOptional<z.ZodString>>, z.ZodLiteral<"">]>;
     videoMb: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    moduleId: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    kind: z.ZodDefault<z.ZodEnum<["text", "video", "quiz", "assignment"]>>;
+    required: z.ZodDefault<z.ZodBoolean>;
+    /** A YouTube link or ID; only the ID is kept. */
+    youtubeUrl: z.ZodEffects<z.ZodNullable<z.ZodOptional<z.ZodString>>, string | null | undefined, string | null | undefined>;
+    videoSummary: z.ZodDefault<z.ZodString>;
+    keyPoints: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
 }, "strip", z.ZodTypeAny, {
     title: string;
     body: string;
+    kind: "text" | "video" | "quiz" | "assignment";
     order: number;
     minutes: number;
+    required: boolean;
+    videoSummary: string;
+    keyPoints: string[];
     videoUrl?: string | null | undefined;
     videoMb?: number | null | undefined;
+    moduleId?: string | null | undefined;
+    youtubeUrl?: string | null | undefined;
 }, {
     title: string;
     videoUrl?: string | null | undefined;
     body?: string | undefined;
+    kind?: "text" | "video" | "quiz" | "assignment" | undefined;
     order?: number | undefined;
     minutes?: number | undefined;
     videoMb?: number | null | undefined;
+    moduleId?: string | null | undefined;
+    required?: boolean | undefined;
+    youtubeUrl?: string | null | undefined;
+    videoSummary?: string | undefined;
+    keyPoints?: string[] | undefined;
+}>;
+export declare const LEARN_LENGTHS: readonly ["short", "medium", "long"];
+/** Catalogue length filter in minutes: under 1 hour, 1 to 4 hours, over 4 hours. */
+export declare function learnLength(minutes: number): (typeof LEARN_LENGTHS)[number];
+export declare const learnCatalogueSchema: z.ZodObject<{
+    q: z.ZodOptional<z.ZodString>;
+    pillar: z.ZodOptional<z.ZodString>;
+    level: z.ZodOptional<z.ZodEnum<["beginner", "intermediate", "advanced"]>>;
+    price: z.ZodOptional<z.ZodEnum<["free", "paid"]>>;
+    length: z.ZodOptional<z.ZodEnum<["short", "medium", "long"]>>;
+}, "strip", z.ZodTypeAny, {
+    pillar?: string | undefined;
+    length?: "short" | "medium" | "long" | undefined;
+    level?: "beginner" | "intermediate" | "advanced" | undefined;
+    q?: string | undefined;
+    price?: "paid" | "free" | undefined;
+}, {
+    pillar?: string | undefined;
+    length?: "short" | "medium" | "long" | undefined;
+    level?: "beginner" | "intermediate" | "advanced" | undefined;
+    q?: string | undefined;
+    price?: "paid" | "free" | undefined;
+}>;
+export declare const videoProgressSchema: z.ZodObject<{
+    position: z.ZodNumber;
+    duration: z.ZodNumber;
+}, "strip", z.ZodTypeAny, {
+    position: number;
+    duration: number;
+}, {
+    position: number;
+    duration: number;
 }>;
 export declare const questionSchema: z.ZodEffects<z.ZodObject<{
     prompt: z.ZodString;

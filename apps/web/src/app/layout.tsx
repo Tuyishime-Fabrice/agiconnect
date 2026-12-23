@@ -1,6 +1,6 @@
 import { BRAND } from '@agi/shared';
 import type { Metadata, Viewport } from 'next';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import './globals.css';
 import { body, display } from './fonts';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
@@ -29,8 +29,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const me = await getMe();
   const pref = jar.get('agi_lowdata')?.value;
   const lowData = pref ? pref === '1' : !!me?.lowDataMode;
-  const unread = me ? ((await apiOrNull<{ unread: number }>('/me/notifications/unread'))?.unread ?? 0) : 0;
-  const memberShell = !!me && me.onboarded;
+  // AGI Learn (set by the middleware) has its own calm top bar, from app/learn/layout.tsx, and no scroll motion.
+  const learn = (await headers()).get('x-agi-space') === 'learn';
+  const unread = me && !learn ? ((await apiOrNull<{ unread: number }>('/me/notifications/unread'))?.unread ?? 0) : 0;
+  const memberShell = !!me && me.onboarded && !learn;
   return (
     <html lang="en" className={[display.variable, body.variable, lowData ? 'low-data' : ''].filter(Boolean).join(' ')}>
       <body className={memberShell ? 'has-rail pb-24 lg:pb-0 lg:pl-24' : undefined}>
@@ -41,15 +43,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {process.env.DEMO_MODE === 'true' && (
           <p className="border-b border-terracotta-200 bg-terracotta-100 px-4 py-2 text-center text-sm font-semibold text-forest-500">{t.common.demoBanner}</p>
         )}
-        <SiteHeader me={me} lowData={lowData} unread={unread} />
-        <main id="main" className="wrap min-h-[60vh] py-6 sm:py-8">
-          {children}
-        </main>
-        <SiteFooter signedIn={!!me} />
+        {learn ? (
+          children
+        ) : (
+          <>
+            <SiteHeader me={me} lowData={lowData} unread={unread} />
+            <main id="main" className="wrap min-h-[60vh] py-6 sm:py-8">
+              {children}
+            </main>
+            <SiteFooter signedIn={!!me} />
+          </>
+        )}
         {memberShell && <MemberNav />}
         <ServiceWorker />
-        {/* Scroll motion. Never in Lite mode: no animation code is downloaded there. */}
-        {!lowData && <Motion />}
+        {/* Scroll motion. Never in Lite mode, and never in AGI Learn: no animation code is downloaded there. */}
+        {!lowData && !learn && <Motion />}
       </body>
     </html>
   );

@@ -3,6 +3,7 @@ import { t } from '@/i18n';
 import { Badge, Card, PillarChips } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import type { CourseCard, Pillar } from '@/lib/types';
+import { learnUrl } from '@/lib/learn-urls';
 
 /** A thin progress bar with its value as text for screen readers. */
 export function ProgressBar({ percent, label }: { percent: number; label: string }) {
@@ -28,7 +29,7 @@ export function CourseItem({ c, pillars }: { c: CourseCard; pillars: Pillar[] })
         {p?.passedAt && <Badge tone="terracotta" icon="award">{l.passed}</Badge>}
       </div>
       <h3 className="text-lg font-bold leading-snug">
-        <Link href={`/courses/${c.slug}`} aria-label={l.openLabel(c.title)} className="text-forest-500 after:absolute after:inset-0 after:rounded-3xl after:content-['']">
+        <Link href={learnUrl(`/courses/${c.slug}`)} aria-label={l.openLabel(c.title)} className="text-forest-500 after:absolute after:inset-0 after:rounded-3xl after:content-['']">
           {c.title}
         </Link>
       </h3>

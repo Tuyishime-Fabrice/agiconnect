@@ -191,12 +191,26 @@ export const courseFields = (pillars: P): FieldSpec[] => [
   { name: 'pillarIds', label: f.pillars, type: 'multi', options: pillars.map((p) => ({ value: p.id, label: p.name })) },
   { name: 'summary', label: c.summary, type: 'textarea' },
   { name: 'description', label: c.description, type: 'textarea', hint: c.descriptionHint },
+  { name: 'outcomes', label: c.outcomes, type: 'lines', hint: c.outcomesHint },
+  { name: 'audience', label: c.audience, type: 'textarea' },
+  { name: 'certificateEnabled', label: c.certificateEnabled, type: 'checkbox' },
 ];
 
-export const lessonFields: FieldSpec[] = [
+export const moduleFields: FieldSpec[] = [
   { name: 'title', label: f.title, required: true },
   { name: 'order', label: c.order, type: 'number', hint: c.orderHint },
+];
+
+export const lessonFields = (modules: { id: string; title: string }[]): FieldSpec[] => [
+  { name: 'title', label: f.title, required: true },
+  { name: 'moduleId', label: c.module, type: 'select', options: modules.map((m) => ({ value: m.id, label: m.title })) },
+  { name: 'kind', label: c.kind, type: 'select', options: opts(c.kinds) },
+  { name: 'order', label: c.order, type: 'number', hint: c.orderHint },
   { name: 'minutes', label: c.minutes, type: 'number' },
+  { name: 'required', label: c.required, type: 'checkbox', hint: c.requiredHint },
+  { name: 'youtubeUrl', label: c.youtubeUrl, nullable: true, hint: c.youtubeUrlHint },
+  { name: 'videoSummary', label: c.videoSummary, type: 'textarea', hint: c.videoSummaryHint },
+  { name: 'keyPoints', label: c.keyPoints, type: 'lines', hint: c.keyPointsHint },
   { name: 'videoUrl', label: c.videoUrl, type: 'url', nullable: true, hint: c.videoUrlHint },
   { name: 'videoMb', label: c.videoMb, type: 'number', nullable: true },
   { name: 'body', label: c.body, type: 'textarea', hint: c.bodyHint },
