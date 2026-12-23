@@ -256,7 +256,7 @@ export type LessonView = {
 export type QuizView = {
   course: { id: string; slug: string; title: string; passMark: number };
   progress: CourseProgress;
-  questions: { id: string; prompt: string; options: string[]; correctIndex?: number; explanation?: string }[];
+  questions: { id: string; type: string; prompt: string; options: string[]; correctIndex?: number; acceptedAnswers?: string[]; explanation?: string }[];
 };
 
 // AGI Learn (LMS Phase 1)
@@ -303,16 +303,21 @@ export type LearnLesson = {
   };
 };
 
-export type LessonQuizQuestion = { id: string; prompt: string; options: string[] };
+export type LessonQuizQuestion = { id: string; type: string; prompt: string; options: string[] };
+/** A chosen option (counted from 0) or the text of a short answer. */
+export type QuizAnswer = number | string;
 export type LessonQuizResult = {
   attemptId: string;
-  score: number;
+  /** Empty while written answers wait for an instructor. */
+  score: number | null;
+  pending: boolean;
+  feedback: string;
   passed: boolean;
   passMark: number;
   autoSubmitted: boolean;
   attemptsLeft: number | null;
   revealed: boolean;
-  questions: (LessonQuizQuestion & { chosen: number | null; correct: boolean; correctIndex?: number; explanation?: string })[];
+  questions: (LessonQuizQuestion & { chosen: QuizAnswer | null; correct: boolean | null; correctIndex?: number | null; acceptedAnswers?: string[]; explanation?: string })[];
 };
 export type LessonQuiz = {
   questionCount: number;
@@ -322,9 +327,10 @@ export type LessonQuiz = {
   attemptsUsed: number;
   attemptsLeft: number | null;
   passed: boolean;
+  awaitingMarking: boolean;
   bestScore: number | null;
-  attempts: { number: number; score: number; passed: boolean; submittedAt: string; autoSubmitted: boolean }[];
-  open: { id: string; deadlineAt: string | null; answers: Record<string, number>; questions: LessonQuizQuestion[] } | null;
+  attempts: { number: number; score: number | null; pending: boolean; passed: boolean; submittedAt: string; autoSubmitted: boolean }[];
+  open: { id: string; deadlineAt: string | null; answers: Record<string, QuizAnswer>; questions: LessonQuizQuestion[] } | null;
   lastResult: LessonQuizResult | null;
 };
 export type AssignmentFileView = { id: string; name: string; bytes: number; contentType: string; url: string };
@@ -340,8 +346,12 @@ export type AssignmentVersion = {
   reviewedAt: string | null;
   feedback: string;
   grade: number | null;
+  rubricScores: number[];
 };
-export type LessonAssignment = {
+export type RubricCriterion = { title: string; description: string; points: number };
+/** How an assignment is marked: points, an optional rubric, the points needed to pass, and resubmission. */
+export type AssignmentMarking = { maxPoints: number; passPoints: number; rubric: RubricCriterion[]; allowResubmit: boolean };
+export type LessonAssignment = AssignmentMarking & {
   submissionTypes: ('file' | 'link' | 'text')[];
   dueAt: string | null;
   overdue: boolean;
@@ -350,10 +360,12 @@ export type LessonAssignment = {
   fileTypes: string[];
   status: 'not_started' | 'draft' | 'submitted' | 'needs_changes' | 'approved' | 'replaced';
   canEdit: boolean;
+  /** Why a new version cannot be sent now (resubmission off, the due date passed, or approved). */
+  blockedReason: string | null;
   draft: { text: string; link: string; files: AssignmentFileView[]; updatedAt: string } | null;
   versions: AssignmentVersion[];
 };
-export type StaffSubmission = AssignmentVersion & { learner: { id: string; name: string; email: string | null }; lesson: { id: string; title: string }; course: { id: string; title: string; slug: string } };
+export type StaffSubmission = AssignmentVersion & AssignmentMarking & { learner: { id: string; name: string; email: string | null }; lesson: { id: string; title: string }; course: { id: string; title: string; slug: string } };
 export type LearnDashboard = {
   continue: (LearnCard & { resumeLessonTitle: string | null; progress: LearnProgress }) | null;
   courses: (LearnCard & { resumeLessonTitle: string | null; progress: LearnProgress; lastActiveAt: string })[];

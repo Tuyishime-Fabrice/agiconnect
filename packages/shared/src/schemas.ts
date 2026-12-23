@@ -439,6 +439,22 @@ export const moduleSchema = z.object({
 });
 
 
+export const RUBRIC_MAX_CRITERIA = 6;
+/** One rubric criterion: what is assessed and the most points it can earn. */
+export const rubricCriterionSchema = z.object({
+  title: shortText(120).min(2),
+  description: shortText(500).default(''),
+  points: z.number().int().min(1).max(100),
+});
+export type RubricCriterion = z.infer<typeof rubricCriterionSchema>;
+
+/** The most points an assignment can earn: the rubric's total when it has one, else its maximum, else 100. */
+export function assignmentMaxPoints(l: { maxPoints?: number | null; rubric?: unknown }): number {
+  const rubric = Array.isArray(l.rubric) ? (l.rubric as { points?: number }[]) : [];
+  if (rubric.length) return rubric.reduce((sum, c) => sum + (Number(c.points) || 0), 0);
+  return l.maxPoints ?? 100;
+}
+
 export const lessonSchema = z.object({
   title: shortText(200).min(2),
   order: z.number().int().min(0).max(999).default(0),
@@ -467,6 +483,10 @@ export const lessonSchema = z.object({
   // Assignment lessons (Phase 2).
   submissionTypes: z.array(z.enum(['file', 'link', 'text'])).max(3).default([]),
   dueAt: z.string().datetime({ offset: true }).optional().nullable().or(z.literal('')),
+  /** Assignment marking: maximum points (empty: 100), an optional rubric that then sets the maximum, and resubmission. */
+  maxPoints: z.number().int().min(1).max(1000).optional().nullable(),
+  rubric: z.array(rubricCriterionSchema).max(RUBRIC_MAX_CRITERIA).default([]),
+  allowResubmit: z.boolean().default(true),
 });
 
 export const SUBMISSION_TYPES = ['file', 'link', 'text'] as const;
@@ -490,6 +510,8 @@ export const ASSIGNMENT_FILE_TYPES: Record<string, { mime: string; label: string
 export const ASSIGNMENT_MAX_BYTES = 20 * 1024 * 1024;
 export const ASSIGNMENT_MAX_FILES = 5;
 export const ASSIGNMENT_TEXT_MAX = 20_000;
+/** The longest written answer to a short-answer question. */
+export const SHORT_ANSWER_MAX = 1000;
 
 /** The extension of a file name, lower case, or empty. */
 export function fileExtension(name: string): string {
@@ -497,9 +519,12 @@ export function fileExtension(name: string): string {
   return m ? m[1].toLowerCase() : '';
 }
 
-/** Answers saved so far in a quiz lesson: question ID to the chosen option (counted from 0). */
+/** One answer: the chosen option (counted from 0), or the text of a short answer. */
+export const quizAnswerSchema = z.union([z.number().int().min(0).max(5), z.string().max(SHORT_ANSWER_MAX, { message: `Keep each written answer under ${SHORT_ANSWER_MAX} characters.` })]);
+
+/** Answers saved so far in a quiz lesson: question ID to the answer. */
 export const lessonQuizAnswersSchema = z.object({
-  answers: z.record(uuid, z.number().int().min(0).max(5)).refine((a) => Object.keys(a).length <= 100, 'Too many answers.'),
+  answers: z.record(uuid, quizAnswerSchema).refine((a) => Object.keys(a).length <= 100, 'Too many answers.'),
 });
 
 /** A written answer and a link, autosaved while the learner works. */
@@ -520,12 +545,16 @@ export const uploadFinishSchema = z.object({
   size: z.number().int().min(1).max(ASSIGNMENT_MAX_BYTES),
 });
 
-/** Staff review of a submitted version. Asking for changes needs a note the learner can act on. */
+/**
+ * Staff review of a submitted version. Asking for changes needs a note the learner can act on. The grade is in points
+ * (out of the assignment's maximum); with a rubric, the points for each criterion are sent and the grade is their sum.
+ */
 export const submissionReviewSchema = z
   .object({
     status: z.enum(['needs_changes', 'approved']),
     feedback: shortText(5000).default(''),
-    grade: z.number().int().min(0).max(100).optional().nullable(),
+    grade: z.number().int().min(0).max(1000).optional().nullable(),
+    rubricScores: z.array(z.number().int().min(0).max(100)).max(RUBRIC_MAX_CRITERIA).optional(),
   })
   .refine((r) => r.status === 'approved' || r.feedback.length >= 5, { path: ['feedback'], message: 'Say what needs to change, so the learner can fix it.' });
 
@@ -560,17 +589,42 @@ export const videoProgressSchema = z.object({
   duration: z.number().min(1).max(86_400),
 });
 
+/** choice: multiple choice; true_false: two fixed answers; short: a written answer. */
+export const QUESTION_TYPES = ['choice', 'true_false', 'short'] as const;
+export type QuestionType = (typeof QUESTION_TYPES)[number];
+
 export const questionSchema = z
   .object({
+    type: z.enum(QUESTION_TYPES).default('choice'),
     prompt: shortText(500).min(5),
     order: z.number().int().min(0).max(999).default(0),
-    options: z.array(shortText(300).min(1)).min(2).max(6),
-    /** Counted from 1, as staff see the answers listed. */
-    correctAnswer: z.number().int().min(1).max(6),
+    /** Multiple choice only; true or false questions always offer True and False. */
+    options: z.array(shortText(300).min(1)).max(6).default([]),
+    /** Counted from 1, as staff see the answers listed (true or false: 1 is True, 2 is False). */
+    correctAnswer: z.number().int().min(1).max(6).default(1),
+    /** Short answers: answers marked right automatically (case and extra spaces ignored). Empty: an instructor marks it. */
+    acceptedAnswers: z.array(shortText(200).min(1)).max(10).default([]),
     explanation: shortText(1000).default(''),
     /** The quiz lesson the question belongs to; empty for the course's final quiz. */
     lessonId: uuid.optional().nullable().or(z.literal('')),
   })
-  .refine((q) => q.correctAnswer <= q.options.length, { path: ['correctAnswer'], message: 'The right answer must be one of the answers listed (1 for the first line, 2 for the second, and so on).' });
+  .superRefine((q, ctx) => {
+    if (q.type === 'choice') {
+      if (q.options.length < 2) ctx.addIssue({ code: 'custom', path: ['options'], message: 'Give at least two answers to choose from.' });
+      else if (q.correctAnswer > q.options.length) ctx.addIssue({ code: 'custom', path: ['correctAnswer'], message: 'The right answer must be one of the answers listed (1 for the first line, 2 for the second, and so on).' });
+    }
+    if (q.type === 'true_false' && q.correctAnswer > 2) ctx.addIssue({ code: 'custom', path: ['correctAnswer'], message: 'Choose True or False as the right answer.' });
+    // The final quiz is always marked straight away, so its short answers need at least one accepted answer.
+    if (q.type === 'short' && !q.lessonId && !q.acceptedAnswers.length) {
+      ctx.addIssue({ code: 'custom', path: ['acceptedAnswers'], message: 'The final quiz is marked straight away, so add at least one accepted answer.' });
+    }
+  });
 
-export const quizAnswersSchema = z.object({ answers: z.array(z.number().int().min(0).max(5)).min(1).max(100) });
+/** The final quiz: one answer per question, in order (an option counted from 0, or the text of a short answer). */
+export const quizAnswersSchema = z.object({ answers: z.array(quizAnswerSchema).min(1).max(100) });
+
+/** Instructor marks for the short answers of a quiz attempt that wait for marking (true is right), with optional feedback. */
+export const quizMarkingSchema = z.object({
+  marks: z.record(uuid, z.boolean()).refine((m) => Object.keys(m).length <= 100, 'Too many marks.'),
+  feedback: shortText(5000).default(''),
+});

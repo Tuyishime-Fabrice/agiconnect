@@ -164,7 +164,7 @@ describe('AGI Learn Phase 3: instructors, builder, gradebook, reports and certif
     const csv = await teacher.get(`/admin/courses/${r.c.id}/gradebook.csv`);
     expect(csv.headers['content-type']).toContain('text/csv');
     expect(csv.text).toContain('Ada Learner');
-    expect(csv.text).toContain('Approved (85)');
+    expect(csv.text).toContain('Approved (85/100)');
     expect(csv.text).not.toContain(learner.email);
     expect(await prisma.auditLog.findFirst({ where: { action: 'export', entity: 'course_gradebook', entityId: r.c.id } })).not.toBeNull();
     // Staff with member access see emails.

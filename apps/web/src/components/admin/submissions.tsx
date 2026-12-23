@@ -15,10 +15,19 @@ const s = { ...learnAdmin, cols: t.learn.admin.cols };
 function Review({ sub, onDone }: { sub: StaffSubmission; onDone: () => Promise<unknown> }) {
   const [feedback, setFeedback] = useState('');
   const [grade, setGrade] = useState('');
+  const [scores, setScores] = useState<string[]>(() => sub.rubric.map(() => ''));
   const { busy, error, fields, run } = useSubmit();
+  const rubric = sub.rubric.length > 0;
+  const total = scores.reduce((n, x) => n + (Number(x) || 0), 0);
   const send = (status: 'approved' | 'needs_changes') =>
     run(async () => {
-      await call('PUT', `/admin/learn/submissions/${sub.id}/review`, { status, feedback, grade: grade === '' ? null : Number(grade) });
+      // With a rubric, points are sent per criterion (all or none); the API adds them up.
+      const scored = rubric && scores.some((x) => x !== '');
+      await call('PUT', `/admin/learn/submissions/${sub.id}/review`, {
+        status,
+        feedback,
+        ...(rubric ? (scored ? { rubricScores: scores.map((x) => Number(x) || 0) } : {}) : { grade: grade === '' ? null : Number(grade) }),
+      });
       await onDone();
     });
   return (
@@ -66,10 +75,36 @@ function Review({ sub, onDone }: { sub: StaffSubmission; onDone: () => Promise<u
           </ul>
         </div>
       )}
-      <div className="mt-5 grid gap-3 border-t border-forest-100/70 pt-4 md:grid-cols-[1fr_12rem]">
+      {rubric && (
+        <fieldset className="mt-5 min-w-0 border-t border-forest-100/70 pt-4">
+          <legend className="float-left w-full font-semibold">{s.reviewRubric}</legend>
+          <p className="clear-left mb-2 text-sm text-sage-700">{s.reviewRubricHint}</p>
+          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            {sub.rubric.map((c, i) => (
+              <Input
+                key={i}
+                label={s.reviewCriterion(c.title, c.points)}
+                hint={c.description || undefined}
+                name={`rubric-${i}`}
+                type="number"
+                min={0}
+                max={c.points}
+                inputMode="numeric"
+                value={scores[i]}
+                onChange={(e) => setScores((x) => x.map((v, j) => (j === i ? e.target.value : v)))}
+              />
+            ))}
+          </div>
+          <p className="text-sm font-bold" aria-live="polite">
+            {s.reviewTotal(total, sub.maxPoints)}
+          </p>
+        </fieldset>
+      )}
+      <div className={`mt-5 grid gap-3 border-t border-forest-100/70 pt-4 ${rubric ? '' : 'md:grid-cols-[1fr_12rem]'}`}>
         <TextArea label={s.reviewFeedback} hint={s.reviewFeedbackHint} name="feedback" rows={4} value={feedback} onChange={(e) => setFeedback(e.target.value)} error={fields.feedback} />
-        <Input label={s.reviewGrade} name="grade" type="number" min={0} max={100} inputMode="numeric" value={grade} onChange={(e) => setGrade(e.target.value)} error={fields.grade} />
+        {!rubric && <Input label={s.reviewGrade(sub.maxPoints)} name="grade" type="number" min={0} max={sub.maxPoints} inputMode="numeric" value={grade} onChange={(e) => setGrade(e.target.value)} error={fields.grade} />}
       </div>
+      <p className="mt-2 text-sm text-sage-700">{s.reviewPass(sub.passPoints, sub.maxPoints)}</p>
       {error && (
         <div className="mt-2">
           <Alert tone="error">{error === '__offline' ? t.common.errorOffline : error}</Alert>
@@ -91,9 +126,10 @@ function Review({ sub, onDone }: { sub: StaffSubmission; onDone: () => Promise<u
  * Assignments to review: for one course, or (without courseId) the grading queue across every course one manages.
  * The API keeps instructors to their own courses and leaves out learners' emails for them.
  */
-export function Submissions({ courseId, title, intro }: { courseId?: string; title?: string; intro?: string }) {
+export function Submissions({ courseId, filterCourseId, title, intro }: { courseId?: string; filterCourseId?: string; title?: string; intro?: string }) {
   const [filter, setFilter] = useState('submitted');
-  const q = new URLSearchParams({ ...(courseId ? { courseId } : {}), ...(filter === 'all' ? {} : { status: filter }) });
+  const scope = courseId ?? filterCourseId;
+  const q = new URLSearchParams({ ...(scope ? { courseId: scope } : {}), ...(filter === 'all' ? {} : { status: filter }) });
   const { data, error, reload } = useApi<StaffSubmission[]>(`/admin/learn/submissions?${q}`);
   const [open, setOpen] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -142,7 +178,7 @@ export function Submissions({ courseId, title, intro }: { courseId?: string; tit
                     {s.review}
                   </button>
                 ) : r.grade != null ? (
-                  `${r.grade}/100`
+                  s.points(r.grade, r.maxPoints)
                 ) : (
                   ''
                 ),

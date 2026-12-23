@@ -48,3 +48,7 @@ export declare function nextQuietHoursEnd(at: Date): Date;
  * Returns null for anything else, so only the ID is ever stored.
  */
 export declare function youtubeId(input: string | null | undefined): string | null;
+/** A short answer as compared for marking: trimmed, lower case, single spaces, without a full stop at the end. */
+export declare function normalizeShortAnswer(v: string): string;
+/** True when a written answer matches one of the accepted answers (case, extra spaces and a final full stop ignored). */
+export declare function shortAnswerMatches(answer: unknown, accepted: string[]): boolean;

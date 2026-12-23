@@ -98,6 +98,8 @@ export const learn = {
     tryAgain: 'Try again',
     backToCourse: 'Back to the course',
     locked: 'Finish every lesson to open the quiz.',
+    shortLabel: (i: number) => `Your answer to question ${i}`,
+    accepted: (list: string) => `Accepted: ${list}`,
   },
   dashboard: {
     title: 'Your courses',

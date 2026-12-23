@@ -83,10 +83,12 @@ export class AdminService {
       can('members.manage') ? this.prisma.memberProfile.count({ where: { mentorStatus: 'applied' } }) : null,
     ]);
     // AGI Learn: assignments waiting for review, in every course for library staff, in their own courses for instructors.
+    // Assignments waiting for review and quiz attempts whose written answers wait for marking.
+    const taught = { lesson: { course: { instructors: { some: { userId: auth.userId } } } } };
     const toGrade = can('library.manage')
-      ? await this.prisma.assignmentSubmission.count({ where: { status: 'submitted' } })
+      ? (await this.prisma.assignmentSubmission.count({ where: { status: 'submitted' } })) + (await this.prisma.quizAttempt.count({ where: { needsMarking: true } }))
       : can('courses.teach')
-        ? await this.prisma.assignmentSubmission.count({ where: { status: 'submitted', lesson: { course: { instructors: { some: { userId: auth.userId } } } } } })
+        ? (await this.prisma.assignmentSubmission.count({ where: { status: 'submitted', ...taught } })) + (await this.prisma.quizAttempt.count({ where: { needsMarking: true, ...taught } }))
         : null;
     return {
       tasks: [

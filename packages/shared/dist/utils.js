@@ -14,6 +14,8 @@ exports.kigaliMonthKey = kigaliMonthKey;
 exports.isQuietHours = isQuietHours;
 exports.nextQuietHoursEnd = nextQuietHoursEnd;
 exports.youtubeId = youtubeId;
+exports.normalizeShortAnswer = normalizeShortAnswer;
+exports.shortAnswerMatches = shortAnswerMatches;
 /** Whole RWF with comma grouping, for example "RWF 15,000". Never decimals (build prompt 3.4). */
 function formatRwf(amount) {
     const n = Math.round(amount);
@@ -222,5 +224,16 @@ function youtubeId(input) {
         }
     }
     return id && YOUTUBE_ID.test(id) ? id : null;
+}
+/** A short answer as compared for marking: trimmed, lower case, single spaces, without a full stop at the end. */
+function normalizeShortAnswer(v) {
+    return v.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!]+$/, '').trim();
+}
+/** True when a written answer matches one of the accepted answers (case, extra spaces and a final full stop ignored). */
+function shortAnswerMatches(answer, accepted) {
+    if (typeof answer !== 'string' || !answer.trim())
+        return false;
+    const a = normalizeShortAnswer(answer);
+    return accepted.some((x) => normalizeShortAnswer(x) === a);
 }
 //# sourceMappingURL=utils.js.map

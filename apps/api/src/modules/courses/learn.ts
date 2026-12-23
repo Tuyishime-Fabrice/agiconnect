@@ -198,7 +198,7 @@ export class LearnService {
               file: l.videoUrl ? { url: l.videoUrl, mb: l.videoMb } : null,
               notes: l.notesKey ? { url: await this.storage.signedUrl(l.notesKey, 600, true), bytes: l.notesBytes ?? 0 } : null,
               quiz: l.kind === 'quiz' ? await this.work.quizState(c, l, auth.userId) : null,
-              assignment: l.kind === 'assignment' ? await this.work.assignmentState(l, auth.userId) : null,
+              assignment: l.kind === 'assignment' ? await this.work.assignmentState(l, auth.userId, c.passMark) : null,
             }),
       },
     };

@@ -21,9 +21,13 @@ export type BLesson = {
   timeLimitMinutes: number | null;
   submissionTypes: string[];
   dueAt: string | null;
+  maxPoints: number | null;
+  rubric: BRubric[];
+  allowResubmit: boolean;
 };
+export type BRubric = { title: string; description: string; points: number };
 export type BModule = { id: string; order: number; title: string };
-export type BQuestion = { id: string; order: number; prompt: string; options: string[]; correctAnswer: number; explanation: string; lessonId: string | null };
+export type BQuestion = { id: string; order: number; type: string; prompt: string; options: string[]; correctAnswer: number; acceptedAnswers: string[]; explanation: string; lessonId: string | null };
 export type BCourse = {
   id: string;
   slug: string;
@@ -77,6 +81,9 @@ export function lessonBody(l: BLesson, patch: Partial<BLesson> = {}) {
     timeLimitMinutes: x.timeLimitMinutes,
     submissionTypes: x.submissionTypes,
     dueAt: x.dueAt || null,
+    maxPoints: x.maxPoints,
+    rubric: x.rubric,
+    allowResubmit: x.allowResubmit,
   };
 }
 

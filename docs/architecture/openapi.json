@@ -5839,6 +5839,52 @@
         ]
       }
     },
+    "/api/admin/learn/quiz-marking": {
+      "get": {
+        "operationId": "LearnWorkController_markingQueue",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnWork"
+        ]
+      }
+    },
+    "/api/admin/learn/quiz-attempts/{id}/marks": {
+      "put": {
+        "operationId": "LearnWorkController_mark",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnWork"
+        ]
+      }
+    },
     "/api/admin/learn/submissions/{id}/review": {
       "put": {
         "operationId": "LearnWorkController_review",

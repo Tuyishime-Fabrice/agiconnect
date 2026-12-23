@@ -8,13 +8,16 @@ import { Icon } from '@/components/icons';
 import { call, useSubmit } from '@/lib/client-api';
 import type { QuizView } from '@/lib/types';
 
-type Result = { score: number; passed: boolean; passMark: number; results: { id: string; correct: boolean; correctIndex?: number; explanation?: string }[]; certificateCode: string | null };
+type Result = { score: number; passed: boolean; passMark: number; results: { id: string; correct: boolean; correctIndex?: number; acceptedAnswers?: string[]; explanation?: string }[]; certificateCode: string | null };
 
-/** One question per fieldset with radio answers. After sending: score, right or wrong per question, and the right answers once passed. */
+/**
+ * One question per fieldset: radio answers (multiple choice, true or false) or a short written answer. After sending: score,
+ * right or wrong per question, and the right answers once passed.
+ */
 export function QuizForm({ quiz, courseHref, certificatesHref, verifyBase }: { quiz: QuizView; courseHref: string; certificatesHref: string; verifyBase: string }) {
   const q = t.learn.quiz;
   const router = useRouter();
-  const [answers, setAnswers] = useState<(number | null)[]>(() => quiz.questions.map(() => null));
+  const [answers, setAnswers] = useState<(number | string | null)[]>(() => quiz.questions.map(() => null));
   const [result, setResult] = useState<Result | null>(null);
   const [missing, setMissing] = useState(false);
   const { busy, error, run } = useSubmit();
@@ -26,7 +29,7 @@ export function QuizForm({ quiz, courseHref, certificatesHref, verifyBase }: { q
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        if (answers.some((a) => a == null)) {
+        if (answers.some((a) => a == null || (typeof a === 'string' && !a.trim()))) {
           setMissing(true);
           return;
         }
@@ -85,6 +88,22 @@ export function QuizForm({ quiz, courseHref, certificatesHref, verifyBase }: { q
                   {q.question(i + 1, n)}
                 </p>
                 <p className="mt-2 text-lg font-bold text-forest-900">{x.prompt}</p>
+                {x.type === 'short' ? (
+                  <div className="mt-4">
+                    <label htmlFor={`q-${x.id}-t`} className="sr-only">
+                      {q.shortLabel(i + 1)}
+                    </label>
+                    <input
+                      id={`q-${x.id}-t`}
+                      maxLength={1000}
+                      autoComplete="off"
+                      value={typeof answers[i] === 'string' ? (answers[i] as string) : ''}
+                      onChange={(e) => setAnswers((a) => a.map((v, k) => (k === i ? e.target.value : v)))}
+                      className="min-h-12 w-full rounded-2xl border border-forest-200 px-4 text-base"
+                    />
+                    {(r?.acceptedAnswers ?? x.acceptedAnswers)?.length ? <p className="mt-2 text-sm text-sage-700">{q.accepted((r?.acceptedAnswers ?? x.acceptedAnswers)!.join(', '))}</p> : null}
+                  </div>
+                ) : (
                 <div className="mt-4 grid gap-2">
                   {x.options.map((o, j) => {
                     const id = `q-${x.id}-${j}`;
@@ -113,6 +132,7 @@ export function QuizForm({ quiz, courseHref, certificatesHref, verifyBase }: { q
                     );
                   })}
                 </div>
+                )}
                 {r && (
                   <p className={`mt-4 flex items-center gap-2 text-sm font-bold ${r.correct ? 'text-green-700' : 'text-terracotta-700'}`}>
                     <Icon name={r.correct ? 'check' : 'x'} size={18} />

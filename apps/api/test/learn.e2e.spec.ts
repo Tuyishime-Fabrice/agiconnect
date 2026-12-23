@@ -32,7 +32,8 @@ describe('AGI Learn Phase 1: catalogue, course page, player, video progress and 
     expect(a.slug).toBe(DEMO_COURSE_SLUG);
     expect(b).toMatchObject({ id: a.id, created: false });
     const anon = await new Client(app).init();
-    const list = (await anon.get('/learn/courses')).body as { slug: string; isDemo: boolean; isFree: boolean; access: string; moduleCount: number }[];
+    // Searched for, so the check holds however many courses earlier runs left in the test database (the list shows 100).
+    const list = (await anon.get(`/learn/courses?q=${encodeURIComponent('Getting around AGI Learn')}`)).body as { slug: string; isDemo: boolean; isFree: boolean; access: string; moduleCount: number }[];
     expect(list.find((c) => c.slug === DEMO_COURSE_SLUG)).toMatchObject({ isDemo: true, isFree: true, access: 'sign_in', moduleCount: 3 });
     // Only the YouTube ID is stored, never a link.
     const video = await prisma.courseLesson.findFirst({ where: { course: { slug: DEMO_COURSE_SLUG }, kind: 'video' } });

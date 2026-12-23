@@ -1375,6 +1375,11 @@ model CourseLesson {
   /// Assignment lessons: what a learner may send (file, link, text) and an optional due date.
   submissionTypes  String[]               @default([])
   dueAt            DateTime?
+  /// Assignment marking: maximum points (empty: 100), an optional rubric ([{ title, description, points }], which then
+  /// sets the maximum) and whether learners may send a new version before it is reviewed. The pass mark is passMark.
+  maxPoints        Int?
+  rubric           Json                   @default("[]")
+  allowResubmit    Boolean                @default(true)
   createdAt        DateTime               @default(now())
   updatedAt        DateTime               @updatedAt
   course           Course                 @relation(fields: [courseId], references: [id], onDelete: Cascade)
@@ -1435,19 +1440,23 @@ model CourseInstructor {
 }
 
 model CourseQuestion {
-  id           String        @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
-  courseId     String        @db.Uuid
+  id              String        @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  courseId        String        @db.Uuid
   /// The quiz lesson this question belongs to; empty for the course's final quiz.
-  lessonId     String?       @db.Uuid
-  order        Int           @default(0)
-  prompt       String
-  options      String[]
-  correctIndex Int
-  explanation  String        @default("")
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  course       Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  lesson       CourseLesson? @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  lessonId        String?       @db.Uuid
+  order           Int           @default(0)
+  prompt          String
+  /// choice (multiple choice), true_false or short (a written answer).
+  type            String        @default("choice")
+  options         String[]
+  correctIndex    Int
+  /// Short answers: accepted answers, matched ignoring case and extra spaces. Empty: an instructor marks it (lesson quizzes only).
+  acceptedAnswers String[]      @default([])
+  explanation     String        @default("")
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  course          Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson          CourseLesson? @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@index([lessonId, order])
   @@index([courseId, order])
@@ -1479,6 +1488,8 @@ model CourseAttempt {
   courseId  String   @db.Uuid
   userId    String   @db.Uuid
   answers   Int[]
+  /// Written answers to short-answer questions, by question ID.
+  written   Json     @default("{}")
   score     Int
   passed    Boolean
   createdAt DateTime @default(now())
@@ -1501,36 +1512,46 @@ model QuizAttempt {
   submittedAt   DateTime?
   /// True when time ran out and the server marked the saved answers.
   autoSubmitted Boolean      @default(false)
+  /// Short answers with no accepted answers wait for an instructor; score and passed stay empty until then.
+  needsMarking  Boolean      @default(false)
+  /// The instructor's marks for those answers, by question ID (true is right).
+  marks         Json         @default("{}")
+  markedAt      DateTime?
+  markedBy      String?      @db.Uuid
+  feedback      String       @default("")
   score         Int?
   passed        Boolean?
   lesson        CourseLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([lessonId, userId])
+  @@index([needsMarking])
   @@map("quiz_attempt")
 }
 
 /// One version of an assignment. A learner has at most one draft; each submit freezes a version and later changes start a new one.
 model AssignmentSubmission {
-  id          String           @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
-  lessonId    String           @db.Uuid
-  userId      String           @db.Uuid
-  version     Int
+  id           String           @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  lessonId     String           @db.Uuid
+  userId       String           @db.Uuid
+  version      Int
   /// draft, submitted, needs_changes, approved
-  status      String           @default("draft")
-  text        String           @default("")
-  link        String?
-  submittedAt DateTime?
-  reviewedAt  DateTime?
-  reviewedBy  String?          @db.Uuid
-  feedback    String           @default("")
-  /// Optional mark out of 100 given at review.
-  grade       Int?
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
-  lesson      CourseLesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  files       AssignmentFile[]
+  status       String           @default("draft")
+  text         String           @default("")
+  link         String?
+  submittedAt  DateTime?
+  reviewedAt   DateTime?
+  reviewedBy   String?          @db.Uuid
+  feedback     String           @default("")
+  /// Optional mark given at review, in points out of the lesson's maximum (100 when it has none).
+  grade        Int?
+  /// With a rubric: the points given for each criterion, in the rubric's order.
+  rubricScores Int[]            @default([])
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  lesson       CourseLesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files        AssignmentFile[]
 
   @@unique([lessonId, userId, version])
   @@index([status, submittedAt])

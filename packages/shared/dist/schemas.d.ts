@@ -1142,6 +1142,27 @@ export declare const moduleSchema: z.ZodObject<{
     title: string;
     order?: number | undefined;
 }>;
+export declare const RUBRIC_MAX_CRITERIA = 6;
+/** One rubric criterion: what is assessed and the most points it can earn. */
+export declare const rubricCriterionSchema: z.ZodObject<{
+    title: z.ZodString;
+    description: z.ZodDefault<z.ZodString>;
+    points: z.ZodNumber;
+}, "strip", z.ZodTypeAny, {
+    title: string;
+    description: string;
+    points: number;
+}, {
+    title: string;
+    points: number;
+    description?: string | undefined;
+}>;
+export type RubricCriterion = z.infer<typeof rubricCriterionSchema>;
+/** The most points an assignment can earn: the rubric's total when it has one, else its maximum, else 100. */
+export declare function assignmentMaxPoints(l: {
+    maxPoints?: number | null;
+    rubric?: unknown;
+}): number;
 export declare const lessonSchema: z.ZodObject<{
     title: z.ZodString;
     order: z.ZodDefault<z.ZodNumber>;
@@ -1161,6 +1182,22 @@ export declare const lessonSchema: z.ZodObject<{
     timeLimitMinutes: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
     submissionTypes: z.ZodDefault<z.ZodArray<z.ZodEnum<["file", "link", "text"]>, "many">>;
     dueAt: z.ZodUnion<[z.ZodNullable<z.ZodOptional<z.ZodString>>, z.ZodLiteral<"">]>;
+    /** Assignment marking: maximum points (empty: 100), an optional rubric that then sets the maximum, and resubmission. */
+    maxPoints: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    rubric: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        title: z.ZodString;
+        description: z.ZodDefault<z.ZodString>;
+        points: z.ZodNumber;
+    }, "strip", z.ZodTypeAny, {
+        title: string;
+        description: string;
+        points: number;
+    }, {
+        title: string;
+        points: number;
+        description?: string | undefined;
+    }>, "many">>;
+    allowResubmit: z.ZodDefault<z.ZodBoolean>;
 }, "strip", z.ZodTypeAny, {
     title: string;
     body: string;
@@ -1171,6 +1208,12 @@ export declare const lessonSchema: z.ZodObject<{
     videoSummary: string;
     keyPoints: string[];
     submissionTypes: ("text" | "file" | "link")[];
+    rubric: {
+        title: string;
+        description: string;
+        points: number;
+    }[];
+    allowResubmit: boolean;
     videoUrl?: string | null | undefined;
     passMark?: number | null | undefined;
     videoMb?: number | null | undefined;
@@ -1179,6 +1222,7 @@ export declare const lessonSchema: z.ZodObject<{
     maxAttempts?: number | null | undefined;
     timeLimitMinutes?: number | null | undefined;
     dueAt?: string | null | undefined;
+    maxPoints?: number | null | undefined;
 }, {
     title: string;
     videoUrl?: string | null | undefined;
@@ -1197,6 +1241,13 @@ export declare const lessonSchema: z.ZodObject<{
     timeLimitMinutes?: number | null | undefined;
     submissionTypes?: ("text" | "file" | "link")[] | undefined;
     dueAt?: string | null | undefined;
+    maxPoints?: number | null | undefined;
+    rubric?: {
+        title: string;
+        points: number;
+        description?: string | undefined;
+    }[] | undefined;
+    allowResubmit?: boolean | undefined;
 }>;
 export declare const SUBMISSION_TYPES: readonly ["file", "link", "text"];
 export type SubmissionType = (typeof SUBMISSION_TYPES)[number];
@@ -1211,15 +1262,19 @@ export declare const ASSIGNMENT_FILE_TYPES: Record<string, {
 export declare const ASSIGNMENT_MAX_BYTES: number;
 export declare const ASSIGNMENT_MAX_FILES = 5;
 export declare const ASSIGNMENT_TEXT_MAX = 20000;
+/** The longest written answer to a short-answer question. */
+export declare const SHORT_ANSWER_MAX = 1000;
 /** The extension of a file name, lower case, or empty. */
 export declare function fileExtension(name: string): string;
-/** Answers saved so far in a quiz lesson: question ID to the chosen option (counted from 0). */
+/** One answer: the chosen option (counted from 0), or the text of a short answer. */
+export declare const quizAnswerSchema: z.ZodUnion<[z.ZodNumber, z.ZodString]>;
+/** Answers saved so far in a quiz lesson: question ID to the answer. */
 export declare const lessonQuizAnswersSchema: z.ZodObject<{
-    answers: z.ZodEffects<z.ZodRecord<z.ZodString, z.ZodNumber>, Record<string, number>, Record<string, number>>;
+    answers: z.ZodEffects<z.ZodRecord<z.ZodString, z.ZodUnion<[z.ZodNumber, z.ZodString]>>, Record<string, string | number>, Record<string, string | number>>;
 }, "strip", z.ZodTypeAny, {
-    answers: Record<string, number>;
+    answers: Record<string, string | number>;
 }, {
-    answers: Record<string, number>;
+    answers: Record<string, string | number>;
 }>;
 /** A written answer and a link, autosaved while the learner works. */
 export declare const assignmentDraftSchema: z.ZodObject<{
@@ -1258,27 +1313,35 @@ export declare const uploadFinishSchema: z.ZodObject<{
     name: string;
     size: number;
 }>;
-/** Staff review of a submitted version. Asking for changes needs a note the learner can act on. */
+/**
+ * Staff review of a submitted version. Asking for changes needs a note the learner can act on. The grade is in points
+ * (out of the assignment's maximum); with a rubric, the points for each criterion are sent and the grade is their sum.
+ */
 export declare const submissionReviewSchema: z.ZodEffects<z.ZodObject<{
     status: z.ZodEnum<["needs_changes", "approved"]>;
     feedback: z.ZodDefault<z.ZodString>;
     grade: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    rubricScores: z.ZodOptional<z.ZodArray<z.ZodNumber, "many">>;
 }, "strip", z.ZodTypeAny, {
     status: "needs_changes" | "approved";
     feedback: string;
     grade?: number | null | undefined;
+    rubricScores?: number[] | undefined;
 }, {
     status: "needs_changes" | "approved";
     feedback?: string | undefined;
     grade?: number | null | undefined;
+    rubricScores?: number[] | undefined;
 }>, {
     status: "needs_changes" | "approved";
     feedback: string;
     grade?: number | null | undefined;
+    rubricScores?: number[] | undefined;
 }, {
     status: "needs_changes" | "approved";
     feedback?: string | undefined;
     grade?: number | null | undefined;
+    rubricScores?: number[] | undefined;
 }>;
 /** Course builder: the whole outline in its new order (modules, then each lesson with the module it now sits in). */
 export declare const outlineOrderSchema: z.ZodObject<{
@@ -1360,48 +1423,75 @@ export declare const videoProgressSchema: z.ZodObject<{
     position: number;
     duration: number;
 }>;
+/** choice: multiple choice; true_false: two fixed answers; short: a written answer. */
+export declare const QUESTION_TYPES: readonly ["choice", "true_false", "short"];
+export type QuestionType = (typeof QUESTION_TYPES)[number];
 export declare const questionSchema: z.ZodEffects<z.ZodObject<{
+    type: z.ZodDefault<z.ZodEnum<["choice", "true_false", "short"]>>;
     prompt: z.ZodString;
     order: z.ZodDefault<z.ZodNumber>;
-    options: z.ZodArray<z.ZodString, "many">;
-    /** Counted from 1, as staff see the answers listed. */
-    correctAnswer: z.ZodNumber;
+    /** Multiple choice only; true or false questions always offer True and False. */
+    options: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    /** Counted from 1, as staff see the answers listed (true or false: 1 is True, 2 is False). */
+    correctAnswer: z.ZodDefault<z.ZodNumber>;
+    /** Short answers: answers marked right automatically (case and extra spaces ignored). Empty: an instructor marks it. */
+    acceptedAnswers: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
     explanation: z.ZodDefault<z.ZodString>;
     /** The quiz lesson the question belongs to; empty for the course's final quiz. */
     lessonId: z.ZodUnion<[z.ZodNullable<z.ZodOptional<z.ZodString>>, z.ZodLiteral<"">]>;
 }, "strip", z.ZodTypeAny, {
     options: string[];
+    type: "short" | "choice" | "true_false";
     order: number;
     prompt: string;
     correctAnswer: number;
+    acceptedAnswers: string[];
     explanation: string;
     lessonId?: string | null | undefined;
 }, {
-    options: string[];
     prompt: string;
-    correctAnswer: number;
+    options?: string[] | undefined;
+    type?: "short" | "choice" | "true_false" | undefined;
     order?: number | undefined;
     lessonId?: string | null | undefined;
+    correctAnswer?: number | undefined;
+    acceptedAnswers?: string[] | undefined;
     explanation?: string | undefined;
 }>, {
     options: string[];
+    type: "short" | "choice" | "true_false";
     order: number;
     prompt: string;
     correctAnswer: number;
+    acceptedAnswers: string[];
     explanation: string;
     lessonId?: string | null | undefined;
 }, {
-    options: string[];
     prompt: string;
-    correctAnswer: number;
+    options?: string[] | undefined;
+    type?: "short" | "choice" | "true_false" | undefined;
     order?: number | undefined;
     lessonId?: string | null | undefined;
+    correctAnswer?: number | undefined;
+    acceptedAnswers?: string[] | undefined;
     explanation?: string | undefined;
 }>;
+/** The final quiz: one answer per question, in order (an option counted from 0, or the text of a short answer). */
 export declare const quizAnswersSchema: z.ZodObject<{
-    answers: z.ZodArray<z.ZodNumber, "many">;
+    answers: z.ZodArray<z.ZodUnion<[z.ZodNumber, z.ZodString]>, "many">;
 }, "strip", z.ZodTypeAny, {
-    answers: number[];
+    answers: (string | number)[];
 }, {
-    answers: number[];
+    answers: (string | number)[];
+}>;
+/** Instructor marks for the short answers of a quiz attempt that wait for marking (true is right), with optional feedback. */
+export declare const quizMarkingSchema: z.ZodObject<{
+    marks: z.ZodEffects<z.ZodRecord<z.ZodString, z.ZodBoolean>, Record<string, boolean>, Record<string, boolean>>;
+    feedback: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    feedback: string;
+    marks: Record<string, boolean>;
+}, {
+    marks: Record<string, boolean>;
+    feedback?: string | undefined;
 }>;

@@ -1,7 +1,7 @@
 import { BadRequestException, Body, Controller, Get, HttpCode, Injectable, NotFoundException, Param, ParseUUIDPipe, Post, Put, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { z } from 'zod';
-import { manualCertificateSchema, outlineOrderSchema, questionOrderSchema } from '@agi/shared';
+import { assignmentMaxPoints, manualCertificateSchema, outlineOrderSchema, questionOrderSchema } from '@agi/shared';
 import { PrismaService } from '../../common/prisma.service';
 import { AuditService } from '../../common/audit.service';
 import { Auth, ClientIp, Perm, PermAny } from '../../common/decorators';
@@ -16,7 +16,7 @@ import { M } from '../../i18n/messages';
 export const STOPPED_AFTER_DAYS = 14;
 const DAY = 86_400_000;
 
-type Cell = { score: number | null; passed: boolean; attempts: number } | { status: string; grade: number | null; version: number };
+type Cell = { score: number | null; passed: boolean; attempts: number; pending?: boolean } | { status: string; grade: number | null; max: number; version: number };
 
 /**
  * AGI Learn Phase 3, the teaching side: the outline order for the course builder, the gradebook and its CSV,
@@ -80,7 +80,9 @@ export class LearnTeachService {
     const c = await this.course(courseId);
     const withEmail = this.courses.isAdmin(auth) && auth.permissions.has('members.read');
     const items = [
-      ...c.lessons.filter((l) => l.kind === 'quiz' || l.kind === 'assignment').map((l) => ({ id: l.id, kind: l.kind as 'quiz' | 'assignment', title: l.title })),
+      ...c.lessons
+        .filter((l) => l.kind === 'quiz' || l.kind === 'assignment')
+        .map((l) => ({ id: l.id, kind: l.kind as 'quiz' | 'assignment', title: l.title, ...(l.kind === 'assignment' ? { maxPoints: assignmentMaxPoints(l) } : {}) })),
       ...(c._count.questions ? [{ id: 'final', kind: 'final' as const, title: M.courses.finalQuiz }] : []),
     ];
     const enrols = await this.prisma.courseEnrolment.findMany({
@@ -94,7 +96,7 @@ export class LearnTeachService {
     const taskIds = items.filter((i) => i.kind === 'assignment').map((i) => i.id);
     const required = c.lessons.filter((l) => l.required).map((l) => l.id);
     const [quiz, tasks, finals, done, certs] = await Promise.all([
-      quizIds.length ? this.prisma.quizAttempt.findMany({ where: { lessonId: { in: quizIds }, userId: { in: userIds }, submittedAt: { not: null } }, select: { lessonId: true, userId: true, score: true, passed: true } }) : [],
+      quizIds.length ? this.prisma.quizAttempt.findMany({ where: { lessonId: { in: quizIds }, userId: { in: userIds }, submittedAt: { not: null } }, select: { lessonId: true, userId: true, score: true, passed: true, needsMarking: true } }) : [],
       taskIds.length
         ? this.prisma.assignmentSubmission.findMany({ where: { lessonId: { in: taskIds }, userId: { in: userIds }, status: { notIn: ['draft', 'replaced'] } }, orderBy: { version: 'desc' }, select: { lessonId: true, userId: true, status: true, grade: true, version: true } })
         : [],
@@ -107,10 +109,13 @@ export class LearnTeachService {
       for (const it of items) {
         if (it.kind === 'quiz') {
           const mine = quiz.filter((a) => a.lessonId === it.id && a.userId === e.userId);
-          cells[it.id] = mine.length ? { score: Math.max(...mine.map((a) => a.score ?? 0)), passed: mine.some((a) => a.passed), attempts: mine.length } : null;
+          const scored = mine.filter((a) => a.score != null);
+          cells[it.id] = mine.length
+            ? { score: scored.length ? Math.max(...scored.map((a) => a.score ?? 0)) : null, passed: mine.some((a) => a.passed), attempts: mine.length, pending: mine.some((a) => a.needsMarking) }
+            : null;
         } else if (it.kind === 'assignment') {
           const s = tasks.find((t) => t.lessonId === it.id && t.userId === e.userId);
-          cells[it.id] = s ? { status: s.status, grade: s.grade, version: s.version } : null;
+          cells[it.id] = s ? { status: s.status, grade: s.grade, max: it.maxPoints ?? 100, version: s.version } : null;
         } else {
           const n = finals.find((f) => f.userId === e.userId)?._count ?? 0;
           cells[it.id] = n ? { score: e.bestScore, passed: (e.bestScore ?? 0) >= c.passMark, attempts: n } : null;
@@ -142,7 +147,7 @@ export class LearnTeachService {
   async gradebookCsv(auth: AuthContext, courseId: string, ip?: string) {
     const g = await this.gradebook(auth, courseId);
     await this.audit.log({ actorId: auth.userId, action: 'export', entity: 'course_gradebook', entityId: courseId, after: { rows: g.rows.length, emails: g.rows.some((r) => r.email) }, ip });
-    const cell = (v: Cell | null) => (!v ? '' : 'status' in v ? `${M.courses.statusLabel(v.status)}${v.grade != null ? ` (${v.grade})` : ''}` : `${v.score ?? ''}${v.passed ? ' passed' : ''}`);
+    const cell = (v: Cell | null) => (!v ? '' : 'status' in v ? `${M.courses.statusLabel(v.status)}${v.grade != null ? ` (${M.courses.points(v.grade, v.max)})` : ''}` : `${v.score ?? ''}${v.passed ? ' passed' : ''}${'pending' in v && v.pending ? ` (${M.courses.toMarkShort})` : ''}`);
     const out = g.rows.map((r) => ({
       name: r.name,
       ...(r.email !== null ? { email: r.email } : {}),
@@ -166,7 +171,7 @@ export class LearnTeachService {
     const lessonIds = c.lessons.map((l) => l.id);
     const [progress, quiz, finals] = await Promise.all([
       this.prisma.lessonProgress.groupBy({ by: ['lessonId'], where: { lessonId: { in: lessonIds }, userId: { in: userIds }, completedAt: { not: null } }, _count: true }),
-      this.prisma.quizAttempt.findMany({ where: { lessonId: { in: lessonIds }, userId: { in: userIds }, submittedAt: { not: null } }, select: { lessonId: true, userId: true, score: true, passed: true } }),
+      this.prisma.quizAttempt.findMany({ where: { lessonId: { in: lessonIds }, userId: { in: userIds }, submittedAt: { not: null }, score: { not: null } }, select: { lessonId: true, userId: true, score: true, passed: true } }),
       this.prisma.courseAttempt.findMany({ where: { courseId, userId: { in: userIds } }, select: { userId: true, score: true, passed: true } }),
     ]);
     // Twelve weeks, oldest first, each starting on a Monday (UTC).
@@ -231,9 +236,10 @@ export class LearnTeachService {
     const ids = await this.courses.managedCourseIds(auth);
     const courses = await this.prisma.course.findMany({ where: ids ? { id: { in: ids } } : {}, orderBy: { updatedAt: 'desc' }, take: 300, select: { id: true, title: true, slug: true, status: true, isDemo: true } });
     const courseIds = courses.map((c) => c.id);
-    const [enrols, waiting] = await Promise.all([
+    const [enrols, waiting, toMark] = await Promise.all([
       this.prisma.courseEnrolment.groupBy({ by: ['courseId'], where: { courseId: { in: courseIds }, isPreview: false }, _count: true, _avg: { bestScore: true } }),
       this.prisma.assignmentSubmission.findMany({ where: { status: 'submitted', lesson: { courseId: { in: courseIds } } }, select: { lesson: { select: { courseId: true } } } }),
+      this.prisma.quizAttempt.findMany({ where: { needsMarking: true, lesson: { courseId: { in: courseIds } } }, select: { lesson: { select: { courseId: true } } } }),
     ]);
     const passed = await this.prisma.courseEnrolment.groupBy({ by: ['courseId'], where: { courseId: { in: courseIds }, isPreview: false, passedAt: { not: null } }, _count: true });
     return courses.map((c) => {
@@ -245,7 +251,7 @@ export class LearnTeachService {
         passed: p,
         completionRate: n?._count ? Math.round((p / n._count) * 100) : null,
         averageBestScore: n?._avg.bestScore != null ? Math.round(n._avg.bestScore) : null,
-        toReview: waiting.filter((w) => w.lesson.courseId === c.id).length,
+        toReview: [...waiting, ...toMark].filter((w) => w.lesson.courseId === c.id).length,
       };
     });
   }

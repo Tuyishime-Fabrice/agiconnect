@@ -62,4 +62,23 @@ export const courses = {
   lastInstructor: 'A course an instructor created keeps at least one instructor.',
   finalQuiz: 'Final quiz',
   statusLabel: (s: string) => ({ submitted: 'Waiting for review', needs_changes: 'Changes asked', approved: 'Approved' })[s] ?? s,
+  // Question types, marking and assignment points
+  trueLabel: 'True',
+  falseLabel: 'False',
+  awaitingMarking: 'Your last attempt is waiting for an instructor to mark your written answers.',
+  attemptNotFoundStaff: 'That quiz attempt was not found, or it does not wait for marking.',
+  markAll: 'Mark every written answer before saving.',
+  toMarkTitle: 'Quiz answers to mark',
+  toMarkBody: (name: string, lesson: string, course: string) => `${name} sent written answers in "${lesson}" (${course}).`,
+  markedTitle: (passed: boolean) => (passed ? 'Quiz marked: you passed' : 'Quiz marked'),
+  markedBody: (lesson: string, course: string, score: number, passMark: number) => `"${lesson}" in "${course}": ${score}% (pass mark ${passMark}%).`,
+  rubricNeeded: (n: number) => `Give points for each of the ${n} rubric criteria.`,
+  rubricTooHigh: (title: string, max: number) => `"${title}" can earn at most ${max} points.`,
+  gradeTooHigh: (max: number) => `The grade can be at most ${max} points.`,
+  gradeBelowPass: (pass: number, max: number) =>
+    `This grade is below the pass mark (${pass} of ${max} points), so it cannot complete the lesson. Ask for changes so the learner can improve it, or check the grade.`,
+  resubmitClosed: 'You have sent this assignment. You can send a new version if your instructor asks for changes.',
+  resubmitAfterDue: 'The due date has passed. You can send a new version if your instructor asks for changes.',
+  points: (grade: number, max: number) => `${grade}/${max}`,
+  toMarkShort: 'to mark',
 };

@@ -5,7 +5,7 @@ import { Icon } from '@/components/icons';
 import { ProblemError, call, readCookie } from '@/lib/client-api';
 import { date, dateTime, fileSize, time } from '@/lib/format';
 import { lbtn } from './learn-buttons';
-import type { AssignmentFileView, AssignmentVersion, LessonAssignment, LessonQuiz } from '@/lib/types';
+import type { AssignmentFileView, AssignmentVersion, LessonAssignment, LessonQuiz, QuizAnswer, RubricCriterion } from '@/lib/types';
 import { lmsWork } from '@/i18n/en/lms-work';
 
 const Q = lmsWork.lq;
@@ -82,6 +82,32 @@ function useCountdown(deadline: string | null) {
   return deadline ? Math.max(0, Math.floor((new Date(deadline).getTime() - now) / 1000)) : null;
 }
 
+const hasAnswer = (v: QuizAnswer | undefined) => (typeof v === 'string' ? v.trim().length > 0 : v != null);
+
+/** A short answer in the result: what the learner wrote, whether it is right (or waits for marking), and the accepted answers once shown. */
+function ShortResult({ x, revealed }: { x: NonNullable<LessonQuiz['lastResult']>['questions'][number]; revealed: boolean }) {
+  const text = typeof x.chosen === 'string' ? x.chosen.trim() : '';
+  const tone = x.correct === null ? 'bg-paper' : x.correct ? 'bg-green-50' : 'bg-terracotta-50';
+  return (
+    <div className="mt-3 grid gap-1.5 text-[0.9375rem]">
+      {text ? (
+        <div className={`flex items-start gap-2 rounded-lg px-3 py-2 ${tone}`}>
+          <Icon name={x.correct === null ? 'clock' : x.correct ? 'check' : 'x'} size={18} className={`mt-0.5 shrink-0 ${x.correct === false ? 'text-terracotta-700' : 'text-green-700'}`} />
+          <span className="min-w-0">
+            <span className="block text-xs font-bold uppercase tracking-wide text-sage-700">
+              {Q.yourAnswer}, {(x.correct === null ? Q.pendingAnswer : x.correct ? Q.right : Q.wrong).toLowerCase()}
+            </span>
+            <span className="whitespace-pre-wrap break-words">{text}</span>
+          </span>
+        </div>
+      ) : (
+        <p className="px-3 text-sm font-semibold text-terracotta-700">{Q.noAnswer}</p>
+      )}
+      {revealed && !!x.acceptedAnswers?.length && <p className="px-3 text-sm text-sage-700">{Q.accepted(x.acceptedAnswers.join(', '))}</p>}
+    </div>
+  );
+}
+
 /**
  * A quiz lesson: an intro card with the rules, then the questions with answers saved as they are chosen (and kept on
  * the phone if the network drops), a timer when there is a time limit, and the result with explanations.
@@ -91,13 +117,13 @@ export function QuizLesson({ lessonId, slug, quiz }: { lessonId: string; slug: s
   const [q, setQ] = useState(quiz);
   const open = q.open;
   const store = open ? `agi-quiz-${open.id}` : '';
-  const [answers, setAnswers] = useState<Record<string, number>>(() => ({ ...(open?.answers ?? {}) }));
+  const [answers, setAnswers] = useState<Record<string, QuizAnswer>>(() => ({ ...(open?.answers ?? {}) }));
   const [save, setSave] = useState<SaveState>('idle');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [notice, setNotice] = useState('');
-  const pending = useRef<Record<string, number>>({});
+  const pending = useRef<Record<string, QuizAnswer>>({});
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const left = useCountdown(open?.deadlineAt ?? null);
   const sentAtZero = useRef(false);
@@ -112,7 +138,7 @@ export function QuizLesson({ lessonId, slug, quiz }: { lessonId: string; slug: s
   // Answers chosen while offline come back from the phone and are sent again.
   useEffect(() => {
     if (!open) return;
-    const kept = local.get<Record<string, number>>(store);
+    const kept = local.get<Record<string, QuizAnswer>>(store);
     if (kept && Object.keys(kept).length) {
       setAnswers((a) => ({ ...a, ...kept }));
       pending.current = { ...kept };
@@ -151,13 +177,14 @@ export function QuizLesson({ lessonId, slug, quiz }: { lessonId: string; slug: s
     router.refresh();
   };
 
-  const choose = (qid: string, i: number) => {
-    setAnswers((a) => ({ ...a, [qid]: i }));
-    pending.current[qid] = i;
-    local.set(store, { ...(local.get<Record<string, number>>(store) ?? {}), [qid]: i });
+  /** An option chosen, or a short answer typed: kept on the phone at once and sent shortly after (longer while typing). */
+  const choose = (qid: string, v: QuizAnswer) => {
+    setAnswers((a) => ({ ...a, [qid]: v }));
+    pending.current[qid] = v;
+    local.set(store, { ...(local.get<Record<string, QuizAnswer>>(store) ?? {}), [qid]: v });
     setSave('saving');
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => void flush(), 500);
+    timer.current = setTimeout(() => void flush(), typeof v === 'string' ? 900 : 500);
   };
 
   const start = async () => {
@@ -221,7 +248,7 @@ export function QuizLesson({ lessonId, slug, quiz }: { lessonId: string; slug: s
 
   if (open) {
     const n = open.questions.length;
-    const answered = open.questions.filter((x) => answers[x.id] != null).length;
+    const answered = open.questions.filter((x) => hasAnswer(answers[x.id])).length;
     const mm = left != null ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : null;
     return (
       <section aria-labelledby="quiz-h" className="grid gap-5">
@@ -262,6 +289,17 @@ export function QuizLesson({ lessonId, slug, quiz }: { lessonId: string; slug: s
                   <span className="block text-xs font-bold uppercase tracking-wider text-green-700">{Q.question(i + 1, n)}</span>
                   <span className="mt-1.5 block text-lg font-bold leading-snug">{x.prompt}</span>
                 </legend>
+                {x.type === 'short' ? (
+                  <div className="clear-both pt-4">
+                    <label htmlFor={`lq-${x.id}-t`} className="text-sm font-bold">
+                      {Q.shortLabel}
+                    </label>
+                    <p id={`lq-${x.id}-h`} className="text-sm text-sage-700">
+                      {Q.shortHint}
+                    </p>
+                    <textarea id={`lq-${x.id}-t`} rows={3} maxLength={1000} aria-describedby={`lq-${x.id}-h`} value={typeof answers[x.id] === 'string' ? (answers[x.id] as string) : ''} onChange={(e) => choose(x.id, e.target.value)} className="mt-2 block w-full rounded-xl border border-forest-200 px-3 py-2 text-base" />
+                  </div>
+                ) : (
                 <div className="clear-both grid gap-2 pt-4">
                   {x.options.map((o, j) => {
                     const id = `lq-${x.id}-${j}`;
@@ -274,6 +312,7 @@ export function QuizLesson({ lessonId, slug, quiz }: { lessonId: string; slug: s
                     );
                   })}
                 </div>
+                )}
               </fieldset>
             </li>
           ))}
@@ -304,17 +343,32 @@ export function QuizLesson({ lessonId, slug, quiz }: { lessonId: string; slug: s
   }
 
   const r = q.lastResult;
-  const canTry = !q.passed && q.attemptsLeft !== 0 && q.questionCount > 0;
+  const canTry = !q.passed && !q.awaitingMarking && q.attemptsLeft !== 0 && q.questionCount > 0;
   return (
     <section aria-labelledby="quiz-h" className="grid gap-5">
-      {r ? (
+      {r?.pending ? (
+        <div id="quiz-result" tabIndex={-1} className="rounded-2xl border border-forest-100 bg-white p-5 outline-none sm:p-6">
+          <h2 id="quiz-h" className="flex items-center gap-2 font-display text-2xl font-extrabold">
+            <Icon name="clock" size={22} className="shrink-0 text-green-700" />
+            {Q.pendingTitle}
+          </h2>
+          {r.autoSubmitted && <p className="mt-1 text-sm">{Q.autoSubmitted}</p>}
+          <p className="mt-1 text-sm text-sage-700">{Q.pendingBody}</p>
+        </div>
+      ) : r ? (
         <div id="quiz-result" tabIndex={-1} className={`rounded-2xl p-5 outline-none sm:p-6 ${r.passed ? 'bg-green-50' : 'bg-terracotta-50'}`}>
           <h2 id="quiz-h" className="font-display text-2xl font-extrabold">
             {r.passed ? Q.passTitle : Q.failTitle}
           </h2>
-          <p className="mt-1 font-semibold">{Q.score(r.score, r.passMark)}</p>
+          <p className="mt-1 font-semibold">{Q.score(r.score ?? 0, r.passMark)}</p>
           {r.autoSubmitted && <p className="mt-1 text-sm">{Q.autoSubmitted}</p>}
           <p className="mt-1 text-sm text-sage-700">{r.passed ? Q.passBody : q.attemptsLeft === 0 ? Q.noneLeft : Q.failBody}</p>
+          {r.feedback && (
+            <div className="mt-3 rounded-xl bg-white/70 p-3">
+              <p className="text-sm font-bold">{Q.feedback}</p>
+              <p className="mt-1 whitespace-pre-wrap text-[0.9375rem]">{r.feedback}</p>
+            </div>
+          )}
           {canTry && (
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button type="button" className={lbtn('primary')} onClick={() => void start()} disabled={busy} aria-busy={busy || undefined}>
@@ -348,12 +402,16 @@ export function QuizLesson({ lessonId, slug, quiz }: { lessonId: string; slug: s
       {error && <Alert>{error}</Alert>}
       {r && (
         <>
-          {!r.revealed && <p className="text-sm text-sage-700">{Q.hiddenAnswers}</p>}
+          {!r.revealed && !r.pending && <p className="text-sm text-sage-700">{Q.hiddenAnswers}</p>}
           <ol className="grid gap-3">
             {r.questions.map((x, i) => (
               <li key={x.id} className="rounded-2xl border border-forest-100 bg-white p-5">
                 <p className="text-xs font-bold uppercase tracking-wider text-green-700">{Q.question(i + 1, r.questions.length)}</p>
                 <p className="mt-1.5 font-bold leading-snug">{x.prompt}</p>
+                {x.type === 'short' ? (
+                  <ShortResult x={x} revealed={r.revealed} />
+                ) : (
+                <>
                 <ul className="mt-3 grid gap-1.5 text-[0.9375rem]">
                   {x.options.map((o, j) => {
                     const mine = x.chosen === j;
@@ -372,6 +430,8 @@ export function QuizLesson({ lessonId, slug, quiz }: { lessonId: string; slug: s
                   {x.chosen == null && <li className="px-3 text-sm font-semibold text-terracotta-700">{Q.noAnswer}</li>}
                 </ul>
                 {!r.revealed && x.chosen != null && <p className={`mt-2 text-sm font-bold ${x.correct ? 'text-green-700' : 'text-terracotta-700'}`}>{x.correct ? Q.right : Q.wrong}</p>}
+                </>
+                )}
                 {r.revealed && x.explanation && <p className="mt-3 text-sm text-sage-700">{x.explanation}</p>}
               </li>
             ))}
@@ -382,7 +442,7 @@ export function QuizLesson({ lessonId, slug, quiz }: { lessonId: string; slug: s
               <ul className="mt-1 text-sm text-sage-700">
                 {q.attempts.map((a) => (
                   <li key={a.number}>
-                    {Q.attemptRow(a.number, a.score)}, {dateTime(a.submittedAt)}
+                    {a.score == null ? Q.attemptPending(a.number) : Q.attemptRow(a.number, a.score)}, {dateTime(a.submittedAt)}
                   </li>
                 ))}
               </ul>
@@ -427,7 +487,24 @@ function FileRow({ f, onRemove, busy }: { f: AssignmentFileView; onRemove?: () =
   );
 }
 
-function Version({ v }: { v: AssignmentVersion }) {
+/** The rubric, as the learner sees it before sending, or with the points given once reviewed. */
+function RubricList({ rubric, scores }: { rubric: RubricCriterion[]; scores?: number[] }) {
+  return (
+    <ul className="mt-2 grid gap-1.5">
+      {rubric.map((c, i) => (
+        <li key={i} className="flex items-start justify-between gap-3 rounded-lg bg-paper px-3 py-2 text-sm">
+          <span className="min-w-0">
+            <span className="font-semibold">{c.title}</span>
+            {c.description && <span className="block text-sage-700">{c.description}</span>}
+          </span>
+          <span className="shrink-0 font-bold tabular-nums">{scores?.length ? A.criterionScore(scores[i] ?? 0, c.points) : A.criterionPoints(c.points)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Version({ v, max, rubric }: { v: AssignmentVersion; max: number; rubric: RubricCriterion[] }) {
   return (
     <li className="rounded-2xl border border-forest-100 bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
@@ -441,9 +518,10 @@ function Version({ v }: { v: AssignmentVersion }) {
           <p className="text-sm font-bold">{A.feedback}</p>
           {v.feedback && <p className="mt-1 whitespace-pre-wrap text-[0.9375rem]">{v.feedback}</p>}
           <p className="mt-1 text-xs text-sage-700">
-            {v.grade != null && <>{A.grade(v.grade)}. </>}
+            {v.grade != null && <>{A.grade(v.grade, max)}. </>}
             {v.reviewedAt && A.reviewedOn(date(v.reviewedAt))}
           </p>
+          {rubric.length > 0 && v.rubricScores.length === rubric.length && <RubricList rubric={rubric} scores={v.rubricScores} />}
         </div>
       )}
       {v.text && <p className="mt-3 line-clamp-6 whitespace-pre-wrap text-[0.9375rem] text-sage-700">{v.text}</p>}
@@ -646,6 +724,7 @@ export function AssignmentLesson({ lessonId, slug, assignment }: { lessonId: str
   const meta = [
     a.dueAt ? { icon: 'calendar', text: a.overdue ? A.overdue(dateTime(a.dueAt)) : A.due(dateTime(a.dueAt)) } : { icon: 'calendar', text: A.noDue },
     { icon: 'upload', text: `${A.takes}: ${a.submissionTypes.map((t) => A.types[t].toLowerCase()).join(', ')}` },
+    { icon: 'award', text: A.points(a.maxPoints, a.passPoints) },
   ];
   const typeList = a.fileTypes.filter((t) => t !== 'jpg').map((t) => t.toUpperCase()).join(', ');
 
@@ -660,10 +739,16 @@ export function AssignmentLesson({ lessonId, slug, assignment }: { lessonId: str
             <StatusPill status={a.status} />
           </span>
         </div>
-        {A.statusHint[a.status] && <p className="mt-2 text-sm text-sage-700">{A.statusHint[a.status]}</p>}
+        {(a.status === 'submitted' && a.blockedReason) || A.statusHint[a.status] ? <p className="mt-2 text-sm text-sage-700">{a.status === 'submitted' && a.blockedReason ? a.blockedReason : A.statusHint[a.status]}</p> : null}
         <div className="mt-3">
           <Meta items={meta} />
         </div>
+        {a.rubric.length > 0 && (
+          <div className="mt-4">
+            <h3 className="text-sm font-bold">{A.rubric}</h3>
+            <RubricList rubric={a.rubric} />
+          </div>
+        )}
       </div>
 
       {notice && <Alert tone="info">{notice}</Alert>}
@@ -778,7 +863,7 @@ export function AssignmentLesson({ lessonId, slug, assignment }: { lessonId: str
           <h3 className="text-lg font-bold">{A.versions}</h3>
           <ol className="mt-3 grid gap-3">
             {a.versions.map((v) => (
-              <Version key={v.id} v={v} />
+              <Version key={v.id} v={v} max={a.maxPoints} rubric={a.rubric} />
             ))}
           </ol>
         </div>

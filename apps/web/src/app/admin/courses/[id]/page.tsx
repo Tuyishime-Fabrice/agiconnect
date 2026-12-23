@@ -20,6 +20,7 @@ const Gradebook = lazy(() => import('@/components/learn-builder/gradebook').then
 const CourseReport = lazy(() => import('@/components/learn-builder/report').then((m) => ({ default: m.CourseReport })));
 const Instructors = lazy(() => import('@/components/learn-builder/instructors').then((m) => ({ default: m.Instructors })));
 const Submissions = lazy(() => import('@/components/admin/submissions').then((m) => ({ default: m.Submissions })));
+const QuizMarking = lazy(() => import('@/components/admin/quiz-marking').then((m) => ({ default: m.QuizMarking })));
 
 const TABS = ['build', 'details', 'grades', 'report', 'people'] as const;
 type Tab = (typeof TABS)[number];
@@ -120,6 +121,7 @@ export default function AdminCourse({ params }: { params: Promise<{ id: string }
           {tab === 'grades' && (
             <div className="space-y-8">
               <Gradebook courseId={course.id} />
+              {course.lessons.some((l) => l.kind === 'quiz') && <QuizMarking courseId={course.id} showCourse={false} hideWhenEmpty />}
               {hasAssignments && <Submissions courseId={course.id} />}
             </div>
           )}

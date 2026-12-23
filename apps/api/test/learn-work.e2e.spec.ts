@@ -220,7 +220,7 @@ describe('AGI Learn Phase 2: quiz lessons and assignments', () => {
   });
 
   it('replaces a version not yet reviewed, and exports and erases the work with the account', async () => {
-    const { l } = await course({ kind: 'assignment', submissionTypes: ['text'], dueAt: new Date(Date.now() - 86_400_000).toISOString() });
+    const { l } = await course({ kind: 'assignment', submissionTypes: ['text'], dueAt: new Date(Date.now() + 86_400_000).toISOString() });
     const learner = await makeUser(prisma);
     const m = await login(app, learner.email);
     await m.put(`/learn/lessons/${l.id}/assignment/draft`, { text: 'First go' });
@@ -228,8 +228,8 @@ describe('AGI Learn Phase 2: quiz lessons and assignments', () => {
     await m.put(`/learn/lessons/${l.id}/assignment/draft`, { text: 'Second go' });
     const s = (await m.post(`/learn/lessons/${l.id}/assignment/submit`)).body;
     expect(s.versions.map((v: { status: string; late: boolean }) => [v.status, v.late])).toEqual([
-      ['submitted', true],
-      ['replaced', true],
+      ['submitted', false],
+      ['replaced', false],
     ]);
     expect(((await staff.get('/admin/learn/submissions?status=submitted')).body as { lesson: { id: string } }[]).filter((x) => x.lesson.id === l.id)).toHaveLength(1);
 

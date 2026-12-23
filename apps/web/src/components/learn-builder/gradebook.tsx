@@ -9,8 +9,8 @@ import { Icon } from '@/components/icons';
 import { KindIcon } from '@/components/learn/learn-ui';
 import { dateTime } from '@/lib/format';
 
-type QuizCell = { score: number | null; passed: boolean; attempts: number };
-type TaskCell = { status: string; grade: number | null; version: number };
+type QuizCell = { score: number | null; passed: boolean; attempts: number; pending?: boolean };
+type TaskCell = { status: string; grade: number | null; max: number; version: number };
 type Row = { userId: string; name: string; email: string | null; startedAt: string; lastActiveAt: string; done: number; total: number; percent: number; passedAt: string | null; certificateCode: string | null; cells: Record<string, QuizCell | TaskCell | null> };
 type Book = { course: { id: string; title: string; slug: string; certificateEnabled: boolean; certificateRule: string }; items: { id: string; kind: 'quiz' | 'assignment' | 'final'; title: string }[]; rows: Row[]; canIssue: boolean };
 
@@ -20,14 +20,19 @@ function Cell({ v }: { v: QuizCell | TaskCell | null }) {
     return (
       <span className="inline-flex flex-col items-start gap-0.5">
         <Badge tone={v.status === 'approved' ? 'green' : v.status === 'needs_changes' ? 'terracotta' : 'neutral'}>{b.cellStatus[v.status] ?? v.status}</Badge>
-        {v.grade != null && <span className="text-xs tabular-nums text-sage-700">{v.grade}/100</span>}
+        {v.grade != null && <span className="text-xs tabular-nums text-sage-700">{v.grade}/{v.max}</span>}
       </span>
     );
   return (
     <span className="inline-flex flex-col">
-      <span className={cx('font-bold tabular-nums', v.passed ? 'text-green-800' : 'text-forest-900')}>
-        {v.score ?? 0}%{v.passed && <Icon name="check" size={14} className="ml-1 inline" aria-label={b.cellPassed} />}
-      </span>
+      {v.score == null && v.pending ? (
+        <Badge tone="terracotta">{b.cellToMark}</Badge>
+      ) : (
+        <span className={cx('font-bold tabular-nums', v.passed ? 'text-green-800' : 'text-forest-900')}>
+          {v.score ?? 0}%{v.passed && <Icon name="check" size={14} className="ml-1 inline" aria-label={b.cellPassed} />}
+        </span>
+      )}
+      {v.pending && v.score != null && <span className="text-xs font-semibold text-terracotta-800">{b.cellToMark}</span>}
       <span className="text-xs text-sage-600">{b.attemptsN(v.attempts)}</span>
     </span>
   );

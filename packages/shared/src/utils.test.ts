@@ -85,3 +85,28 @@ test('youtubeId keeps only the 11 character ID from the usual YouTube links', as
   ]) assert.equal(youtubeId(link), 'M7lc1UVf-VE', link);
   for (const bad of ['', 'https://vimeo.com/123', 'https://evil.example/watch?v=M7lc1UVf-VE', 'https://www.youtube.com/watch?v=short', 'javascript:alert(1)']) assert.equal(youtubeId(bad), null, bad);
 });
+
+test('short answers match accepted answers, ignoring case, spaces and a final full stop', async () => {
+  const { shortAnswerMatches } = await import('./utils');
+  assert.equal(shortAnswerMatches('  Mobile   Money. ', ['mobile money']), true);
+  assert.equal(shortAnswerMatches('MoMo', ['mobile money', 'momo']), true);
+  assert.equal(shortAnswerMatches('mobile', ['mobile money']), false);
+  assert.equal(shortAnswerMatches('', ['']), false);
+  assert.equal(shortAnswerMatches(2, ['2']), false);
+});
+
+test('assignment maximum points: rubric total, else the maximum, else 100', async () => {
+  const { assignmentMaxPoints } = await import('./schemas');
+  assert.equal(assignmentMaxPoints({ maxPoints: null, rubric: [] }), 100);
+  assert.equal(assignmentMaxPoints({ maxPoints: 20, rubric: [] }), 20);
+  assert.equal(assignmentMaxPoints({ maxPoints: 20, rubric: [{ points: 5 }, { points: 10 }] }), 15);
+});
+
+test('question types: choice needs two answers, the final quiz needs accepted short answers', async () => {
+  const { questionSchema } = await import('./schemas');
+  assert.equal(questionSchema.safeParse({ type: 'choice', prompt: 'Which one?', options: ['A'], correctAnswer: 1 }).success, false);
+  assert.equal(questionSchema.safeParse({ type: 'true_false', prompt: 'Is it true?', correctAnswer: 2 }).success, true);
+  assert.equal(questionSchema.safeParse({ type: 'true_false', prompt: 'Is it true?', correctAnswer: 3 }).success, false);
+  assert.equal(questionSchema.safeParse({ type: 'short', prompt: 'Name one?', lessonId: null }).success, false);
+  assert.equal(questionSchema.safeParse({ type: 'short', prompt: 'Name one?', lessonId: '0190c1a2-0000-7000-8000-000000000000' }).success, true);
+});

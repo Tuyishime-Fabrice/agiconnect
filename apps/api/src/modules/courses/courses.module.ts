@@ -2,7 +2,7 @@ import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get,
 import type { Response } from 'express';
 import type { Course, CourseEnrolment, CourseLesson, CourseModule, Prisma } from '@prisma/client';
 import { z } from 'zod';
-import { COURSE_LEVELS, ROLE_PERMISSIONS, type Role, courseSchema, lessonSchema, moduleSchema, questionSchema, quizAnswersSchema, slugify, youtubeId } from '@agi/shared';
+import { COURSE_LEVELS, ROLE_PERMISSIONS, type Role, courseSchema, lessonSchema, moduleSchema, questionSchema, quizAnswersSchema, shortAnswerMatches, slugify, youtubeId } from '@agi/shared';
 import { PrismaService } from '../../common/prisma.service';
 import { AuditService } from '../../common/audit.service';
 import { RateLimitService } from '../../common/rate-limit.service';
@@ -226,7 +226,11 @@ export class CoursesService {
   async markDone(auth: AuthContext, id: string, lessonId: string, done: boolean) {
     const c = await this.load({ id }, auth);
     this.guard(c, auth);
-    if (!c.lessons.some((l) => l.id === lessonId)) throw new NotFoundException({ title: M.courses.lessonNotFound });
+    const lesson = c.lessons.find((l) => l.id === lessonId);
+    if (!lesson) throw new NotFoundException({ title: M.courses.lessonNotFound });
+    // Quiz and assignment lessons are completed by the work itself (a pass, or an approved grade), never by hand.
+    if (done && lesson.kind === 'quiz') throw new BadRequestException({ title: M.courses.completesByQuiz });
+    if (done && lesson.kind === 'assignment') throw new BadRequestException({ title: M.courses.completesByReview });
     const e = await this.enrol(c, auth);
     await this.setDone(auth.userId, lessonId, done);
     const updated = await this.prisma.courseEnrolment.update({ where: { id: e.id }, data: { lastLessonId: lessonId } });
@@ -300,11 +304,17 @@ export class CoursesService {
     return {
       course: { id: c.id, slug: c.slug, title: c.title, passMark: c.passMark },
       progress: p,
-      questions: questions.map((q) => ({ id: q.id, prompt: q.prompt, options: q.options, ...(p.passedAt ? { correctIndex: q.correctIndex, explanation: q.explanation } : {}) })),
+      questions: questions.map((q) => ({
+        id: q.id,
+        type: q.type,
+        prompt: q.prompt,
+        options: q.options,
+        ...(p.passedAt ? { correctIndex: q.correctIndex, acceptedAnswers: q.acceptedAnswers, explanation: q.explanation } : {}),
+      })),
     };
   }
 
-  async submitQuiz(auth: AuthContext, id: string, answers: number[]) {
+  async submitQuiz(auth: AuthContext, id: string, answers: (number | string)[]) {
     const c = await this.load({ id }, auth);
     this.guard(c, auth);
     const questions = await this.prisma.courseQuestion.findMany({ where: { courseId: c.id, lessonId: null }, ...byOrder });
@@ -313,10 +323,13 @@ export class CoursesService {
     if (!e || !this.progress(c, e, await this.doneSet(auth.userId, c.lessons.map((l) => l.id)), null).quizOpen) throw new BadRequestException({ title: M.courses.quizNotYet });
     if (answers.length !== questions.length) throw new BadRequestException({ title: M.courses.wrongCount });
     if (!(await this.rl.hit(`quiz:${auth.userId}:${c.id}`, 10, 3600))) throw new HttpException({ title: M.courses.tooManyAttempts }, HttpStatus.TOO_MANY_REQUESTS);
-    const right = questions.map((q, i) => answers[i] === q.correctIndex);
+    // Short answers in the final quiz always have accepted answers, so the whole quiz is marked straight away.
+    const right = questions.map((q, i) => (q.type === 'short' ? shortAnswerMatches(answers[i], q.acceptedAnswers) : answers[i] === q.correctIndex));
     const score = Math.round((right.filter(Boolean).length / questions.length) * 100);
     const passed = score >= c.passMark;
-    await this.prisma.courseAttempt.create({ data: { courseId: c.id, userId: auth.userId, answers, score, passed } });
+    const chosen = answers.map((a) => (typeof a === 'number' ? a : -1));
+    const written = Object.fromEntries(questions.flatMap((q, i) => (typeof answers[i] === 'string' ? [[q.id, answers[i]]] : [])));
+    await this.prisma.courseAttempt.create({ data: { courseId: c.id, userId: auth.userId, answers: chosen, written, score, passed } });
     const updated = await this.prisma.courseEnrolment.update({ where: { id: e.id }, data: { bestScore: Math.max(score, e.bestScore ?? 0) } });
     await this.analytics.track('quiz_submitted', auth.userId, { course: c.id, score, passed });
     await this.maybeComplete(auth.userId, c, updated);
@@ -325,7 +338,7 @@ export class CoursesService {
       score,
       passed,
       passMark: c.passMark,
-      results: questions.map((q, i) => ({ id: q.id, correct: right[i], ...(showAnswers ? { correctIndex: q.correctIndex, explanation: q.explanation } : {}) })),
+      results: questions.map((q, i) => ({ id: q.id, correct: right[i], ...(showAnswers ? { correctIndex: q.correctIndex, acceptedAnswers: q.acceptedAnswers, explanation: q.explanation } : {}) })),
       certificateCode: await this.certCode(auth.userId, c.id),
     };
   }
@@ -454,11 +467,15 @@ export class CoursesService {
       videoMb: rest.videoUrl ? (rest.videoMb ?? null) : null,
       youtubeId: yt,
       // Quiz and assignment settings are kept only on lessons of that kind.
-      passMark: rest.kind === 'quiz' ? (rest.passMark ?? null) : null,
+      passMark: rest.kind === 'quiz' || rest.kind === 'assignment' ? (rest.passMark ?? null) : null,
       maxAttempts: rest.kind === 'quiz' ? (rest.maxAttempts ?? null) : null,
       timeLimitMinutes: rest.kind === 'quiz' ? (rest.timeLimitMinutes ?? null) : null,
       submissionTypes: rest.kind === 'assignment' ? (rest.submissionTypes.length ? [...new Set(rest.submissionTypes)] : ['text']) : [],
       dueAt: rest.kind === 'assignment' && rest.dueAt ? new Date(rest.dueAt) : null,
+      // A rubric sets the maximum points itself (its total), so a separate maximum is kept only without one.
+      maxPoints: rest.kind === 'assignment' && !rest.rubric.length ? (rest.maxPoints ?? null) : null,
+      rubric: (rest.kind === 'assignment' ? rest.rubric : []) as Prisma.InputJsonValue,
+      allowResubmit: rest.kind === 'assignment' ? rest.allowResubmit : true,
     };
     let l: CourseLesson;
     if (lessonId) {
@@ -560,7 +577,7 @@ export class CoursesService {
   }
 
   async upsertQuestion(actor: AuthContext, courseId: string | null, questionId: string | null, input: z.infer<typeof questionSchema>, ip?: string) {
-    const { correctAnswer, lessonId, ...rest } = input;
+    const { correctAnswer, lessonId, type, options, acceptedAnswers, ...rest } = input;
     // A question goes into a quiz lesson of the same course, or into the course's final quiz.
     const owner = questionId ? await this.prisma.courseQuestion.findUnique({ where: { id: questionId }, select: { courseId: true } }) : { courseId: courseId! };
     if (!owner) throw new NotFoundException();
@@ -568,7 +585,15 @@ export class CoursesService {
       const l = await this.prisma.courseLesson.findFirst({ where: { id: lessonId, courseId: owner.courseId, kind: 'quiz' } });
       if (!l) throw new BadRequestException({ title: M.courses.notQuizLesson });
     }
-    const data = { ...rest, lessonId: lessonId || null, correctIndex: correctAnswer - 1 };
+    const data = {
+      ...rest,
+      type,
+      lessonId: lessonId || null,
+      // True or false questions always offer the same two answers; short answers offer none.
+      options: type === 'choice' ? options : type === 'true_false' ? [M.courses.trueLabel, M.courses.falseLabel] : [],
+      correctIndex: type === 'short' ? 0 : correctAnswer - 1,
+      acceptedAnswers: type === 'short' ? [...new Set(acceptedAnswers.map((a) => a.trim()).filter(Boolean))] : [],
+    };
     const q = questionId
       ? await this.prisma.courseQuestion.update({ where: { id: questionId }, data })
       : await this.prisma.courseQuestion.create({ data: { ...data, courseId: courseId! } });

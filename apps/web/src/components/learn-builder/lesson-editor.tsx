@@ -11,6 +11,7 @@ import { ActionButton, UploadButton, fromKigaliInput, toKigaliInput } from '@/co
 import { fileSize } from '@/lib/format';
 import { RichText } from './rich-text';
 import { QuestionList } from './questions';
+import { RubricEditor } from './rubric';
 import { lessonBody, type BCourse, type BLesson } from './types';
 
 const KINDS = ['text', 'video', 'quiz', 'assignment'] as const;
@@ -60,6 +61,7 @@ export function LessonEditor({ course, lesson, onClose, reload }: { course: BCou
   }, [dirty]);
 
   const ytId = youtubeId(l.youtubeUrl);
+  const rubricTotal = l.rubric.reduce((n, c) => n + (Number(c.points) || 0), 0);
   const save = () =>
     run(async () => {
       await call('PUT', `/admin/course-lessons/${l.id}`, lessonBody(l));
@@ -193,6 +195,21 @@ export function LessonEditor({ course, lesson, onClose, reload }: { course: BCou
               <div className="mt-3 max-w-sm">
                 <Input id={`${id}-due`} name="dueAt" type="datetime-local" label={b.dueAt} hint={b.dueAtHint} value={toKigaliInput(l.dueAt)} onChange={(e) => set({ dueAt: fromKigaliInput(e.target.value) })} error={fields.dueAt} />
               </div>
+            </fieldset>
+            <fieldset className="mt-4 min-w-0 rounded-2xl bg-paper/60 p-4">
+              <legend className="float-left mb-3 w-full text-sm font-bold">{b.markingSettings}</legend>
+              <div className="clear-left grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+                <Input id={`${id}-mp`} name="maxPoints" type="number" inputMode="numeric" min={1} max={1000} label={b.maxPoints} hint={b.maxPointsHint} disabled={l.rubric.length > 0} value={l.rubric.length ? String(rubricTotal) : l.maxPoints == null ? '' : String(l.maxPoints)} onChange={(e) => set({ maxPoints: num(e.target.value) })} error={fields.maxPoints} />
+                <Input id={`${id}-apm`} name="passMark" type="number" inputMode="numeric" min={1} max={100} label={b.passMark} hint={b.assignmentPassHint(course.passMark)} value={l.passMark == null ? '' : String(l.passMark)} onChange={(e) => set({ passMark: num(e.target.value) })} error={fields.passMark} />
+              </div>
+              <label className="flex min-h-10 min-w-0 items-start gap-2 text-sm">
+                <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-forest-500" checked={l.allowResubmit} onChange={(e) => set({ allowResubmit: e.target.checked })} />
+                <span className="min-w-0">
+                  <span className="font-semibold">{b.allowResubmit}</span>
+                  <span className="block text-sage-600">{b.allowResubmitHint}</span>
+                </span>
+              </label>
+              <RubricEditor value={l.rubric} onChange={(rubric) => set({ rubric })} error={fields.rubric} />
             </fieldset>
           </>
         )}

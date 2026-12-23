@@ -1,7 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.storyStaffCreateSchema = exports.storyStaffSchema = exports.storySubmitSchema = exports.STORY_STATUSES = exports.STORY_OUTCOMES = exports.sessionUpdateSchema = exports.sessionRequestSchema = exports.SESSION_COUNTED = exports.SESSION_STATUSES = exports.SESSION_KINDS = exports.alertsSchema = exports.faqItemSchema = exports.FAQ_PLACEMENTS = exports.teamMemberSchema = exports.newsletterTokenSchema = exports.newsletterSchema = exports.NEWSLETTER_TOPICS = exports.tierSchema = exports.pillarSchema = exports.announcementSchema = exports.waiverCodeSchema = exports.newsSchema = exports.pageSchema = exports.contactSchema = exports.organisationSchema = exports.circleSchema = exports.introRequestSchema = exports.resourceSchema = exports.feedbackSchema = exports.hackathonSubmissionSchema = exports.eventSchema = exports.reportSchema = exports.outcomeSchema = exports.opportunityEditSchema = exports.OPPORTUNITY_PAY = exports.opportunitySubmitSchema = exports.checkoutSchema = exports.preferencesSchema = exports.privacySchema = exports.profileSchema = exports.onboardingSchema = exports.totpEnableSchema = exports.otpVerifySchema = exports.otpSendSchema = exports.verifyEmailSchema = exports.passwordResetSchema = exports.passwordResetRequestSchema = exports.loginSchema = exports.registerSchema = exports.passwordSchema = void 0;
-exports.quizAnswersSchema = exports.questionSchema = exports.videoProgressSchema = exports.learnCatalogueSchema = exports.LEARN_LENGTHS = exports.manualCertificateSchema = exports.questionOrderSchema = exports.outlineOrderSchema = exports.submissionReviewSchema = exports.uploadFinishSchema = exports.uploadStartSchema = exports.assignmentDraftSchema = exports.lessonQuizAnswersSchema = exports.ASSIGNMENT_TEXT_MAX = exports.ASSIGNMENT_MAX_FILES = exports.ASSIGNMENT_MAX_BYTES = exports.ASSIGNMENT_FILE_TYPES = exports.SUBMISSION_STATUSES = exports.SUBMISSION_TYPES = exports.lessonSchema = exports.moduleSchema = exports.LESSON_KINDS = exports.courseSchema = exports.LESSON_MAX_CHARS = exports.COURSE_STATUSES = exports.CERTIFICATE_RULES = exports.COURSE_LEVELS = void 0;
+exports.quizMarkingSchema = exports.quizAnswersSchema = exports.questionSchema = exports.QUESTION_TYPES = exports.videoProgressSchema = exports.learnCatalogueSchema = exports.LEARN_LENGTHS = exports.manualCertificateSchema = exports.questionOrderSchema = exports.outlineOrderSchema = exports.submissionReviewSchema = exports.uploadFinishSchema = exports.uploadStartSchema = exports.assignmentDraftSchema = exports.lessonQuizAnswersSchema = exports.quizAnswerSchema = exports.SHORT_ANSWER_MAX = exports.ASSIGNMENT_TEXT_MAX = exports.ASSIGNMENT_MAX_FILES = exports.ASSIGNMENT_MAX_BYTES = exports.ASSIGNMENT_FILE_TYPES = exports.SUBMISSION_STATUSES = exports.SUBMISSION_TYPES = exports.lessonSchema = exports.rubricCriterionSchema = exports.RUBRIC_MAX_CRITERIA = exports.moduleSchema = exports.LESSON_KINDS = exports.courseSchema = exports.LESSON_MAX_CHARS = exports.COURSE_STATUSES = exports.CERTIFICATE_RULES = exports.COURSE_LEVELS = void 0;
+exports.assignmentMaxPoints = assignmentMaxPoints;
 exports.fileExtension = fileExtension;
 exports.learnLength = learnLength;
 const zod_1 = require("zod");
@@ -383,6 +384,20 @@ exports.moduleSchema = zod_1.z.object({
     title: shortText(200).min(2),
     order: zod_1.z.number().int().min(0).max(999).default(0),
 });
+exports.RUBRIC_MAX_CRITERIA = 6;
+/** One rubric criterion: what is assessed and the most points it can earn. */
+exports.rubricCriterionSchema = zod_1.z.object({
+    title: shortText(120).min(2),
+    description: shortText(500).default(''),
+    points: zod_1.z.number().int().min(1).max(100),
+});
+/** The most points an assignment can earn: the rubric's total when it has one, else its maximum, else 100. */
+function assignmentMaxPoints(l) {
+    const rubric = Array.isArray(l.rubric) ? l.rubric : [];
+    if (rubric.length)
+        return rubric.reduce((sum, c) => sum + (Number(c.points) || 0), 0);
+    return l.maxPoints ?? 100;
+}
 exports.lessonSchema = zod_1.z.object({
     title: shortText(200).min(2),
     order: zod_1.z.number().int().min(0).max(999).default(0),
@@ -411,6 +426,10 @@ exports.lessonSchema = zod_1.z.object({
     // Assignment lessons (Phase 2).
     submissionTypes: zod_1.z.array(zod_1.z.enum(['file', 'link', 'text'])).max(3).default([]),
     dueAt: zod_1.z.string().datetime({ offset: true }).optional().nullable().or(zod_1.z.literal('')),
+    /** Assignment marking: maximum points (empty: 100), an optional rubric that then sets the maximum, and resubmission. */
+    maxPoints: zod_1.z.number().int().min(1).max(1000).optional().nullable(),
+    rubric: zod_1.z.array(exports.rubricCriterionSchema).max(exports.RUBRIC_MAX_CRITERIA).default([]),
+    allowResubmit: zod_1.z.boolean().default(true),
 });
 exports.SUBMISSION_TYPES = ['file', 'link', 'text'];
 /** replaced: a newer version was sent before this one was reviewed. */
@@ -430,14 +449,18 @@ exports.ASSIGNMENT_FILE_TYPES = {
 exports.ASSIGNMENT_MAX_BYTES = 20 * 1024 * 1024;
 exports.ASSIGNMENT_MAX_FILES = 5;
 exports.ASSIGNMENT_TEXT_MAX = 20_000;
+/** The longest written answer to a short-answer question. */
+exports.SHORT_ANSWER_MAX = 1000;
 /** The extension of a file name, lower case, or empty. */
 function fileExtension(name) {
     const m = /\.([a-z0-9]{1,5})$/i.exec(name.trim());
     return m ? m[1].toLowerCase() : '';
 }
-/** Answers saved so far in a quiz lesson: question ID to the chosen option (counted from 0). */
+/** One answer: the chosen option (counted from 0), or the text of a short answer. */
+exports.quizAnswerSchema = zod_1.z.union([zod_1.z.number().int().min(0).max(5), zod_1.z.string().max(exports.SHORT_ANSWER_MAX, { message: `Keep each written answer under ${exports.SHORT_ANSWER_MAX} characters.` })]);
+/** Answers saved so far in a quiz lesson: question ID to the answer. */
 exports.lessonQuizAnswersSchema = zod_1.z.object({
-    answers: zod_1.z.record(uuid, zod_1.z.number().int().min(0).max(5)).refine((a) => Object.keys(a).length <= 100, 'Too many answers.'),
+    answers: zod_1.z.record(uuid, exports.quizAnswerSchema).refine((a) => Object.keys(a).length <= 100, 'Too many answers.'),
 });
 /** A written answer and a link, autosaved while the learner works. */
 exports.assignmentDraftSchema = zod_1.z.object({
@@ -454,12 +477,16 @@ exports.uploadFinishSchema = zod_1.z.object({
     name: shortText(200).min(1),
     size: zod_1.z.number().int().min(1).max(exports.ASSIGNMENT_MAX_BYTES),
 });
-/** Staff review of a submitted version. Asking for changes needs a note the learner can act on. */
+/**
+ * Staff review of a submitted version. Asking for changes needs a note the learner can act on. The grade is in points
+ * (out of the assignment's maximum); with a rubric, the points for each criterion are sent and the grade is their sum.
+ */
 exports.submissionReviewSchema = zod_1.z
     .object({
     status: zod_1.z.enum(['needs_changes', 'approved']),
     feedback: shortText(5000).default(''),
-    grade: zod_1.z.number().int().min(0).max(100).optional().nullable(),
+    grade: zod_1.z.number().int().min(0).max(1000).optional().nullable(),
+    rubricScores: zod_1.z.array(zod_1.z.number().int().min(0).max(100)).max(exports.RUBRIC_MAX_CRITERIA).optional(),
 })
     .refine((r) => r.status === 'approved' || r.feedback.length >= 5, { path: ['feedback'], message: 'Say what needs to change, so the learner can fix it.' });
 /** Course builder: the whole outline in its new order (modules, then each lesson with the module it now sits in). */
@@ -487,17 +514,42 @@ exports.videoProgressSchema = zod_1.z.object({
     position: zod_1.z.number().min(0).max(86_400),
     duration: zod_1.z.number().min(1).max(86_400),
 });
+/** choice: multiple choice; true_false: two fixed answers; short: a written answer. */
+exports.QUESTION_TYPES = ['choice', 'true_false', 'short'];
 exports.questionSchema = zod_1.z
     .object({
+    type: zod_1.z.enum(exports.QUESTION_TYPES).default('choice'),
     prompt: shortText(500).min(5),
     order: zod_1.z.number().int().min(0).max(999).default(0),
-    options: zod_1.z.array(shortText(300).min(1)).min(2).max(6),
-    /** Counted from 1, as staff see the answers listed. */
-    correctAnswer: zod_1.z.number().int().min(1).max(6),
+    /** Multiple choice only; true or false questions always offer True and False. */
+    options: zod_1.z.array(shortText(300).min(1)).max(6).default([]),
+    /** Counted from 1, as staff see the answers listed (true or false: 1 is True, 2 is False). */
+    correctAnswer: zod_1.z.number().int().min(1).max(6).default(1),
+    /** Short answers: answers marked right automatically (case and extra spaces ignored). Empty: an instructor marks it. */
+    acceptedAnswers: zod_1.z.array(shortText(200).min(1)).max(10).default([]),
     explanation: shortText(1000).default(''),
     /** The quiz lesson the question belongs to; empty for the course's final quiz. */
     lessonId: uuid.optional().nullable().or(zod_1.z.literal('')),
 })
-    .refine((q) => q.correctAnswer <= q.options.length, { path: ['correctAnswer'], message: 'The right answer must be one of the answers listed (1 for the first line, 2 for the second, and so on).' });
-exports.quizAnswersSchema = zod_1.z.object({ answers: zod_1.z.array(zod_1.z.number().int().min(0).max(5)).min(1).max(100) });
+    .superRefine((q, ctx) => {
+    if (q.type === 'choice') {
+        if (q.options.length < 2)
+            ctx.addIssue({ code: 'custom', path: ['options'], message: 'Give at least two answers to choose from.' });
+        else if (q.correctAnswer > q.options.length)
+            ctx.addIssue({ code: 'custom', path: ['correctAnswer'], message: 'The right answer must be one of the answers listed (1 for the first line, 2 for the second, and so on).' });
+    }
+    if (q.type === 'true_false' && q.correctAnswer > 2)
+        ctx.addIssue({ code: 'custom', path: ['correctAnswer'], message: 'Choose True or False as the right answer.' });
+    // The final quiz is always marked straight away, so its short answers need at least one accepted answer.
+    if (q.type === 'short' && !q.lessonId && !q.acceptedAnswers.length) {
+        ctx.addIssue({ code: 'custom', path: ['acceptedAnswers'], message: 'The final quiz is marked straight away, so add at least one accepted answer.' });
+    }
+});
+/** The final quiz: one answer per question, in order (an option counted from 0, or the text of a short answer). */
+exports.quizAnswersSchema = zod_1.z.object({ answers: zod_1.z.array(exports.quizAnswerSchema).min(1).max(100) });
+/** Instructor marks for the short answers of a quiz attempt that wait for marking (true is right), with optional feedback. */
+exports.quizMarkingSchema = zod_1.z.object({
+    marks: zod_1.z.record(uuid, zod_1.z.boolean()).refine((m) => Object.keys(m).length <= 100, 'Too many marks.'),
+    feedback: shortText(5000).default(''),
+});
 //# sourceMappingURL=schemas.js.map

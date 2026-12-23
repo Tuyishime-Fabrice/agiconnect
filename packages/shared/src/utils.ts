@@ -218,3 +218,15 @@ export function youtubeId(input: string | null | undefined): string | null {
   }
   return id && YOUTUBE_ID.test(id) ? id : null;
 }
+
+/** A short answer as compared for marking: trimmed, lower case, single spaces, without a full stop at the end. */
+export function normalizeShortAnswer(v: string): string {
+  return v.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!]+$/, '').trim();
+}
+
+/** True when a written answer matches one of the accepted answers (case, extra spaces and a final full stop ignored). */
+export function shortAnswerMatches(answer: unknown, accepted: string[]): boolean {
+  if (typeof answer !== 'string' || !answer.trim()) return false;
+  const a = normalizeShortAnswer(answer);
+  return accepted.some((x) => normalizeShortAnswer(x) === a);
+}

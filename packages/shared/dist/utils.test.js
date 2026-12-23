@@ -116,4 +116,26 @@ const constants_1 = require("./constants");
     for (const bad of ['', 'https://vimeo.com/123', 'https://evil.example/watch?v=M7lc1UVf-VE', 'https://www.youtube.com/watch?v=short', 'javascript:alert(1)'])
         strict_1.default.equal(youtubeId(bad), null, bad);
 });
+(0, node_test_1.test)('short answers match accepted answers, ignoring case, spaces and a final full stop', async () => {
+    const { shortAnswerMatches } = await Promise.resolve().then(() => __importStar(require('./utils')));
+    strict_1.default.equal(shortAnswerMatches('  Mobile   Money. ', ['mobile money']), true);
+    strict_1.default.equal(shortAnswerMatches('MoMo', ['mobile money', 'momo']), true);
+    strict_1.default.equal(shortAnswerMatches('mobile', ['mobile money']), false);
+    strict_1.default.equal(shortAnswerMatches('', ['']), false);
+    strict_1.default.equal(shortAnswerMatches(2, ['2']), false);
+});
+(0, node_test_1.test)('assignment maximum points: rubric total, else the maximum, else 100', async () => {
+    const { assignmentMaxPoints } = await Promise.resolve().then(() => __importStar(require('./schemas')));
+    strict_1.default.equal(assignmentMaxPoints({ maxPoints: null, rubric: [] }), 100);
+    strict_1.default.equal(assignmentMaxPoints({ maxPoints: 20, rubric: [] }), 20);
+    strict_1.default.equal(assignmentMaxPoints({ maxPoints: 20, rubric: [{ points: 5 }, { points: 10 }] }), 15);
+});
+(0, node_test_1.test)('question types: choice needs two answers, the final quiz needs accepted short answers', async () => {
+    const { questionSchema } = await Promise.resolve().then(() => __importStar(require('./schemas')));
+    strict_1.default.equal(questionSchema.safeParse({ type: 'choice', prompt: 'Which one?', options: ['A'], correctAnswer: 1 }).success, false);
+    strict_1.default.equal(questionSchema.safeParse({ type: 'true_false', prompt: 'Is it true?', correctAnswer: 2 }).success, true);
+    strict_1.default.equal(questionSchema.safeParse({ type: 'true_false', prompt: 'Is it true?', correctAnswer: 3 }).success, false);
+    strict_1.default.equal(questionSchema.safeParse({ type: 'short', prompt: 'Name one?', lessonId: null }).success, false);
+    strict_1.default.equal(questionSchema.safeParse({ type: 'short', prompt: 'Name one?', lessonId: '0190c1a2-0000-7000-8000-000000000000' }).success, true);
+});
 //# sourceMappingURL=utils.test.js.map

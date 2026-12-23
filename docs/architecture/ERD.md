@@ -948,6 +948,9 @@ erDiagram
         Int timeLimitMinutes
         String submissionTypes
         DateTime dueAt
+        Int maxPoints
+        Json rubric
+        Boolean allowResubmit
         DateTime createdAt
         DateTime updatedAt
     }
@@ -980,8 +983,10 @@ erDiagram
         String lessonId FK
         Int order
         String prompt
+        String type
         String options
         Int correctIndex
+        String acceptedAnswers
         String explanation
         DateTime createdAt
         DateTime updatedAt
@@ -1003,6 +1008,7 @@ erDiagram
         String courseId FK
         String userId FK
         Int answers
+        Json written
         Int score
         Boolean passed
         DateTime createdAt
@@ -1016,6 +1022,11 @@ erDiagram
         DateTime deadlineAt
         DateTime submittedAt
         Boolean autoSubmitted
+        Boolean needsMarking
+        Json marks
+        DateTime markedAt
+        String markedBy
+        String feedback
         Int score
         Boolean passed
     }
@@ -1032,6 +1043,7 @@ erDiagram
         String reviewedBy
         String feedback
         Int grade
+        Int rubricScores
         DateTime createdAt
         DateTime updatedAt
     }
