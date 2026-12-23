@@ -11,6 +11,7 @@ import type { AuthContext } from '../../common/auth.types';
 import { CoursesModule, CoursesService, type CourseWithParts, courseParts, orderLessons } from './courses.module';
 import { createDemoCourse } from '../../seed/learn-demo-course';
 import { LearnWorkController, LearnWorkService } from './learn-work';
+import { LearnTeachController, LearnTeachService } from './learn-teach';
 import { M } from '../../i18n/messages';
 
 /** A video counts as watched once the learner has seen this share of it. */
@@ -385,5 +386,5 @@ export class LearnController {
 }
 
 /** AGI Learn (LMS). Separate from CoursesModule so the course rules stay in one place and the files do not import each other. */
-@Module({ imports: [CoursesModule], controllers: [LearnController, LearnWorkController], providers: [LearnService, LearnWorkService], exports: [LearnService] })
+@Module({ imports: [CoursesModule], controllers: [LearnController, LearnWorkController, LearnTeachController], providers: [LearnService, LearnWorkService, LearnTeachService], exports: [LearnService] })
 export class LearnModule {}

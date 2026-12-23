@@ -353,7 +353,7 @@ export type LessonAssignment = {
   draft: { text: string; link: string; files: AssignmentFileView[]; updatedAt: string } | null;
   versions: AssignmentVersion[];
 };
-export type StaffSubmission = AssignmentVersion & { learner: { id: string; name: string; email: string }; lesson: { id: string; title: string }; course: { id: string; title: string; slug: string } };
+export type StaffSubmission = AssignmentVersion & { learner: { id: string; name: string; email: string | null }; lesson: { id: string; title: string }; course: { id: string; title: string; slug: string } };
 export type LearnDashboard = {
   continue: (LearnCard & { resumeLessonTitle: string | null; progress: LearnProgress }) | null;
   courses: (LearnCard & { resumeLessonTitle: string | null; progress: LearnProgress; lastActiveAt: string })[];

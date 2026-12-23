@@ -54,6 +54,45 @@
         ]
       }
     },
+    "/api/uploads/{key}": {
+      "put": {
+        "operationId": "SystemController_upload",
+        "parameters": [
+          {
+            "name": "size",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exp",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sig",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "System"
+        ]
+      }
+    },
     "/api/dev/outbox": {
       "get": {
         "operationId": "SystemController_outbox",
@@ -1032,6 +1071,29 @@
       "get": {
         "operationId": "RecognitionController_certificates",
         "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Recognition"
+        ]
+      }
+    },
+    "/api/me/certificates/{code}": {
+      "get": {
+        "operationId": "RecognitionController_certificate",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -4882,6 +4944,96 @@
         ]
       }
     },
+    "/api/admin/courses/{id}/modules": {
+      "post": {
+        "operationId": "CoursesController_addModule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/admin/course-modules/{id}": {
+      "put": {
+        "operationId": "CoursesController_editModule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Courses"
+        ]
+      },
+      "delete": {
+        "operationId": "CoursesController_removeModule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/admin/courses/{id}/cover": {
+      "post": {
+        "operationId": "CoursesController_addCover",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
     "/api/admin/courses/{id}/lessons": {
       "get": {
         "operationId": "CoursesController_lessons",
@@ -5102,6 +5254,95 @@
         ]
       }
     },
+    "/api/admin/courses/{id}/instructors": {
+      "get": {
+        "operationId": "CoursesController_instructors",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Courses"
+        ]
+      },
+      "post": {
+        "operationId": "CoursesController_addInstructor",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/admin/learn/instructor-candidates": {
+      "get": {
+        "operationId": "CoursesController_candidates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/admin/courses/{id}/instructors/{userId}": {
+      "delete": {
+        "operationId": "CoursesController_removeInstructor",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
     "/api/admin/courses/{id}/learners": {
       "get": {
         "operationId": "CoursesController_learners",
@@ -5145,6 +5386,631 @@
         },
         "tags": [
           "Courses"
+        ]
+      }
+    },
+    "/api/learn/courses": {
+      "get": {
+        "operationId": "LearnController_catalogue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Learn"
+        ]
+      }
+    },
+    "/api/learn/me": {
+      "get": {
+        "operationId": "LearnController_dashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Learn"
+        ]
+      }
+    },
+    "/api/learn/courses/{slug}": {
+      "get": {
+        "operationId": "LearnController_detail",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Learn"
+        ]
+      }
+    },
+    "/api/learn/courses/{slug}/lessons/{lessonId}": {
+      "get": {
+        "operationId": "LearnController_lesson",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lessonId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Learn"
+        ]
+      }
+    },
+    "/api/learn/courses/{id}/enrol": {
+      "post": {
+        "operationId": "LearnController_enrol",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Learn"
+        ]
+      }
+    },
+    "/api/learn/lessons/{id}/complete": {
+      "put": {
+        "operationId": "LearnController_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Learn"
+        ]
+      },
+      "delete": {
+        "operationId": "LearnController_uncomplete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Learn"
+        ]
+      }
+    },
+    "/api/learn/lessons/{id}/video": {
+      "put": {
+        "operationId": "LearnController_video",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Learn"
+        ]
+      }
+    },
+    "/api/admin/learn/videos": {
+      "get": {
+        "operationId": "LearnController_videos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Learn"
+        ]
+      }
+    },
+    "/api/admin/learn/videos/check": {
+      "post": {
+        "operationId": "LearnController_checkVideos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Learn"
+        ]
+      }
+    },
+    "/api/admin/learn/demo-course": {
+      "post": {
+        "operationId": "LearnController_demoCourse",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Learn"
+        ]
+      }
+    },
+    "/api/learn/lessons/{id}/quiz/start": {
+      "post": {
+        "operationId": "LearnWorkController_start",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnWork"
+        ]
+      }
+    },
+    "/api/learn/quiz-attempts/{id}/answers": {
+      "put": {
+        "operationId": "LearnWorkController_save",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnWork"
+        ]
+      }
+    },
+    "/api/learn/quiz-attempts/{id}/submit": {
+      "post": {
+        "operationId": "LearnWorkController_submitQuiz",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnWork"
+        ]
+      }
+    },
+    "/api/learn/lessons/{id}/assignment/draft": {
+      "put": {
+        "operationId": "LearnWorkController_draft",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnWork"
+        ]
+      }
+    },
+    "/api/learn/lessons/{id}/assignment/files/start": {
+      "post": {
+        "operationId": "LearnWorkController_uploadStart",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnWork"
+        ]
+      }
+    },
+    "/api/learn/lessons/{id}/assignment/files/finish": {
+      "post": {
+        "operationId": "LearnWorkController_uploadFinish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnWork"
+        ]
+      }
+    },
+    "/api/learn/assignment-files/{id}": {
+      "delete": {
+        "operationId": "LearnWorkController_removeFile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnWork"
+        ]
+      },
+      "get": {
+        "operationId": "LearnWorkController_file",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnWork"
+        ]
+      }
+    },
+    "/api/learn/lessons/{id}/assignment/submit": {
+      "post": {
+        "operationId": "LearnWorkController_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnWork"
+        ]
+      }
+    },
+    "/api/admin/learn/submissions": {
+      "get": {
+        "operationId": "LearnWorkController_submissions",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnWork"
+        ]
+      }
+    },
+    "/api/admin/learn/submissions/{id}/review": {
+      "put": {
+        "operationId": "LearnWorkController_review",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnWork"
+        ]
+      }
+    },
+    "/api/admin/courses/{id}/outline": {
+      "put": {
+        "operationId": "LearnTeachController_reorder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnTeach"
+        ]
+      }
+    },
+    "/api/admin/courses/{id}/questions/order": {
+      "put": {
+        "operationId": "LearnTeachController_reorderQuestions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnTeach"
+        ]
+      }
+    },
+    "/api/admin/learn/overview": {
+      "get": {
+        "operationId": "LearnTeachController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnTeach"
+        ]
+      }
+    },
+    "/api/admin/courses/{id}/gradebook": {
+      "get": {
+        "operationId": "LearnTeachController_gradebook",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnTeach"
+        ]
+      }
+    },
+    "/api/admin/courses/{id}/gradebook.csv": {
+      "get": {
+        "operationId": "LearnTeachController_gradebookCsv",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnTeach"
+        ]
+      }
+    },
+    "/api/admin/courses/{id}/report": {
+      "get": {
+        "operationId": "LearnTeachController_report",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnTeach"
+        ]
+      }
+    },
+    "/api/admin/courses/{id}/certificates": {
+      "post": {
+        "operationId": "LearnTeachController_issue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "LearnTeach"
         ]
       }
     }

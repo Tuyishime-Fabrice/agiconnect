@@ -1078,7 +1078,10 @@ export declare const storyStaffCreateSchema: z.ZodObject<{
     reviewNote?: string | null | undefined;
 }>;
 export declare const COURSE_LEVELS: readonly ["beginner", "intermediate", "advanced"];
-export declare const COURSE_STATUSES: readonly ["draft", "published", "retired"];
+/** When a course certificate is issued: on passing, on passing plus every optional lesson, or by staff by hand. */
+export declare const CERTIFICATE_RULES: readonly ["completion", "completion_all", "manual"];
+/** review: an instructor has sent the course to staff for publishing. */
+export declare const COURSE_STATUSES: readonly ["draft", "review", "published", "retired"];
 /** Lessons stay small so they open quickly on a slow connection. */
 export declare const LESSON_MAX_CHARS = 50000;
 export declare const courseSchema: z.ZodObject<{
@@ -1091,13 +1094,14 @@ export declare const courseSchema: z.ZodObject<{
     estimatedMinutes: z.ZodDefault<z.ZodNumber>;
     cpdMinutes: z.ZodDefault<z.ZodNumber>;
     passMark: z.ZodDefault<z.ZodNumber>;
-    status: z.ZodDefault<z.ZodEnum<["draft", "published", "retired"]>>;
+    status: z.ZodDefault<z.ZodEnum<["draft", "review", "published", "retired"]>>;
     outcomes: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
     audience: z.ZodDefault<z.ZodString>;
     certificateEnabled: z.ZodDefault<z.ZodBoolean>;
+    certificateRule: z.ZodDefault<z.ZodEnum<["completion", "completion_all", "manual"]>>;
 }, "strip", z.ZodTypeAny, {
     pillarIds: string[];
-    status: "draft" | "published" | "retired";
+    status: "draft" | "published" | "review" | "retired";
     title: string;
     level: "beginner" | "intermediate" | "advanced";
     description: string;
@@ -1109,10 +1113,11 @@ export declare const courseSchema: z.ZodObject<{
     passMark: number;
     outcomes: string[];
     certificateEnabled: boolean;
+    certificateRule: "completion" | "completion_all" | "manual";
 }, {
     title: string;
     pillarIds?: string[] | undefined;
-    status?: "draft" | "published" | "retired" | undefined;
+    status?: "draft" | "published" | "review" | "retired" | undefined;
     level?: "beginner" | "intermediate" | "advanced" | undefined;
     description?: string | undefined;
     summary?: string | undefined;
@@ -1123,6 +1128,7 @@ export declare const courseSchema: z.ZodObject<{
     passMark?: number | undefined;
     outcomes?: string[] | undefined;
     certificateEnabled?: boolean | undefined;
+    certificateRule?: "completion" | "completion_all" | "manual" | undefined;
 }>;
 export declare const LESSON_KINDS: readonly ["text", "video", "quiz", "assignment"];
 export type LessonKind = (typeof LESSON_KINDS)[number];
@@ -1136,11 +1142,6 @@ export declare const moduleSchema: z.ZodObject<{
     title: string;
     order?: number | undefined;
 }>;
-/**
- * The 11 character video ID from a YouTube link (watch, youtu.be, embed, shorts, live, youtube-nocookie) or a bare ID.
- * Returns null for anything else, so only the ID is ever stored.
- */
-export declare function youtubeId(input: string | null | undefined): string | null;
 export declare const lessonSchema: z.ZodObject<{
     title: z.ZodString;
     order: z.ZodDefault<z.ZodNumber>;
@@ -1279,6 +1280,54 @@ export declare const submissionReviewSchema: z.ZodEffects<z.ZodObject<{
     feedback?: string | undefined;
     grade?: number | null | undefined;
 }>;
+/** Course builder: the whole outline in its new order (modules, then each lesson with the module it now sits in). */
+export declare const outlineOrderSchema: z.ZodObject<{
+    modules: z.ZodArray<z.ZodString, "many">;
+    lessons: z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        moduleId: z.ZodNullable<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        moduleId: string | null;
+        id: string;
+    }, {
+        moduleId: string | null;
+        id: string;
+    }>, "many">;
+}, "strip", z.ZodTypeAny, {
+    modules: string[];
+    lessons: {
+        moduleId: string | null;
+        id: string;
+    }[];
+}, {
+    modules: string[];
+    lessons: {
+        moduleId: string | null;
+        id: string;
+    }[];
+}>;
+/** Course builder: the questions of one quiz (a quiz lesson, or the final quiz when lessonId is null) in their new order. */
+export declare const questionOrderSchema: z.ZodObject<{
+    lessonId: z.ZodNullable<z.ZodString>;
+    ids: z.ZodArray<z.ZodString, "many">;
+}, "strip", z.ZodTypeAny, {
+    lessonId: string | null;
+    ids: string[];
+}, {
+    lessonId: string | null;
+    ids: string[];
+}>;
+/** Staff issue a course certificate by hand. The reason is kept in the audit log. */
+export declare const manualCertificateSchema: z.ZodObject<{
+    userId: z.ZodString;
+    reason: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    reason: string;
+    userId: string;
+}, {
+    reason: string;
+    userId: string;
+}>;
 export declare const LEARN_LENGTHS: readonly ["short", "medium", "long"];
 /** Catalogue length filter in minutes: under 1 hour, 1 to 4 hours, over 4 hours. */
 export declare function learnLength(minutes: number): (typeof LEARN_LENGTHS)[number];
@@ -1332,8 +1381,8 @@ export declare const questionSchema: z.ZodEffects<z.ZodObject<{
     prompt: string;
     correctAnswer: number;
     order?: number | undefined;
-    explanation?: string | undefined;
     lessonId?: string | null | undefined;
+    explanation?: string | undefined;
 }>, {
     options: string[];
     order: number;
@@ -1346,8 +1395,8 @@ export declare const questionSchema: z.ZodEffects<z.ZodObject<{
     prompt: string;
     correctAnswer: number;
     order?: number | undefined;
-    explanation?: string | undefined;
     lessonId?: string | null | undefined;
+    explanation?: string | undefined;
 }>;
 export declare const quizAnswersSchema: z.ZodObject<{
     answers: z.ZodArray<z.ZodNumber, "many">;

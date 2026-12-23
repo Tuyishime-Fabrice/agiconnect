@@ -74,6 +74,34 @@ export class RecognitionService {
     return { code: c.code, recipientName: c.recipientName, title: c.title, kind: c.kind, issuedAt: c.issuedAt, cpdMinutes: c.cpdMinutes, valid: !c.revokedAt, revokedAt: c.revokedAt, revokedReason: c.revokedAt ? c.revokedReason : null };
   }
 
+  /**
+   * The learner's own view of a certificate: the details, a QR code that opens Verify, and a LinkedIn "Add to profile"
+   * link (LinkedIn's documented add-certification URL; nothing is sent to LinkedIn until the learner opens it).
+   */
+  async certificateView(auth: AuthContext, code: string) {
+    const c = await this.prisma.certificate.findUnique({ where: { code: code.toUpperCase() } });
+    if (!c || c.userId !== auth.userId) throw new NotFoundException({ title: M.recognition.notFound });
+    const course = c.courseId ? await this.prisma.course.findUnique({ where: { id: c.courseId }, select: { slug: true } }) : null;
+    const verifyUrl = `${config().APP_URL}/verify/${c.code}`;
+    const li = new URLSearchParams({ startTask: 'CERTIFICATION_NAME', name: c.title, issueYear: String(c.issuedAt.getUTCFullYear()), issueMonth: String(c.issuedAt.getUTCMonth() + 1), certUrl: verifyUrl, certId: c.code });
+    const org = config().LINKEDIN_ORGANIZATION_ID;
+    if (org) li.set('organizationId', org);
+    else li.set('organizationName', 'AGI Community');
+    return {
+      code: c.code,
+      kind: c.kind,
+      title: c.title,
+      recipientName: c.recipientName,
+      issuedAt: c.issuedAt,
+      cpdMinutes: c.cpdMinutes,
+      courseSlug: course?.slug ?? null,
+      revoked: !!c.revokedAt,
+      verifyUrl,
+      qr: await QRCode.toString(verifyUrl, { type: 'svg', margin: 0, color: { dark: BRAND.forest, light: '#0000' } }),
+      linkedinUrl: c.revokedAt ? null : `https://www.linkedin.com/profile/add?${li}`,
+    };
+  }
+
   async certificatePdf(auth: AuthContext | null, code: string) {
     const c = await this.prisma.certificate.findUnique({ where: { code } });
     if (!c || (auth && c.userId !== auth.userId && !auth.permissions.has('members.read'))) throw new NotFoundException({ title: M.recognition.notFound });

@@ -155,7 +155,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             ) : null}
             <MainAction c={c} />
             {p?.certificateCode && (
-              <a href={mainUrl(`/verify/${p.certificateCode}`)} className={lbtn('quiet', 'mt-2 w-full')}>
+              <a href={lp(`/certificates/${p.certificateCode}`)} className={lbtn('quiet', 'mt-2 w-full')}>
                 <Icon name="award" size={18} />
                 {C.seeCertificate}
               </a>

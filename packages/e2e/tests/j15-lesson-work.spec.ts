@@ -66,7 +66,7 @@ test('J15 quiz lesson, assignment, review and a new version', async ({ page, bro
 
   // Staff: review in admin and ask for changes.
   await signInStaff(page);
-  await page.goto(`/admin/courses/${course.id}`);
+  await page.goto(`/admin/courses/${course.id}?tab=grades`);
   const review = page.getByRole('region', { name: 'Assignments to review' });
   await review.getByRole('button', { name: 'Review' }).click();
   await expect(page.getByText('My plan: save 10 percent of what I earn each month.')).toBeVisible();

@@ -43,3 +43,8 @@ export declare function kigaliMonthKey(date: Date): string;
 export declare function isQuietHours(at: Date): boolean;
 /** Next 07:00 Kigali after the given time. */
 export declare function nextQuietHoursEnd(at: Date): Date;
+/**
+ * The 11 character video ID from a YouTube link (watch, youtu.be, embed, shorts, live, youtube-nocookie) or a bare ID.
+ * Returns null for anything else, so only the ID is ever stored.
+ */
+export declare function youtubeId(input: string | null | undefined): string | null;

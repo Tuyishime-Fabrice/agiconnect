@@ -17,7 +17,7 @@ import { PrismaService } from '../../common/prisma.service';
 import { AuditService } from '../../common/audit.service';
 import { StorageService } from '../../infra/storage.service';
 import { NotificationService } from '../../infra/notifications.service';
-import { Auth, ClientIp, Perm } from '../../common/decorators';
+import { Auth, ClientIp, PermAny } from '../../common/decorators';
 import { ZodPipe } from '../../common/zod.pipe';
 import type { AuthContext } from '../../common/auth.types';
 import { hmac, randomToken, safeEqual } from '../../common/crypto';
@@ -65,6 +65,8 @@ export function sniffAssignmentFile(ext: string, head: Buffer, tail: Buffer): bo
 }
 
 const personName = (u: { email: string; profile: { firstName: string; lastName: string } | null }) => (u.profile ? `${u.profile.firstName} ${u.profile.lastName}`.trim() : '') || u.email;
+/** A name without falling back to the email, for instructors. */
+export const learnerName = (u: { profile: { firstName: string; lastName: string } | null }) => (u.profile ? `${u.profile.firstName} ${u.profile.lastName}`.trim() : '') || 'Learner';
 
 /**
  * AGI Learn Phase 2: quiz lessons and assignment lessons. Quiz answers and written answers are saved as the learner
@@ -394,8 +396,8 @@ export class LearnWorkService {
     const f = await this.prisma.assignmentFile.findUnique({ where: { id: fileId }, include: { submission: { select: { userId: true, lesson: { select: { courseId: true } } } } } });
     if (!f) throw new NotFoundException({ title: M.courses.fileNotFound });
     const mine = f.submission.userId === auth.userId;
-    const staff = auth.permissions.has('library.manage');
-    const teaches = !mine && !staff && !!(await this.prisma.courseInstructor.findUnique({ where: { courseId_userId: { courseId: f.submission.lesson.courseId, userId: auth.userId } } }));
+    const staff = this.courses.isAdmin(auth);
+    const teaches = !mine && !staff && (await this.courses.teaches(auth, f.submission.lesson.courseId));
     if (!mine && !staff && !teaches) throw new NotFoundException({ title: M.courses.fileNotFound });
     return this.storage.signedUrl(f.key, FILE_LINK_SECONDS, true);
   }
@@ -425,11 +427,14 @@ export class LearnWorkService {
     return rows.map((r) => ({ courseSlug: r.lesson.course.slug, courseTitle: r.lesson.course.title, lessonId: r.lesson.id, title: r.lesson.title, status: r.status, version: r.version, at: r.reviewedAt!.toISOString() }));
   }
 
-  // Staff review (Phase 3 adds the grading queue, the gradebook and instructor scoping)
+  // Staff review. Instructors see only the courses they teach, and learners' names without their emails (A-35).
 
-  async submissions(courseId: string | undefined, status: string | undefined) {
+  async submissions(auth: AuthContext, courseId: string | undefined, status: string | undefined) {
+    const ids = await this.courses.managedCourseIds(auth);
+    if (courseId && ids && !ids.includes(courseId)) return [];
+    const scope = courseId ? { courseId } : ids ? { courseId: { in: ids } } : {};
     const rows = await this.prisma.assignmentSubmission.findMany({
-      where: { status: status ? status : { notIn: ['draft'] }, ...(courseId ? { lesson: { courseId } } : {}) },
+      where: { status: status ? status : { notIn: ['draft'] }, lesson: scope },
       orderBy: [{ submittedAt: 'asc' }],
       take: 200,
       include: {
@@ -440,7 +445,8 @@ export class LearnWorkService {
     });
     return rows.map((s) => ({
       ...this.versionView(s, s.lesson.dueAt),
-      learner: { id: s.user.id, name: personName(s.user), email: s.user.email },
+      // Instructors get the learner's name only, never the email (A-35).
+      learner: { id: s.user.id, name: ids ? learnerName(s.user) : personName(s.user), email: ids ? null : s.user.email },
       lesson: { id: s.lesson.id, title: s.lesson.title },
       course: s.lesson.course,
     }));
@@ -448,7 +454,7 @@ export class LearnWorkService {
 
   async review(actor: AuthContext, id: string, input: z.infer<typeof submissionReviewSchema>, ip?: string) {
     const s = await this.prisma.assignmentSubmission.findUnique({ where: { id }, include: { lesson: true } });
-    if (!s) throw new NotFoundException({ title: M.courses.submissionNotFound });
+    if (!s || !(this.courses.isAdmin(actor) || (await this.courses.teaches(actor, s.lesson.courseId)))) throw new NotFoundException({ title: M.courses.submissionNotFound });
     if (s.status !== 'submitted') throw new BadRequestException({ title: M.courses.notReviewable });
     if (s.userId === actor.userId) throw new ForbiddenException();
     const approved = input.status === 'approved';
@@ -534,14 +540,14 @@ export class LearnWorkController {
     return this.work.submit(auth, id);
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Get('admin/learn/submissions')
-  submissions(@Query('courseId') courseId?: string, @Query('status') status?: string) {
+  submissions(@Auth() auth: AuthContext, @Query('courseId') courseId?: string, @Query('status') status?: string) {
     const ok = (v?: string) => (v && /^[0-9a-f-]{36}$/i.test(v) ? v : undefined);
-    return this.work.submissions(ok(courseId), status && ['submitted', 'needs_changes', 'approved', 'replaced'].includes(status) ? status : undefined);
+    return this.work.submissions(auth, ok(courseId), status && ['submitted', 'needs_changes', 'approved', 'replaced'].includes(status) ? status : undefined);
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Put('admin/learn/submissions/:id/review')
   review(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(submissionReviewSchema)) b: z.infer<typeof submissionReviewSchema>, @ClientIp() ip?: string) {
     return this.work.review(auth, id, b, ip);

@@ -31,7 +31,8 @@ function Review({ sub, onDone }: { sub: StaffSubmission; onDone: () => Promise<u
         {sub.late && <Badge tone="terracotta">{s.reviewLate}</Badge>}
       </div>
       <p className="mt-1 text-sm text-sage-700">
-        {sub.learner.email}, {dateTime(sub.submittedAt)}
+        {sub.course.title}, {sub.learner.email ? `${sub.learner.email}, ` : ''}
+        {dateTime(sub.submittedAt)}
       </p>
       {sub.text && (
         <div className="mt-4">
@@ -86,20 +87,24 @@ function Review({ sub, onDone }: { sub: StaffSubmission; onDone: () => Promise<u
   );
 }
 
-/** Assignments to review for one course (Phase 3 adds a queue across all courses, and instructor scoping). */
-export function Submissions({ courseId }: { courseId: string }) {
+/**
+ * Assignments to review: for one course, or (without courseId) the grading queue across every course one manages.
+ * The API keeps instructors to their own courses and leaves out learners' emails for them.
+ */
+export function Submissions({ courseId, title, intro }: { courseId?: string; title?: string; intro?: string }) {
   const [filter, setFilter] = useState('submitted');
-  const { data, error, reload } = useApi<StaffSubmission[]>(`/admin/learn/submissions?courseId=${courseId}${filter === 'all' ? '' : `&status=${filter}`}`);
+  const q = new URLSearchParams({ ...(courseId ? { courseId } : {}), ...(filter === 'all' ? {} : { status: filter }) });
+  const { data, error, reload } = useApi<StaffSubmission[]>(`/admin/learn/submissions?${q}`);
   const [open, setOpen] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const current = data?.find((x) => x.id === open) ?? null;
   return (
     <Section
-      title={s.submissions}
-      className="mt-10"
+      title={title ?? s.submissions}
+      className={courseId ? 'mt-10' : ''}
       action={<Select label={s.reviewFilter} name="filter" value={filter} onChange={(e) => setFilter(e.target.value)} options={Object.entries(s.reviewFilterOpts).map(([value, label]) => ({ value, label }))} />}
     >
-      <p className="mb-4 max-w-3xl text-sm text-sage-700">{s.submissionsIntro}</p>
+      <p className="mb-4 max-w-3xl text-sm text-sage-700">{intro ?? s.submissionsIntro}</p>
       {done && (
         <div className="mb-3">
           <Alert tone="success">{s.reviewDone}</Alert>
@@ -125,8 +130,8 @@ export function Submissions({ courseId }: { courseId: string }) {
           label={s.submissions}
           empty={s.submissionsNone}
           columns={[
-            { label: s.cols.learner, render: (r) => <><strong>{r.learner.name}</strong><br /><span className="text-xs text-sage-600">{r.learner.email}</span></> },
-            { label: s.cols.lesson, render: (r) => <>{r.lesson.title}<br /><span className="text-xs text-sage-600">{s.reviewVersion(r.version)}</span></> },
+            { label: s.cols.learner, render: (r) => <><strong>{r.learner.name}</strong>{r.learner.email && <span className="block text-xs text-sage-600">{r.learner.email}</span>}</> },
+            { label: s.cols.lesson, render: (r) => <>{r.lesson.title}{!courseId && <span className="block text-xs font-semibold text-forest-700">{r.course.title}</span>}<span className="block text-xs text-sage-600">{s.reviewVersion(r.version)}</span></> },
             { label: s.cols.sent, render: (r) => <>{dateTime(r.submittedAt)}{r.late && <> <Badge tone="terracotta">{s.reviewLate}</Badge></>}</> },
             { label: s.cols.status, render: (r) => <Badge tone={r.status === 'approved' ? 'green' : r.status === 'needs_changes' ? 'terracotta' : 'neutral'}>{s.reviewStatus[r.status] ?? r.status}</Badge> },
             {

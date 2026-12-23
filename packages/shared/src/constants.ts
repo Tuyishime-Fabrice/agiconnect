@@ -8,13 +8,15 @@ export const ROLES = [
   'event_coordinator',
   'moderator',
   'organisation_admin',
+  /** AGI Learn: builds and grades only the courses they are assigned to (course_instructor). */
+  'instructor',
   'administrator',
   'super_admin',
 ] as const;
 export type Role = (typeof ROLES)[number];
 
 /** Roles that must use two-factor authentication before reaching the admin area (SRS 3.1, IAM-06). */
-export const STAFF_ROLES: Role[] = ['opportunities_editor', 'event_coordinator', 'moderator', 'administrator', 'super_admin'];
+export const STAFF_ROLES: Role[] = ['opportunities_editor', 'event_coordinator', 'moderator', 'instructor', 'administrator', 'super_admin'];
 
 /** Roles that are scoped to one object (a pillar or a Circle). */
 export const SCOPED_ROLES: Partial<Record<Role, 'pillar' | 'circle'>> = {
@@ -34,6 +36,8 @@ export const PERMISSIONS = [
   'events.checkin',
   'circles.manage',
   'library.manage',
+  /** Build, preview and grade the courses one is an instructor of (never other courses). */
+  'courses.teach',
   'organisations.manage',
   'payments.read',
   'payments.refund',
@@ -97,6 +101,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   event_coordinator: ['admin.access', 'events.manage', 'events.checkin', 'circles.manage'],
   moderator: ['admin.access', 'moderation.act', 'reports.read'],
   organisation_admin: [],
+  instructor: ['admin.access', 'courses.teach'],
   administrator: ADMIN_PERMISSIONS,
   super_admin: [...PERMISSIONS],
 };

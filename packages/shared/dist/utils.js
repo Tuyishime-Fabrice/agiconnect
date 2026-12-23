@@ -13,6 +13,7 @@ exports.kigaliMidnightAfter = kigaliMidnightAfter;
 exports.kigaliMonthKey = kigaliMonthKey;
 exports.isQuietHours = isQuietHours;
 exports.nextQuietHoursEnd = nextQuietHoursEnd;
+exports.youtubeId = youtubeId;
 /** Whole RWF with comma grouping, for example "RWF 15,000". Never decimals (build prompt 3.4). */
 function formatRwf(amount) {
     const n = Math.round(amount);
@@ -189,5 +190,37 @@ function nextQuietHoursEnd(at) {
     if (kigali.getUTCHours() >= 7)
         d += 24 * 3600_000;
     return new Date(d - 2 * 3600_000);
+}
+const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
+/**
+ * The 11 character video ID from a YouTube link (watch, youtu.be, embed, shorts, live, youtube-nocookie) or a bare ID.
+ * Returns null for anything else, so only the ID is ever stored.
+ */
+function youtubeId(input) {
+    const v = (input ?? '').trim();
+    if (!v)
+        return null;
+    if (YOUTUBE_ID.test(v))
+        return v;
+    let u;
+    try {
+        u = new URL(v);
+    }
+    catch {
+        return null;
+    }
+    const host = u.hostname.replace(/^(www|m|music)\./, '');
+    let id = null;
+    if (host === 'youtu.be')
+        id = u.pathname.split('/')[1] ?? null;
+    else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+        if (u.pathname === '/watch')
+            id = u.searchParams.get('v');
+        else {
+            const m = u.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/?#]+)/);
+            id = m?.[1] ?? null;
+        }
+    }
+    return id && YOUTUBE_ID.test(id) ? id : null;
 }
 //# sourceMappingURL=utils.js.map

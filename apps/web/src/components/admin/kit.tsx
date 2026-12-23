@@ -12,11 +12,13 @@ export const fromKigaliInput = (v: string) => (v ? `${v}:00+02:00` : null);
 export type FieldSpec = {
   name: string;
   label: string;
-  type?: 'text' | 'textarea' | 'number' | 'select' | 'checkbox' | 'date' | 'datetime' | 'list' | 'lines' | 'multi' | 'url' | 'email' | 'colour';
+  type?: 'text' | 'textarea' | 'number' | 'select' | 'checkbox' | 'date' | 'datetime' | 'list' | 'lines' | 'multi' | 'url' | 'email' | 'colour' | 'slot';
   options?: { value: string; label: string }[];
   required?: boolean;
   hint?: string;
   nullable?: boolean;
+  /** For type 'slot': a control the caller owns (and submits itself), shown full width in its place in the form. */
+  render?: () => ReactNode;
 };
 
 function initialValue(f: FieldSpec, v: unknown): string | boolean | string[] {
@@ -30,6 +32,7 @@ function initialValue(f: FieldSpec, v: unknown): string | boolean | string[] {
 }
 
 function output(f: FieldSpec, raw: string | boolean | string[]): unknown {
+  if (f.type === 'slot') return undefined;
   if (f.type === 'checkbox') return !!raw;
   if (f.type === 'multi') return raw;
   const s = String(raw).trim();
@@ -73,6 +76,7 @@ export function SpecForm({ fields, initial, keep = [], submitLabel, onSubmit, on
         {fields.map((f) => {
           const common = { id: fid(f.name), name: f.name, label: f.label, hint: f.hint, error: errs[f.name], required: f.required };
           const wide = ['textarea', 'lines', 'multi'].includes(f.type ?? '') ? 'md:col-span-2' : '';
+          if (f.type === 'slot') return <div key={f.name} className="mb-4 md:col-span-2">{f.render?.()}</div>;
           if (f.type === 'checkbox') return <div key={f.name} className="md:col-span-2"><Check id={fid(f.name)} name={f.name} label={f.label} hint={f.hint} checked={!!vals[f.name]} onChange={(e) => set(f.name, e.target.checked)} /></div>;
           if (f.type === 'textarea' || f.type === 'lines') return <div key={f.name} className={wide}><TextArea {...common} rows={f.type === 'lines' ? 4 : 6} value={String(vals[f.name])} onChange={(e) => set(f.name, e.target.value)} /></div>;
           if (f.type === 'select') return <div key={f.name}><Select {...common} value={String(vals[f.name])} onChange={(e) => set(f.name, e.target.value)} options={f.options ?? []} /></div>;

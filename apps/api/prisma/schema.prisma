@@ -1326,6 +1326,8 @@ model Course {
   outcomes           String[]           @default([])
   audience           String             @default("")
   certificateEnabled Boolean            @default(true)
+  /// completion: when the course is passed; completion_all: also every optional lesson; manual: staff issue it (A-37).
+  certificateRule    String             @default("completion")
   /// The test course for staff, always shown with a "Demo" label (A-30).
   isDemo             Boolean            @default(false)
   createdAt          DateTime           @default(now())
@@ -1460,6 +1462,8 @@ model CourseEnrolment {
   lastLessonId       String?   @db.Uuid
   bestScore          Int?
   passedAt           DateTime?
+  /// Taken by staff or an instructor while the course was not published: left out of reports, never certified.
+  isPreview          Boolean   @default(false)
   startedAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
   course             Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)

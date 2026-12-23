@@ -101,7 +101,7 @@ const constants_1 = require("./constants");
     strict_1.default.equal((0, utils_1.kigaliMonthKey)(new Date('2027-01-31T21:59:00Z')), '2027-01');
 });
 (0, node_test_1.test)('youtubeId keeps only the 11 character ID from the usual YouTube links', async () => {
-    const { youtubeId } = await Promise.resolve().then(() => __importStar(require('./schemas')));
+    const { youtubeId } = await Promise.resolve().then(() => __importStar(require('./utils')));
     for (const link of [
         'https://www.youtube.com/watch?v=M7lc1UVf-VE',
         'https://youtube.com/watch?v=M7lc1UVf-VE&t=30s',

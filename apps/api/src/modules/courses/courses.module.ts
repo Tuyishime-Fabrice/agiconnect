@@ -2,14 +2,15 @@ import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get,
 import type { Response } from 'express';
 import type { Course, CourseEnrolment, CourseLesson, CourseModule, Prisma } from '@prisma/client';
 import { z } from 'zod';
-import { COURSE_LEVELS, courseSchema, lessonSchema, moduleSchema, questionSchema, quizAnswersSchema, slugify, youtubeId } from '@agi/shared';
+import { COURSE_LEVELS, ROLE_PERMISSIONS, type Role, courseSchema, lessonSchema, moduleSchema, questionSchema, quizAnswersSchema, slugify, youtubeId } from '@agi/shared';
 import { PrismaService } from '../../common/prisma.service';
 import { AuditService } from '../../common/audit.service';
 import { RateLimitService } from '../../common/rate-limit.service';
 import { AnalyticsService } from '../../infra/analytics.service';
 import { StorageService } from '../../infra/storage.service';
 import { upload } from '../profiles/profiles.controller';
-import { Auth, ClientIp, MaybeAuth, OptionalAuth, Perm } from '../../common/decorators';
+import { Auth, ClientIp, MaybeAuth, OptionalAuth, Perm, PermAny } from '../../common/decorators';
+import { NotificationService } from '../../infra/notifications.service';
 import { ZodPipe } from '../../common/zod.pipe';
 import type { AuthContext } from '../../common/auth.types';
 import { randomToken } from '../../common/crypto';
@@ -21,7 +22,7 @@ import { M } from '../../i18n/messages';
 
 const listSchema = z.object({ pillar: z.string().uuid().optional(), level: z.enum(COURSE_LEVELS).optional() });
 export type Access = 'ok' | 'sign_in' | 'upgrade';
-export type CourseWithParts = Course & { lessons: CourseLesson[]; modules: CourseModule[]; _count: { questions: number } };
+export type CourseWithParts = Course & { lessons: CourseLesson[]; modules: CourseModule[]; _count: { questions: number }; viewerTeaches?: boolean };
 
 export const byOrder = { orderBy: [{ order: 'asc' as const }, { createdAt: 'asc' as const }] };
 /** Lessons, modules and the number of final-quiz questions (questions of quiz lessons are not counted). */
@@ -44,20 +45,57 @@ export class CoursesService {
     private readonly analytics: AnalyticsService,
     private readonly rec: RecognitionService,
     private readonly storage: StorageService,
+    private readonly notify: NotificationService,
   ) {}
 
-  access(c: Pick<Course, 'accessLevel'>, auth?: AuthContext): Access {
+  access(c: Pick<Course, 'accessLevel'> & { viewerTeaches?: boolean }, auth?: AuthContext): Access {
     if (!auth) return 'sign_in';
-    if (auth.permissions.has('library.manage')) return 'ok';
+    if (auth.permissions.has('library.manage') || c.viewerTeaches) return 'ok';
     if (c.accessLevel === 'explorer') return 'ok';
     return auth.entitlements.has('library.full') ? 'ok' : 'upgrade';
   }
 
   async load(where: Prisma.CourseWhereUniqueInput, auth?: AuthContext): Promise<CourseWithParts> {
     const c = await this.prisma.course.findUnique({ where, include: courseParts });
-    // Drafts and retired courses are visible to staff only, so they can preview before publishing.
-    if (!c || (c.status !== 'published' && !auth?.permissions.has('library.manage'))) throw new NotFoundException({ title: M.courses.notFound });
-    return orderLessons(c);
+    if (!c) throw new NotFoundException({ title: M.courses.notFound });
+    const viewerTeaches = await this.teaches(auth, c.id);
+    // Drafts, courses in review and retired courses are visible to staff and the course's instructors only, so they can preview.
+    if (c.status !== 'published' && !this.isAdmin(auth) && !viewerTeaches) throw new NotFoundException({ title: M.courses.notFound });
+    return { ...orderLessons(c), viewerTeaches };
+  }
+
+  // Who may build and grade a course (LMS Phase 3): staff with library rights, or the course's own instructors.
+
+  isAdmin(auth?: AuthContext): boolean {
+    return !!auth?.permissions.has('library.manage');
+  }
+
+  async teaches(auth: AuthContext | undefined, courseId: string): Promise<boolean> {
+    if (!auth?.permissions.has('courses.teach')) return false;
+    return !!(await this.prisma.courseInstructor.findUnique({ where: { courseId_userId: { courseId, userId: auth.userId } } }));
+  }
+
+  /** Courses this person may manage: null means every course. */
+  async managedCourseIds(auth: AuthContext): Promise<string[] | null> {
+    if (this.isAdmin(auth)) return null;
+    if (!auth.permissions.has('courses.teach')) return [];
+    return (await this.prisma.courseInstructor.findMany({ where: { userId: auth.userId }, select: { courseId: true } })).map((r) => r.courseId);
+  }
+
+  /** Throws "not found" (rather than "forbidden") for a course one may not manage, so other courses are not revealed. */
+  async assertManage(auth: AuthContext, courseId: string | null | undefined): Promise<string> {
+    if (!courseId || !(this.isAdmin(auth) || (await this.teaches(auth, courseId)))) throw new NotFoundException({ title: M.courses.notFound });
+    return courseId;
+  }
+
+  async courseOf(kind: 'lesson' | 'module' | 'question', id: string): Promise<string | null> {
+    const row =
+      kind === 'lesson'
+        ? await this.prisma.courseLesson.findUnique({ where: { id }, select: { courseId: true } })
+        : kind === 'module'
+          ? await this.prisma.courseModule.findUnique({ where: { id }, select: { courseId: true } })
+          : await this.prisma.courseQuestion.findUnique({ where: { id }, select: { courseId: true } });
+    return row?.courseId ?? null;
   }
 
   /** Lessons this member has completed, from lesson_progress (AGI Learn Phase 1 moved it there from the enrolment). */
@@ -149,8 +187,10 @@ export class CoursesService {
   async enrol(c: Course, auth: AuthContext) {
     const existing = await this.prisma.courseEnrolment.findUnique({ where: { courseId_userId: { courseId: c.id, userId: auth.userId } } });
     if (existing) return existing;
-    const e = await this.prisma.courseEnrolment.upsert({ where: { courseId_userId: { courseId: c.id, userId: auth.userId } }, create: { courseId: c.id, userId: auth.userId }, update: {} });
-    await this.analytics.track('course_started', auth.userId, { course: c.id });
+    // Taking a course before it is published is a preview: kept apart from reports and never certified.
+    const isPreview = c.status !== 'published';
+    const e = await this.prisma.courseEnrolment.upsert({ where: { courseId_userId: { courseId: c.id, userId: auth.userId } }, create: { courseId: c.id, userId: auth.userId, isPreview }, update: {} });
+    if (!isPreview) await this.analytics.track('course_started', auth.userId, { course: c.id });
     return e;
   }
 
@@ -208,17 +248,46 @@ export class CoursesService {
   /** Passed when every required lesson is done and, if the course has a quiz, the best score reaches the pass mark. Issues the certificate (if the course gives one) and CPD once. */
   async maybeComplete(userId: string, c: CourseWithParts, e: CourseEnrolment) {
     const required = c.lessons.filter((l) => l.required);
-    if (e.passedAt || !required.length) return;
+    // Already passed: an optional lesson done later can still meet a completion_all rule.
+    if (e.passedAt) return void (await this.maybeCertify(userId, c));
+    if (!required.length) return;
     const done = await this.doneSet(userId, required.map((l) => l.id));
     const allDone = required.every((l) => done.has(l.id));
     const quizOk = c._count.questions === 0 || (e.bestScore ?? 0) >= c.passMark;
     if (!allDone || !quizOk) return;
     const now = new Date();
     const claimed = await this.prisma.courseEnrolment.updateMany({ where: { id: e.id, passedAt: null }, data: { passedAt: now } });
-    if (!claimed.count) return;
-    if (c.certificateEnabled) await this.rec.issueCertificate(userId, 'course', c.title, { courseId: c.id }, c.cpdMinutes);
+    if (!claimed.count || e.isPreview) return;
     await this.rec.awardCpd(userId, c.cpdMinutes, 'course', c.id, c.title, now);
     await this.analytics.track('course_passed', userId, { course: c.id, score: e.bestScore ?? null });
+    await this.maybeCertify(userId, c);
+  }
+
+  /**
+   * Issues the course certificate when the course's rule is met (A-37): completion (the course is passed),
+   * completion_all (passed and every optional lesson done too) or manual (staff issue it). Safe to call again.
+   */
+  async maybeCertify(userId: string, c: CourseWithParts) {
+    if (!c.certificateEnabled || c.certificateRule === 'manual') return null;
+    const e = await this.prisma.courseEnrolment.findUnique({ where: { courseId_userId: { courseId: c.id, userId } } });
+    if (!e?.passedAt || e.isPreview) return null;
+    if (c.certificateRule === 'completion_all') {
+      const done = await this.doneSet(userId, c.lessons.map((l) => l.id));
+      if (!c.lessons.every((l) => done.has(l.id))) return null;
+    }
+    return this.rec.issueCertificate(userId, 'course', c.title, { courseId: c.id }, c.cpdMinutes);
+  }
+
+  /** Staff issue a course certificate by hand (manual rule, or a learner who met the rule another way). Audited, with a reason. */
+  async issueManually(actor: AuthContext, courseId: string, userId: string, reason: string, ip?: string) {
+    const c = await this.prisma.course.findUnique({ where: { id: courseId } });
+    if (!c) throw new NotFoundException({ title: M.courses.notFound });
+    if (!c.certificateEnabled) throw new BadRequestException({ title: M.courses.noCertificate });
+    const e = await this.prisma.courseEnrolment.findUnique({ where: { courseId_userId: { courseId, userId } } });
+    if (!e || e.isPreview) throw new BadRequestException({ title: M.courses.notEnrolled });
+    const cert = await this.rec.issueCertificate(userId, 'course', c.title, { courseId }, c.cpdMinutes);
+    await this.audit.log({ actorId: actor.userId, action: 'certificate.issue_manual', entity: 'certificate', entityId: cert.id, after: { courseId, userId, reason }, ip });
+    return { code: cert.code };
   }
 
   async quiz(auth: AuthContext | undefined, slug: string) {
@@ -277,9 +346,10 @@ export class CoursesService {
 
   // Staff
 
-  async adminList() {
-    const rows = await this.prisma.course.findMany({ orderBy: { createdAt: 'desc' }, include: { _count: { select: { lessons: true, questions: true, enrolments: true } } }, take: 300 });
-    const passed = await this.prisma.courseEnrolment.groupBy({ by: ['courseId'], where: { passedAt: { not: null } }, _count: true });
+  async adminList(auth: AuthContext) {
+    const ids = await this.managedCourseIds(auth);
+    const rows = await this.prisma.course.findMany({ where: ids ? { id: { in: ids } } : {}, orderBy: { createdAt: 'desc' }, include: { _count: { select: { lessons: true, questions: true, enrolments: true } } }, take: 300 });
+    const passed = await this.prisma.courseEnrolment.groupBy({ by: ['courseId'], where: { passedAt: { not: null }, isPreview: false, ...(ids ? { courseId: { in: ids } } : {}) }, _count: true });
     return rows.map(({ _count, ...c }) => ({ ...c, lessons: _count.lessons, questions: _count.questions, learners: _count.enrolments, passed: passed.find((p) => p.courseId === c.id)?._count ?? 0 }));
   }
 
@@ -296,8 +366,16 @@ export class CoursesService {
   }
 
   async upsert(actor: AuthContext, id: string | null, input: z.infer<typeof courseSchema>, ip?: string) {
+    if (id) await this.assertManage(actor, id);
     const before = id ? await this.prisma.course.findUnique({ where: { id }, include: { _count: { select: { lessons: true } } } }) : null;
     if (id && !before) throw new NotFoundException({ title: M.courses.notFound });
+    if (!this.isAdmin(actor)) {
+      // Instructors build and send for review; staff publish, retire, and set who can take the course and its CPD hours (A-35).
+      const fromStatus = before?.status ?? 'draft';
+      const teachable = ['draft', 'review'];
+      if (input.status !== fromStatus && !(teachable.includes(fromStatus) && teachable.includes(input.status))) throw new ForbiddenException({ title: M.courses.instructorStatus });
+      if (input.accessLevel !== (before?.accessLevel ?? 'explorer') || input.cpdMinutes !== (before?.cpdMinutes ?? 0)) throw new ForbiddenException({ title: M.courses.instructorField });
+    }
     if (input.status === 'published' && !before?._count.lessons) throw new BadRequestException({ title: M.courses.publishNeedsLesson });
     const data = {
       ...input,
@@ -307,8 +385,61 @@ export class CoursesService {
     const c = before
       ? await this.prisma.course.update({ where: { id: before.id }, data })
       : await this.prisma.course.create({ data: { ...data, slug: `${slugify(input.title).slice(0, 60)}-${randomToken(3).toLowerCase().replace(/[^a-z0-9]/g, 'x')}`, createdBy: actor.userId } });
+    // An instructor who creates a course teaches it.
+    if (!before && !this.isAdmin(actor)) await this.prisma.courseInstructor.create({ data: { courseId: c.id, userId: actor.userId } });
     await this.audit.log({ actorId: actor.userId, action: id ? 'course.update' : 'course.create', entity: 'course', entityId: c.id, before: before ?? undefined, after: c, ip });
+    if (c.status === 'review' && before?.status !== 'review') await this.tellReviewers(actor, c);
     return c;
+  }
+
+  /** Lets library staff know a course is waiting to be published. */
+  private async tellReviewers(actor: AuthContext, c: Course) {
+    const roles = (Object.keys(ROLE_PERMISSIONS) as Role[]).filter((r) => ROLE_PERMISSIONS[r].includes('library.manage'));
+    const staff = await this.prisma.userRole.findMany({ where: { role: { in: roles }, user: { status: 'active' } }, select: { userId: true }, distinct: ['userId'] });
+    const me = await this.prisma.memberProfile.findUnique({ where: { userId: actor.userId }, select: { firstName: true, lastName: true } });
+    const name = me ? `${me.firstName} ${me.lastName}`.trim() : 'An instructor';
+    for (const s of staff) {
+      if (s.userId === actor.userId) continue;
+      await this.notify.notify(s.userId, { category: 'account', type: 'course_review', title: M.courses.sentForReviewTitle, body: M.courses.sentForReviewBody(name, c.title), link: `/admin/courses/${c.id}` });
+    }
+  }
+
+  // Instructors of a course (assigned by staff with library rights).
+
+  async instructorList(courseId: string) {
+    const rows = await this.prisma.courseInstructor.findMany({
+      where: { courseId },
+      orderBy: { createdAt: 'asc' },
+      include: { user: { select: { email: true, profile: { select: { firstName: true, lastName: true } } } } },
+    });
+    return rows.map((r) => ({ userId: r.userId, name: r.user.profile ? `${r.user.profile.firstName} ${r.user.profile.lastName}`.trim() : '', email: r.user.email, addedAt: r.createdAt }));
+  }
+
+  /** People who may be made instructors: they hold the Instructor role (granted by a super administrator). */
+  async instructorCandidates() {
+    const rows = await this.prisma.userRole.findMany({
+      where: { role: 'instructor', user: { status: 'active' } },
+      distinct: ['userId'],
+      include: { user: { select: { email: true, profile: { select: { firstName: true, lastName: true } } } } },
+    });
+    return rows.map((r) => ({ userId: r.userId, name: r.user.profile ? `${r.user.profile.firstName} ${r.user.profile.lastName}`.trim() : '', email: r.user.email }));
+  }
+
+  async addInstructor(actor: AuthContext, courseId: string, userId: string, reason: string, ip?: string) {
+    const c = await this.prisma.course.findUnique({ where: { id: courseId } });
+    if (!c) throw new NotFoundException({ title: M.courses.notFound });
+    const role = await this.prisma.userRole.findFirst({ where: { userId, role: 'instructor', user: { status: 'active' } } });
+    if (!role) throw new BadRequestException({ title: M.courses.notInstructor });
+    await this.prisma.courseInstructor.upsert({ where: { courseId_userId: { courseId, userId } }, create: { courseId, userId }, update: {} });
+    await this.audit.log({ actorId: actor.userId, action: 'course.instructor_add', entity: 'course', entityId: courseId, after: { userId, reason }, ip });
+    await this.notify.notify(userId, { category: 'account', type: 'course_instructor', title: M.courses.instructorAddedTitle, body: M.courses.instructorAdded(c.title), link: `/admin/courses/${courseId}` });
+    return this.instructorList(courseId);
+  }
+
+  async removeInstructor(actor: AuthContext, courseId: string, userId: string, reason: string, ip?: string) {
+    await this.prisma.courseInstructor.deleteMany({ where: { courseId, userId } });
+    await this.audit.log({ actorId: actor.userId, action: 'course.instructor_remove', entity: 'course', entityId: courseId, after: { userId, reason }, ip });
+    return this.instructorList(courseId);
   }
 
   async upsertLesson(actor: AuthContext, courseId: string | null, lessonId: string | null, input: z.infer<typeof lessonSchema>, ip?: string) {
@@ -459,7 +590,7 @@ export class CoursesService {
     const ids = new Set(c.lessons.map((l) => l.id));
     const doneRows = await this.prisma.lessonProgress.groupBy({ by: ['userId'], where: { lessonId: { in: [...ids] }, completedAt: { not: null } }, _count: true });
     const rows = await this.prisma.courseEnrolment.findMany({
-      where: { courseId },
+      where: { courseId, isPreview: false },
       orderBy: { startedAt: 'desc' },
       include: { user: { select: { email: true, profile: { select: { firstName: true, lastName: true } } } } },
       take: 2000,
@@ -481,6 +612,9 @@ export class CoursesService {
     }));
   }
 }
+
+const instructorSchema = z.object({ userId: z.string().uuid(), reason: z.string().trim().min(3).max(500) });
+const reasonSchema = z.object({ reason: z.string().trim().min(3).max(500) });
 
 @Controller()
 export class CoursesController {
@@ -540,114 +674,154 @@ export class CoursesController {
     return this.courses.submitQuiz(auth, id, b.answers);
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Get('admin/courses')
-  adminList() {
-    return this.courses.adminList();
+  adminList(@Auth() auth: AuthContext) {
+    return this.courses.adminList(auth);
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Post('admin/courses')
   create(@Auth() auth: AuthContext, @Body(new ZodPipe(courseSchema)) b: z.infer<typeof courseSchema>, @ClientIp() ip?: string) {
     return this.courses.upsert(auth, null, b, ip);
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Get('admin/courses/:id')
-  adminOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.courses.adminOne(id);
+  async adminOne(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string) {
+    await this.courses.assertManage(auth, id);
+    return { ...(await this.courses.adminOne(id)), canPublish: this.courses.isAdmin(auth) };
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Put('admin/courses/:id')
   update(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(courseSchema)) b: z.infer<typeof courseSchema>, @ClientIp() ip?: string) {
     return this.courses.upsert(auth, id, b, ip);
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Post('admin/courses/:id/modules')
-  addModule(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(moduleSchema)) b: z.infer<typeof moduleSchema>, @ClientIp() ip?: string) {
+  async addModule(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(moduleSchema)) b: z.infer<typeof moduleSchema>, @ClientIp() ip?: string) {
+    await this.courses.assertManage(auth, id);
     return this.courses.upsertModule(auth, id, null, b, ip);
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Put('admin/course-modules/:id')
-  editModule(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(moduleSchema)) b: z.infer<typeof moduleSchema>, @ClientIp() ip?: string) {
+  async editModule(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(moduleSchema)) b: z.infer<typeof moduleSchema>, @ClientIp() ip?: string) {
+    await this.courses.assertManage(auth, await this.courses.courseOf('module', id));
     return this.courses.upsertModule(auth, null, id, b, ip);
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Delete('admin/course-modules/:id')
-  removeModule(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @ClientIp() ip?: string) {
+  async removeModule(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @ClientIp() ip?: string) {
+    await this.courses.assertManage(auth, await this.courses.courseOf('module', id));
     return this.courses.removeModule(auth, id, ip);
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Post('admin/courses/:id/cover')
   @UseInterceptors(upload(3))
-  addCover(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @UploadedFile() file?: Express.Multer.File, @ClientIp() ip?: string) {
+  async addCover(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @UploadedFile() file?: Express.Multer.File, @ClientIp() ip?: string) {
+    await this.courses.assertManage(auth, id);
     return this.courses.attachCover(auth, id, file, ip);
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Get('admin/courses/:id/lessons')
-  async lessons(@Param('id', ParseUUIDPipe) id: string) {
+  async lessons(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string) {
+    await this.courses.assertManage(auth, id);
     return (await this.courses.adminOne(id)).lessons;
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Post('admin/courses/:id/lessons')
-  addLesson(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(lessonSchema)) b: z.infer<typeof lessonSchema>, @ClientIp() ip?: string) {
+  async addLesson(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(lessonSchema)) b: z.infer<typeof lessonSchema>, @ClientIp() ip?: string) {
+    await this.courses.assertManage(auth, id);
     return this.courses.upsertLesson(auth, id, null, b, ip);
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Put('admin/course-lessons/:id')
-  editLesson(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(lessonSchema)) b: z.infer<typeof lessonSchema>, @ClientIp() ip?: string) {
+  async editLesson(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(lessonSchema)) b: z.infer<typeof lessonSchema>, @ClientIp() ip?: string) {
+    await this.courses.assertManage(auth, await this.courses.courseOf('lesson', id));
     return this.courses.upsertLesson(auth, null, id, b, ip);
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Delete('admin/course-lessons/:id')
-  removeLesson(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @ClientIp() ip?: string) {
+  async removeLesson(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @ClientIp() ip?: string) {
+    await this.courses.assertManage(auth, await this.courses.courseOf('lesson', id));
     return this.courses.removeLesson(auth, id, ip);
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Post('admin/course-lessons/:id/notes')
   @UseInterceptors(upload(5))
-  addNotes(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @UploadedFile() file?: Express.Multer.File, @ClientIp() ip?: string) {
+  async addNotes(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @UploadedFile() file?: Express.Multer.File, @ClientIp() ip?: string) {
+    await this.courses.assertManage(auth, await this.courses.courseOf('lesson', id));
     return this.courses.attachNotes(auth, id, file, ip);
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Delete('admin/course-lessons/:id/notes')
-  removeNotes(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @ClientIp() ip?: string) {
+  async removeNotes(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @ClientIp() ip?: string) {
+    await this.courses.assertManage(auth, await this.courses.courseOf('lesson', id));
     return this.courses.removeNotes(auth, id, ip);
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Get('admin/courses/:id/questions')
-  async questions(@Param('id', ParseUUIDPipe) id: string) {
+  async questions(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string) {
+    await this.courses.assertManage(auth, id);
     return (await this.courses.adminOne(id)).questions;
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Post('admin/courses/:id/questions')
-  addQuestion(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(questionSchema)) b: z.infer<typeof questionSchema>, @ClientIp() ip?: string) {
+  async addQuestion(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(questionSchema)) b: z.infer<typeof questionSchema>, @ClientIp() ip?: string) {
+    await this.courses.assertManage(auth, id);
     return this.courses.upsertQuestion(auth, id, null, b, ip);
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Put('admin/course-questions/:id')
-  editQuestion(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(questionSchema)) b: z.infer<typeof questionSchema>, @ClientIp() ip?: string) {
+  async editQuestion(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(questionSchema)) b: z.infer<typeof questionSchema>, @ClientIp() ip?: string) {
+    await this.courses.assertManage(auth, await this.courses.courseOf('question', id));
     return this.courses.upsertQuestion(auth, null, id, b, ip);
   }
 
-  @Perm('library.manage')
+  @PermAny('library.manage', 'courses.teach')
   @Delete('admin/course-questions/:id')
-  removeQuestion(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @ClientIp() ip?: string) {
+  async removeQuestion(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @ClientIp() ip?: string) {
+    await this.courses.assertManage(auth, await this.courses.courseOf('question', id));
     return this.courses.removeQuestion(auth, id, ip);
+  }
+
+  /** Who teaches the course. Staff only: instructors cannot add or remove other instructors. */
+  @Perm('library.manage')
+  @Get('admin/courses/:id/instructors')
+  instructors(@Param('id', ParseUUIDPipe) id: string) {
+    return this.courses.instructorList(id);
+  }
+
+  @Perm('library.manage')
+  @Get('admin/learn/instructor-candidates')
+  candidates() {
+    return this.courses.instructorCandidates();
+  }
+
+  @Perm('library.manage')
+  @Post('admin/courses/:id/instructors')
+  addInstructor(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(instructorSchema)) b: z.infer<typeof instructorSchema>, @ClientIp() ip?: string) {
+    return this.courses.addInstructor(auth, id, b.userId, b.reason, ip);
+  }
+
+  @Perm('library.manage')
+  @Delete('admin/courses/:id/instructors/:userId')
+  removeInstructor(@Auth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Param('userId', ParseUUIDPipe) userId: string, @Body(new ZodPipe(reasonSchema)) b: z.infer<typeof reasonSchema>, @ClientIp() ip?: string) {
+    return this.courses.removeInstructor(auth, id, userId, b.reason, ip);
   }
 
   /** Shows names and emails, so it needs member access as well as course access. */

@@ -33,6 +33,7 @@ export const admin = {
       verifications: 'Verification requests',
       reports: 'Reported content',
       failed_payments: 'Failed payments',
+      assignments_to_review: 'Assignments to review',
       pending_payments: 'Payments still pending',
       failed_messages: 'Messages that failed to send',
       job_failures: 'Background jobs that failed',

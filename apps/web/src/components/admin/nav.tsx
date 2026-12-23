@@ -13,7 +13,9 @@ export const ADMIN_NAV: { href: string; label: string; perm: string }[] = [
   { href: '/admin/opportunities', label: n.opportunities, perm: 'opportunities.review' },
   { href: '/admin/events', label: n.events, perm: 'events.checkin' },
   { href: '/admin/circles', label: n.circles, perm: 'circles.manage' },
-  { href: '/admin/courses', label: t.learn.admin.nav, perm: 'library.manage' },
+  // AGI Learn: staff with library rights, and instructors for the courses they teach. "a|b" means either permission.
+  { href: '/admin/courses', label: t.learn.admin.nav, perm: 'library.manage|courses.teach' },
+  { href: '/admin/grading', label: t.learn.admin.gradingNav, perm: 'library.manage|courses.teach' },
   { href: '/admin/library', label: n.library, perm: 'library.manage' },
   { href: '/admin/organisations', label: n.organisations, perm: 'organisations.manage' },
   { href: '/admin/payments', label: n.payments, perm: 'payments.read' },
@@ -41,7 +43,7 @@ export const ADMIN_NAV: { href: string; label: string; perm: string }[] = [
 /** Scrolling chip row on phones, sidebar on wide screens. */
 export function AdminNav({ permissions }: { permissions: string[] }) {
   const path = usePathname();
-  const items = ADMIN_NAV.filter((i) => permissions.includes(i.perm));
+  const items = ADMIN_NAV.filter((i) => i.perm.split('|').some((p) => permissions.includes(p)));
   return (
     <nav aria-label={n.title} className="-mx-4 mb-4 overflow-x-auto px-4 lg:mx-0 lg:mb-0 lg:overflow-visible lg:px-0">
       <ul className="flex gap-2 whitespace-nowrap lg:flex-col lg:gap-0.5">

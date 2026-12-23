@@ -16,7 +16,7 @@ async function axe(page: Page) {
 test('J14 staff build a course, a member passes it and the certificate verifies', async ({ page, browser }) => {
   const title = `E2E course ${unique('c')}`;
 
-  // Staff: create, add one lesson and one question, then publish.
+  // Staff: create the course, add a lesson in the builder, attach notes, add a final quiz question, then publish.
   await signInStaff(page);
   await page.goto('/admin/courses');
   await page.getByRole('button', { name: 'New' }).click();
@@ -24,34 +24,40 @@ test('J14 staff build a course, a member passes it and the certificate verifies'
   await page.getByLabel('Short summary (shown on the course card)').fill('A short test course.');
   await page.getByRole('button', { name: 'Create', exact: true }).click();
   await expect(page.getByText('Course created.', { exact: false })).toBeVisible();
+  await expect(page.getByText('Draft', { exact: true }).first()).toBeVisible();
   await axe(page);
 
-  // Sections on the course page: Modules, Lessons, Questions. The first lesson goes into a module made for it.
-  await page.getByRole('button', { name: 'New' }).nth(1).click();
-  await page.getByLabel('Title').last().fill('Check the sender');
-  await page.getByLabel('Lesson text').fill('<p>Real employers never ask you to pay to apply.</p>');
-  await page.getByRole('button', { name: 'Create', exact: true }).click();
-  await expect(page.getByRole('cell', { name: 'Check the sender' })).toBeVisible();
+  // The outline starts with one group; add a reading lesson there. The editor opens on it.
+  await page.getByRole('button', { name: 'Add a lesson' }).click();
+  const add = page.locator('form', { has: page.getByLabel('Lesson title') });
+  await add.getByLabel('Lesson title').fill('Check the sender');
+  await add.getByRole('button', { name: 'Add a lesson' }).click();
+  const text = page.getByRole('textbox', { name: 'Lesson text' });
+  await text.click();
+  await page.keyboard.type('Real employers never ask you to pay to apply.');
+  await expect(page.getByText('Unsaved changes').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Save lesson' }).click();
+  await expect(page.getByText('Lesson saved.')).toBeVisible();
+  await axe(page);
 
   // Notes to download: staff attach a small PDF to the lesson.
-  await expect(page.getByRole('region', { name: 'Modules' }).getByRole('cell', { name: 'Lessons', exact: true })).toBeVisible();
-  await page.getByRole('row', { name: /Check the sender/ }).getByRole('button', { name: 'Edit' }).click();
   await page.getByLabel('Upload notes (PDF)').setInputFiles({ name: 'notes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n') });
   await expect(page.getByText('Notes attached: PDF, 1 KB.')).toBeVisible();
-  await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Close' }).click();
 
-  await page.getByRole('button', { name: 'New' }).last().click();
-  await page.getByLabel('Question', { exact: true }).fill('Should you pay a fee to apply for a job?');
-  await page.getByLabel('Answers, one per line').fill('Yes, always\nNo, never');
-  await page.getByLabel('Number of the right answer').fill('2');
-  await page.getByLabel('Why this is the right answer').fill('Real employers do not charge applicants.');
-  await page.getByRole('button', { name: 'Create', exact: true }).click();
-  await expect(page.getByRole('cell', { name: 'Should you pay a fee to apply for a job?' })).toBeVisible();
+  // A one-question final quiz.
+  const final = page.getByRole('region', { name: 'Final quiz' });
+  await final.getByRole('button', { name: 'Add a question' }).click();
+  await final.getByLabel('Question', { exact: true }).fill('Should you pay a fee to apply for a job?');
+  await final.getByLabel('Answer 1', { exact: true }).fill('Yes, always');
+  await final.getByLabel('Answer 2', { exact: true }).fill('No, never');
+  await final.getByRole('radio', { name: 'Right answer: Answer 2' }).check();
+  await final.getByLabel(/Why this is the answer/).fill('Real employers do not charge applicants.');
+  await final.getByRole('button', { name: 'Save question' }).click();
+  await expect(final.getByText('Should you pay a fee to apply for a job?')).toBeVisible();
 
-  await page.getByLabel('Status').first().selectOption('published');
-  await page.getByRole('button', { name: 'Save' }).first().click();
-  await expect(page.getByText('Saved.').first()).toBeVisible();
-  await expect(page.getByText('Published').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Publish' }).click();
+  await expect(page.getByText('Published', { exact: true }).first()).toBeVisible();
 
   // A visitor sees the course and is asked to sign in.
   const visitor = await browser.newContext({ baseURL: base });
@@ -101,7 +107,10 @@ test('J14 staff build a course, a member passes it and the certificate verifies'
   await expect(m.getByText('This certificate is valid')).toBeVisible();
   await member.close();
 
-  // Staff see the learner, with a pass.
-  await page.reload();
-  await expect(page.getByRole('cell', { name: '100%' })).toBeVisible();
+  // Staff see the learner in the gradebook, with a pass and the certificate.
+  await page.getByRole('button', { name: 'Learners and grades' }).click();
+  const book = page.getByRole('region', { name: 'Gradebook' });
+  await expect(book.getByText('100%').first()).toBeVisible();
+  await expect(book.getByRole('link', { name: /^AGI-/ })).toBeVisible();
+  await axe(page);
 });

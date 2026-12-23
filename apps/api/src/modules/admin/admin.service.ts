@@ -82,6 +82,12 @@ export class AdminService {
         : [],
       can('members.manage') ? this.prisma.memberProfile.count({ where: { mentorStatus: 'applied' } }) : null,
     ]);
+    // AGI Learn: assignments waiting for review, in every course for library staff, in their own courses for instructors.
+    const toGrade = can('library.manage')
+      ? await this.prisma.assignmentSubmission.count({ where: { status: 'submitted' } })
+      : can('courses.teach')
+        ? await this.prisma.assignmentSubmission.count({ where: { status: 'submitted', lesson: { course: { instructors: { some: { userId: auth.userId } } } } } })
+        : null;
     return {
       tasks: [
         oppQueue != null && { key: 'opportunities', count: oppQueue, overdue: oppOverdue ?? 0, link: '/admin/opportunities' },
@@ -93,6 +99,7 @@ export class AdminService {
         failedMessages != null && { key: 'failed_messages', count: failedMessages, link: '/admin/messages' },
         jobFailures != null && { key: 'job_failures', count: jobFailures, link: '/admin/system' },
         dsrDue != null && { key: 'privacy_requests', count: dsrDue, link: '/admin/privacy' },
+        toGrade != null && { key: 'assignments_to_review', count: toGrade, link: '/admin/grading' },
         { key: 'contact_messages', count: contacts, link: '/admin/inbox' },
         mentors != null && { key: 'mentor_applications', count: mentors, link: '/admin/members?mentor=applied' },
       ].filter(Boolean),

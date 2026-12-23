@@ -2,7 +2,7 @@
 
 Generated from `apps/api/prisma/schema.prisma` by `python3 tools/erd.py`. Do not edit by hand.
 
-66 tables. Conventions: UUID v7 keys, `createdAt` and `updatedAt` on every table, money as whole RWF integers, timestamps in UTC, deletion by anonymisation. Relationships drawn below are the ones enforced by foreign keys; other `...Id` columns (marked FK) are soft references kept so that modules do not share tables.
+72 tables. Conventions: UUID v7 keys, `createdAt` and `updatedAt` on every table, money as whole RWF integers, timestamps in UTC, deletion by anonymisation. Relationships drawn below are the ones enforced by foreign keys; other `...Id` columns (marked FK) are soft references kept so that modules do not share tables.
 
 ```mermaid
 erDiagram
@@ -915,6 +915,12 @@ erDiagram
         String status
         DateTime publishedAt
         String createdBy
+        String coverKey
+        String outcomes
+        String audience
+        Boolean certificateEnabled
+        String certificateRule
+        Boolean isDemo
         DateTime createdAt
         DateTime updatedAt
     }
@@ -929,12 +935,49 @@ erDiagram
         Int videoMb
         String notesKey
         Int notesBytes
+        String moduleId FK
+        String kind
+        Boolean required
+        String youtubeId FK
+        String videoSummary
+        String keyPoints
+        String videoStatus
+        DateTime videoCheckedAt
+        Int passMark
+        Int maxAttempts
+        Int timeLimitMinutes
+        String submissionTypes
+        DateTime dueAt
         DateTime createdAt
         DateTime updatedAt
+    }
+    CourseModule {
+        String id PK
+        String courseId FK
+        Int order
+        String title
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    LessonProgress {
+        String id PK
+        String lessonId FK
+        String userId FK
+        DateTime completedAt
+        Int videoSeconds
+        Int videoPercent
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    CourseInstructor {
+        String courseId FK
+        String userId FK
+        DateTime createdAt
     }
     CourseQuestion {
         String id PK
         String courseId FK
+        String lessonId FK
         Int order
         String prompt
         String options
@@ -951,6 +994,7 @@ erDiagram
         String lastLessonId FK
         Int bestScore
         DateTime passedAt
+        Boolean isPreview
         DateTime startedAt
         DateTime updatedAt
     }
@@ -963,11 +1007,56 @@ erDiagram
         Boolean passed
         DateTime createdAt
     }
+    QuizAttempt {
+        String id PK
+        String lessonId FK
+        String userId FK
+        Json answers
+        DateTime startedAt
+        DateTime deadlineAt
+        DateTime submittedAt
+        Boolean autoSubmitted
+        Int score
+        Boolean passed
+    }
+    AssignmentSubmission {
+        String id PK
+        String lessonId FK
+        String userId FK
+        Int version
+        String status
+        String text
+        String link
+        DateTime submittedAt
+        DateTime reviewedAt
+        String reviewedBy
+        String feedback
+        Int grade
+        DateTime createdAt
+        DateTime updatedAt
+    }
+    AssignmentFile {
+        String id PK
+        String submissionId FK
+        String key
+        String name
+        String contentType
+        Int bytes
+        DateTime createdAt
+    }
+    AssignmentSubmission ||--o{ AssignmentFile : "submission"
     Circle ||--o{ CircleMembership : "circle"
     Course ||--o{ CourseAttempt : "course"
     Course ||--o{ CourseEnrolment : "course"
+    Course ||--o{ CourseInstructor : "course"
     Course ||--o{ CourseLesson : "course"
+    Course ||--o{ CourseModule : "course"
     Course ||--o{ CourseQuestion : "course"
+    CourseLesson ||--o{ AssignmentSubmission : "lesson"
+    CourseLesson ||--o{ CourseQuestion : "lesson"
+    CourseLesson ||--o{ LessonProgress : "lesson"
+    CourseLesson ||--o{ QuizAttempt : "lesson"
+    CourseModule ||--o{ CourseLesson : "module"
     Event ||--o{ EventRegistration : "event"
     Event ||--o{ EventSpeaker : "event"
     Opportunity ||--o{ OpportunityOutcome : "opportunity"
@@ -977,6 +1066,7 @@ erDiagram
     Payment ||--o{ Receipt : "payment"
     Payment ||--o{ Refund : "payment"
     Pillar ||--o{ PathwayItem : "pillar"
+    User ||--o{ AssignmentSubmission : "user"
     User ||--o{ AuthIdentity : "user"
     User ||--o{ Certificate : "user"
     User ||--o{ ChannelConsent : "user"
@@ -984,10 +1074,12 @@ erDiagram
     User ||--o{ ConsentRecord : "user"
     User ||--o{ CourseAttempt : "user"
     User ||--o{ CourseEnrolment : "user"
+    User ||--o{ CourseInstructor : "user"
     User ||--o{ CpdEntry : "user"
     User ||--o{ EventRegistration : "user"
     User ||--o{ IntroductionRequest : "recipient"
     User ||--o{ IntroductionRequest : "requester"
+    User ||--o{ LessonProgress : "user"
     User ||--o{ MemberProfile : "user"
     User ||--o{ Membership : "user"
     User ||--o{ Notification : "user"
@@ -996,6 +1088,7 @@ erDiagram
     User ||--o{ OrganisationSeat : "user"
     User ||--o{ Payment : "user"
     User ||--o{ PointsLedger : "user"
+    User ||--o{ QuizAttempt : "user"
     User ||--o{ SavedItem : "user"
     User ||--o{ Session : "user"
     User ||--o{ UserRole : "user"

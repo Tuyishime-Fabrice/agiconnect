@@ -142,6 +142,9 @@ async function demo() {
   await prisma.user.update({ where: { id: admin.id }, data: { totpSecret: encrypt(demoSecret), totpEnabledAt: new Date() } });
   const editor = await mk('editor@demo.agi.example', 'Eric', 'Habimana', { headline: 'Opportunities editor' }, 'professional', ['opportunities_editor']);
   await prisma.user.update({ where: { id: editor.id }, data: { totpSecret: encrypt(demoSecret), totpEnabledAt: new Date() } });
+  // AGI Learn instructor (Phase 3): builds and grades only the courses they are assigned to.
+  const instructor = await mk('instructor@demo.agi.example', 'Patrick', 'Mugisha', { headline: 'Course instructor (demo)' }, 'explorer', ['instructor']);
+  await prisma.user.update({ where: { id: instructor.id }, data: { totpSecret: encrypt(demoSecret), totpEnabledAt: new Date() } });
   await mk('student@demo.agi.example', 'Grace', 'Uwimana', { careerStage: 'student', skills: ['Python', 'Statistics'], graduationYear: new Date().getUTCFullYear() + 1, directoryVisible: true, openToIntros: true, introTopics: ['Data careers'] });
   await mk('pro@demo.agi.example', 'Jean', 'Niyonzima', { careerStage: 'professional', headline: 'Risk analyst', organisation: 'Example Bank', skills: ['Credit risk', 'SQL'], pillarIds: [pid('finance-banking'), pid('data-science-ai')], directoryVisible: true, openToIntros: true, introTopics: ['Banking careers', 'Risk'] }, 'professional');
   await mk('member@demo.agi.example', 'Diane', 'Ingabire', { careerStage: 'graduate', graduationYear: new Date().getUTCFullYear() - 1, skills: ['Excel', 'Accounting'], pillarIds: [pid('finance-banking')], directoryVisible: true }, 'member');
@@ -199,7 +202,9 @@ async function demo() {
   });
   await prisma.newsArticle.upsert({ where: { slug: 'demo-welcome' }, create: { slug: 'demo-welcome', title: 'Welcome to AGI Connect', summary: 'A first look at the new platform.', body: '<p>Demo article for development.</p>', status: 'published', publishAt: new Date() }, update: {} });
   // The AGI Learn Demo course, for testing every lesson type (A-30).
-  await createDemoCourse(prisma, null);
+  const demoCourse = await createDemoCourse(prisma, null);
+  // The demo instructor teaches the Demo course, so the instructor view has something to show.
+  await prisma.courseInstructor.upsert({ where: { courseId_userId: { courseId: demoCourse.id, userId: instructor.id } }, create: { courseId: demoCourse.id, userId: instructor.id }, update: {} });
   console.log('Demo opportunities, events, resources, a Circle, an organisation and the AGI Learn Demo course created.');
 }
 

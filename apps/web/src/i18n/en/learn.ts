@@ -106,6 +106,7 @@ export const learn = {
   },
   admin: {
     nav: 'Courses',
+    gradingNav: 'Grading',
     title: 'Courses',
     intro: 'Write courses here: lessons, a short quiz and the certificate. A course stays a draft until you publish it, and it needs at least one lesson first.',
     open: 'Open',
@@ -146,7 +147,7 @@ export const learn = {
       cpdMinutes: 'CPD minutes on the certificate',
       passMark: 'Pass mark (%)',
       passMarkHint: 'Between 50 and 100.',
-      statuses: { draft: 'Draft', published: 'Published', retired: 'Retired' } as Record<string, string>,
+      statuses: { draft: 'Draft', review: 'Waiting for review', published: 'Published', retired: 'Retired' } as Record<string, string>,
       order: 'Order',
       orderHint: 'Lower numbers come first.',
       body: 'Lesson text',

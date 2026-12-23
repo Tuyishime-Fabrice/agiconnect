@@ -192,6 +192,7 @@ export const labels = {
     event_coordinator: 'Event coordinator',
     moderator: 'Moderator',
     organisation_admin: 'Organisation admin',
+    instructor: 'Instructor (AGI Learn)',
     administrator: 'Administrator',
     super_admin: 'Super Administrator',
   } as Record<string, string>,

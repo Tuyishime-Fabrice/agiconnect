@@ -8,6 +8,7 @@ import {
   ENTITLEMENT_KEY,
   OPTIONAL_AUTH_KEY,
   PERMS_KEY,
+  PERMS_ANY_KEY,
   PUBLIC_KEY,
   SKIP_CSRF_KEY,
 } from './decorators';
@@ -50,10 +51,12 @@ export class AuthGuard implements CanActivate {
     }
 
     const perms = this.meta<Permission[]>(PERMS_KEY, ctx);
-    if (perms?.length) {
-      for (const p of perms) {
+    const any = this.meta<Permission[]>(PERMS_ANY_KEY, ctx);
+    if (perms?.length || any?.length) {
+      for (const p of perms ?? []) {
         if (!auth.permissions.has(p)) throw new ForbiddenException({ title: 'You do not have access to this.', code: 'forbidden' });
       }
+      if (any?.length && !any.some((p) => auth.permissions.has(p))) throw new ForbiddenException({ title: 'You do not have access to this.', code: 'forbidden' });
       if (!auth.totpEnabled || !auth.mfaVerified) {
         throw new ForbiddenException({ title: 'Set up and use two-factor authentication to open the admin area.', code: 'mfa_required' });
       }

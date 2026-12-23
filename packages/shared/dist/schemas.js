@@ -1,12 +1,12 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.storyStaffCreateSchema = exports.storyStaffSchema = exports.storySubmitSchema = exports.STORY_STATUSES = exports.STORY_OUTCOMES = exports.sessionUpdateSchema = exports.sessionRequestSchema = exports.SESSION_COUNTED = exports.SESSION_STATUSES = exports.SESSION_KINDS = exports.alertsSchema = exports.faqItemSchema = exports.FAQ_PLACEMENTS = exports.teamMemberSchema = exports.newsletterTokenSchema = exports.newsletterSchema = exports.NEWSLETTER_TOPICS = exports.tierSchema = exports.pillarSchema = exports.announcementSchema = exports.waiverCodeSchema = exports.newsSchema = exports.pageSchema = exports.contactSchema = exports.organisationSchema = exports.circleSchema = exports.introRequestSchema = exports.resourceSchema = exports.feedbackSchema = exports.hackathonSubmissionSchema = exports.eventSchema = exports.reportSchema = exports.outcomeSchema = exports.opportunityEditSchema = exports.OPPORTUNITY_PAY = exports.opportunitySubmitSchema = exports.checkoutSchema = exports.preferencesSchema = exports.privacySchema = exports.profileSchema = exports.onboardingSchema = exports.totpEnableSchema = exports.otpVerifySchema = exports.otpSendSchema = exports.verifyEmailSchema = exports.passwordResetSchema = exports.passwordResetRequestSchema = exports.loginSchema = exports.registerSchema = exports.passwordSchema = void 0;
-exports.quizAnswersSchema = exports.questionSchema = exports.videoProgressSchema = exports.learnCatalogueSchema = exports.LEARN_LENGTHS = exports.submissionReviewSchema = exports.uploadFinishSchema = exports.uploadStartSchema = exports.assignmentDraftSchema = exports.lessonQuizAnswersSchema = exports.ASSIGNMENT_TEXT_MAX = exports.ASSIGNMENT_MAX_FILES = exports.ASSIGNMENT_MAX_BYTES = exports.ASSIGNMENT_FILE_TYPES = exports.SUBMISSION_STATUSES = exports.SUBMISSION_TYPES = exports.lessonSchema = exports.moduleSchema = exports.LESSON_KINDS = exports.courseSchema = exports.LESSON_MAX_CHARS = exports.COURSE_STATUSES = exports.COURSE_LEVELS = void 0;
-exports.youtubeId = youtubeId;
+exports.quizAnswersSchema = exports.questionSchema = exports.videoProgressSchema = exports.learnCatalogueSchema = exports.LEARN_LENGTHS = exports.manualCertificateSchema = exports.questionOrderSchema = exports.outlineOrderSchema = exports.submissionReviewSchema = exports.uploadFinishSchema = exports.uploadStartSchema = exports.assignmentDraftSchema = exports.lessonQuizAnswersSchema = exports.ASSIGNMENT_TEXT_MAX = exports.ASSIGNMENT_MAX_FILES = exports.ASSIGNMENT_MAX_BYTES = exports.ASSIGNMENT_FILE_TYPES = exports.SUBMISSION_STATUSES = exports.SUBMISSION_TYPES = exports.lessonSchema = exports.moduleSchema = exports.LESSON_KINDS = exports.courseSchema = exports.LESSON_MAX_CHARS = exports.COURSE_STATUSES = exports.CERTIFICATE_RULES = exports.COURSE_LEVELS = void 0;
 exports.fileExtension = fileExtension;
 exports.learnLength = learnLength;
 const zod_1 = require("zod");
 const constants_1 = require("./constants");
+const utils_1 = require("./utils");
 const email = zod_1.z.string().trim().toLowerCase().email().max(254);
 const uuid = zod_1.z.string().uuid();
 const shortText = (max = 200) => zod_1.z.string().trim().max(max);
@@ -355,7 +355,10 @@ exports.storyStaffCreateSchema = exports.storyStaffSchema.extend({
 });
 // Phase 4: courses, lessons, quizzes.
 exports.COURSE_LEVELS = ['beginner', 'intermediate', 'advanced'];
-exports.COURSE_STATUSES = ['draft', 'published', 'retired'];
+/** When a course certificate is issued: on passing, on passing plus every optional lesson, or by staff by hand. */
+exports.CERTIFICATE_RULES = ['completion', 'completion_all', 'manual'];
+/** review: an instructor has sent the course to staff for publishing. */
+exports.COURSE_STATUSES = ['draft', 'review', 'published', 'retired'];
 /** Lessons stay small so they open quickly on a slow connection. */
 exports.LESSON_MAX_CHARS = 50_000;
 exports.courseSchema = zod_1.z.object({
@@ -373,44 +376,13 @@ exports.courseSchema = zod_1.z.object({
     outcomes: zod_1.z.array(shortText(200).min(2)).max(12).default([]),
     audience: shortText(1000).default(''),
     certificateEnabled: zod_1.z.boolean().default(true),
+    certificateRule: zod_1.z.enum(exports.CERTIFICATE_RULES).default('completion'),
 });
 exports.LESSON_KINDS = ['text', 'video', 'quiz', 'assignment'];
 exports.moduleSchema = zod_1.z.object({
     title: shortText(200).min(2),
     order: zod_1.z.number().int().min(0).max(999).default(0),
 });
-const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
-/**
- * The 11 character video ID from a YouTube link (watch, youtu.be, embed, shorts, live, youtube-nocookie) or a bare ID.
- * Returns null for anything else, so only the ID is ever stored.
- */
-function youtubeId(input) {
-    const v = (input ?? '').trim();
-    if (!v)
-        return null;
-    if (YOUTUBE_ID.test(v))
-        return v;
-    let u;
-    try {
-        u = new URL(v);
-    }
-    catch {
-        return null;
-    }
-    const host = u.hostname.replace(/^(www|m|music)\./, '');
-    let id = null;
-    if (host === 'youtu.be')
-        id = u.pathname.split('/')[1] ?? null;
-    else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
-        if (u.pathname === '/watch')
-            id = u.searchParams.get('v');
-        else {
-            const m = u.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/?#]+)/);
-            id = m?.[1] ?? null;
-        }
-    }
-    return id && YOUTUBE_ID.test(id) ? id : null;
-}
 exports.lessonSchema = zod_1.z.object({
     title: shortText(200).min(2),
     order: zod_1.z.number().int().min(0).max(999).default(0),
@@ -429,7 +401,7 @@ exports.lessonSchema = zod_1.z.object({
         .max(300)
         .optional()
         .nullable()
-        .refine((v) => !v || youtubeId(v) !== null, { message: 'Paste a YouTube link, for example https://www.youtube.com/watch?v=..., or leave it empty.' }),
+        .refine((v) => !v || (0, utils_1.youtubeId)(v) !== null, { message: 'Paste a YouTube link, for example https://www.youtube.com/watch?v=..., or leave it empty.' }),
     videoSummary: zod_1.z.string().max(20_000).default(''),
     keyPoints: zod_1.z.array(shortText(300).min(2)).max(12).default([]),
     // Quiz lessons (Phase 2). Empty pass mark: the course's; empty attempts: no limit; empty time limit: untimed.
@@ -490,6 +462,15 @@ exports.submissionReviewSchema = zod_1.z
     grade: zod_1.z.number().int().min(0).max(100).optional().nullable(),
 })
     .refine((r) => r.status === 'approved' || r.feedback.length >= 5, { path: ['feedback'], message: 'Say what needs to change, so the learner can fix it.' });
+/** Course builder: the whole outline in its new order (modules, then each lesson with the module it now sits in). */
+exports.outlineOrderSchema = zod_1.z.object({
+    modules: zod_1.z.array(uuid).max(200),
+    lessons: zod_1.z.array(zod_1.z.object({ id: uuid, moduleId: uuid.nullable() })).max(500),
+});
+/** Course builder: the questions of one quiz (a quiz lesson, or the final quiz when lessonId is null) in their new order. */
+exports.questionOrderSchema = zod_1.z.object({ lessonId: uuid.nullable(), ids: zod_1.z.array(uuid).min(1).max(200) });
+/** Staff issue a course certificate by hand. The reason is kept in the audit log. */
+exports.manualCertificateSchema = zod_1.z.object({ userId: uuid, reason: shortText(500).min(3) });
 exports.LEARN_LENGTHS = ['short', 'medium', 'long'];
 /** Catalogue length filter in minutes: under 1 hour, 1 to 4 hours, over 4 hours. */
 function learnLength(minutes) {

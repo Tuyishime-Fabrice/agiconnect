@@ -30,6 +30,11 @@ export class RecognitionController {
     return this.rec.certificates(auth);
   }
 
+  @Get('me/certificates/:code')
+  certificate(@Auth() auth: AuthContext, @Param('code') code: string) {
+    return this.rec.certificateView(auth, code);
+  }
+
   @Get('certificates/:code/pdf')
   async certPdf(@Auth() auth: AuthContext, @Param('code') code: string, @Res() res: Response) {
     const r = await this.rec.certificatePdf(auth, code);

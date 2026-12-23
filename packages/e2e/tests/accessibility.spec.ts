@@ -67,7 +67,7 @@ test.describe('accessibility (WCAG 2.1 AA, automated)', () => {
     await signInStaff(page);
     await scanAll(
       page,
-      ['/admin', '/admin/announcements', '/admin/audit', '/admin/circles', '/admin/content', '/admin/courses', '/admin/design', '/admin/events', '/admin/imports', '/admin/inbox', '/admin/library', '/admin/members', '/admin/messages', '/admin/moderation', '/admin/opportunities', '/admin/organisations', '/admin/payments', '/admin/payments/reconciliation', '/admin/pillars', '/admin/privacy', '/admin/reports', '/admin/settings', '/admin/sessions', '/admin/stories', '/admin/system', '/admin/tiers', '/admin/verifications'],
+      ['/admin', '/admin/announcements', '/admin/audit', '/admin/circles', '/admin/content', '/admin/courses', '/admin/grading', '/admin/design', '/admin/events', '/admin/imports', '/admin/inbox', '/admin/library', '/admin/members', '/admin/messages', '/admin/moderation', '/admin/opportunities', '/admin/organisations', '/admin/payments', '/admin/payments/reconciliation', '/admin/pillars', '/admin/privacy', '/admin/reports', '/admin/settings', '/admin/sessions', '/admin/stories', '/admin/system', '/admin/tiers', '/admin/verifications'],
       [['/admin/courses', '/admin/courses/'], ['/admin/members', '/admin/members/'], ['/admin/events', '/admin/events/'], ['/admin/opportunities', '/admin/opportunities/'], ['/admin/payments', '/admin/payments/']],
     );
   });

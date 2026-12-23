@@ -9,6 +9,7 @@ import {
   NOTIFICATION_CATEGORIES,
   CHANNELS,
 } from './constants';
+import { youtubeId } from './utils';
 
 const email = z.string().trim().toLowerCase().email().max(254);
 const uuid = z.string().uuid();
@@ -404,7 +405,10 @@ export const storyStaffCreateSchema = storyStaffSchema.extend({
 
 // Phase 4: courses, lessons, quizzes.
 export const COURSE_LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
-export const COURSE_STATUSES = ['draft', 'published', 'retired'] as const;
+/** When a course certificate is issued: on passing, on passing plus every optional lesson, or by staff by hand. */
+export const CERTIFICATE_RULES = ['completion', 'completion_all', 'manual'] as const;
+/** review: an instructor has sent the course to staff for publishing. */
+export const COURSE_STATUSES = ['draft', 'review', 'published', 'retired'] as const;
 /** Lessons stay small so they open quickly on a slow connection. */
 export const LESSON_MAX_CHARS = 50_000;
 
@@ -423,6 +427,7 @@ export const courseSchema = z.object({
   outcomes: z.array(shortText(200).min(2)).max(12).default([]),
   audience: shortText(1000).default(''),
   certificateEnabled: z.boolean().default(true),
+  certificateRule: z.enum(CERTIFICATE_RULES).default('completion'),
 });
 
 export const LESSON_KINDS = ['text', 'video', 'quiz', 'assignment'] as const;
@@ -433,33 +438,6 @@ export const moduleSchema = z.object({
   order: z.number().int().min(0).max(999).default(0),
 });
 
-const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
-/**
- * The 11 character video ID from a YouTube link (watch, youtu.be, embed, shorts, live, youtube-nocookie) or a bare ID.
- * Returns null for anything else, so only the ID is ever stored.
- */
-export function youtubeId(input: string | null | undefined): string | null {
-  const v = (input ?? '').trim();
-  if (!v) return null;
-  if (YOUTUBE_ID.test(v)) return v;
-  let u: URL;
-  try {
-    u = new URL(v);
-  } catch {
-    return null;
-  }
-  const host = u.hostname.replace(/^(www|m|music)\./, '');
-  let id: string | null = null;
-  if (host === 'youtu.be') id = u.pathname.split('/')[1] ?? null;
-  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
-    if (u.pathname === '/watch') id = u.searchParams.get('v');
-    else {
-      const m = u.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/?#]+)/);
-      id = m?.[1] ?? null;
-    }
-  }
-  return id && YOUTUBE_ID.test(id) ? id : null;
-}
 
 export const lessonSchema = z.object({
   title: shortText(200).min(2),
@@ -550,6 +528,18 @@ export const submissionReviewSchema = z
     grade: z.number().int().min(0).max(100).optional().nullable(),
   })
   .refine((r) => r.status === 'approved' || r.feedback.length >= 5, { path: ['feedback'], message: 'Say what needs to change, so the learner can fix it.' });
+
+/** Course builder: the whole outline in its new order (modules, then each lesson with the module it now sits in). */
+export const outlineOrderSchema = z.object({
+  modules: z.array(uuid).max(200),
+  lessons: z.array(z.object({ id: uuid, moduleId: uuid.nullable() })).max(500),
+});
+
+/** Course builder: the questions of one quiz (a quiz lesson, or the final quiz when lessonId is null) in their new order. */
+export const questionOrderSchema = z.object({ lessonId: uuid.nullable(), ids: z.array(uuid).min(1).max(200) });
+
+/** Staff issue a course certificate by hand. The reason is kept in the audit log. */
+export const manualCertificateSchema = z.object({ userId: uuid, reason: shortText(500).min(3) });
 
 export const LEARN_LENGTHS = ['short', 'medium', 'long'] as const;
 /** Catalogue length filter in minutes: under 1 hour, 1 to 4 hours, over 4 hours. */

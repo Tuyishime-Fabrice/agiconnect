@@ -7,6 +7,7 @@ export const PUBLIC_KEY = 'agi:public';
 export const OPTIONAL_AUTH_KEY = 'agi:optional';
 export const ALLOW_UNVERIFIED_KEY = 'agi:unverified';
 export const PERMS_KEY = 'agi:perms';
+export const PERMS_ANY_KEY = 'agi:perms-any';
 export const ENTITLEMENT_KEY = 'agi:entitlement';
 export const SKIP_CSRF_KEY = 'agi:skipcsrf';
 
@@ -18,6 +19,8 @@ export const OptionalAuth = () => SetMetadata(OPTIONAL_AUTH_KEY, true);
 export const AllowUnverified = () => SetMetadata(ALLOW_UNVERIFIED_KEY, true);
 /** Requires every listed permission, and a staff session that passed two-factor (IAM-06). */
 export const Perm = (...perms: Permission[]) => SetMetadata(PERMS_KEY, perms);
+/** Requires at least one of the listed permissions, and two-factor like Perm. The handler then checks the object itself (for example an instructor's own course). */
+export const PermAny = (...perms: Permission[]) => SetMetadata(PERMS_ANY_KEY, perms);
 /** Requires a tier entitlement (for example directory.search). */
 export const Entitled = (e: Entitlement) => SetMetadata(ENTITLEMENT_KEY, e);
 /** For signed webhooks only. */

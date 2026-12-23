@@ -1,10 +1,10 @@
-export declare const ROLES: readonly ["mentor", "circle_lead", "pillar_lead", "opportunities_editor", "event_coordinator", "moderator", "organisation_admin", "administrator", "super_admin"];
+export declare const ROLES: readonly ["mentor", "circle_lead", "pillar_lead", "opportunities_editor", "event_coordinator", "moderator", "organisation_admin", "instructor", "administrator", "super_admin"];
 export type Role = (typeof ROLES)[number];
 /** Roles that must use two-factor authentication before reaching the admin area (SRS 3.1, IAM-06). */
 export declare const STAFF_ROLES: Role[];
 /** Roles that are scoped to one object (a pillar or a Circle). */
 export declare const SCOPED_ROLES: Partial<Record<Role, 'pillar' | 'circle'>>;
-export declare const PERMISSIONS: readonly ["admin.access", "members.read", "members.manage", "members.export", "verification.review", "opportunities.review", "opportunities.publish", "events.manage", "events.checkin", "circles.manage", "library.manage", "organisations.manage", "payments.read", "payments.refund", "payments.refund.unlimited", "payments.offline", "announcements.send", "reports.read", "reports.financial", "pages.manage", "imports.run", "settings.manage", "settings.payments", "roles.manage", "tiers.manage", "pillars.manage", "audit.read", "moderation.act", "privacy.requests", "data.export.all", "points.rules"];
+export declare const PERMISSIONS: readonly ["admin.access", "members.read", "members.manage", "members.export", "verification.review", "opportunities.review", "opportunities.publish", "events.manage", "events.checkin", "circles.manage", "library.manage", "courses.teach", "organisations.manage", "payments.read", "payments.refund", "payments.refund.unlimited", "payments.offline", "announcements.send", "reports.read", "reports.financial", "pages.manage", "imports.run", "settings.manage", "settings.payments", "roles.manage", "tiers.manage", "pillars.manage", "audit.read", "moderation.act", "privacy.requests", "data.export.all", "points.rules"];
 export type Permission = (typeof PERMISSIONS)[number];
 /**
  * Permission matrix (replaces SRS section 3; see docs/CHANGELOG-SCOPE.md section 3).

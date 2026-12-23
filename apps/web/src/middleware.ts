@@ -7,7 +7,8 @@ import { NextResponse, type NextRequest } from 'next/server';
  */
 /**
  * AGI Learn pages may embed YouTube: only the privacy-enhanced player (youtube-nocookie.com), its thumbnails
- * (i.ytimg.com) and the IFrame API script (www.youtube.com). Nothing else, and only on AGI Learn pages.
+ * (i.ytimg.com) and the IFrame API script (www.youtube.com). Nothing else, and only on AGI Learn pages and the course
+ * builder (which previews a pasted video).
  */
 const YOUTUBE = { frame: 'https://www.youtube-nocookie.com', img: 'https://i.ytimg.com', script: 'https://www.youtube.com' };
 
@@ -53,7 +54,7 @@ function learnOrigin(): URL | null {
 }
 
 /** Paths that belong to AGI Learn, as they appear on the learn subdomain. */
-const LEARN_PATH = /^\/(?:$|courses(?:\/|$)|my(?:\/|$))/;
+const LEARN_PATH = /^\/(?:$|courses(?:\/|$)|my(?:\/|$)|certificates\/)/;
 
 /** Old course addresses on the main site (LMS Phase 4) and where they live in AGI Learn now. */
 function oldCoursePath(p: string): string | null {
@@ -85,8 +86,8 @@ function route(req: NextRequest): { redirect?: string; rewrite?: string; learn: 
   return { learn: false };
 }
 
-/** AGI Learn pages that need an account: My learning, lessons and the final quiz (not the catalogue or course pages). */
-const LEARN_PRIVATE = /^\/(?:my(?:\/|$)|courses\/[^/]+\/[^/]+)/;
+/** AGI Learn pages that need an account: My learning, certificates, lessons and the final quiz (not the catalogue or course pages). */
+const LEARN_PRIVATE = /^\/(?:my(?:\/|$)|certificates\/|courses\/[^/]+\/[^/]+)/;
 
 export function middleware(req: NextRequest) {
   const r = route(req);
@@ -105,7 +106,7 @@ export function middleware(req: NextRequest) {
     }
   }
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
-  const csp = buildCsp(nonce, { dev: process.env.NODE_ENV === 'development', extraSources: extraSources(), youtube: r.learn });
+  const csp = buildCsp(nonce, { dev: process.env.NODE_ENV === 'development', extraSources: extraSources(), youtube: r.learn || req.nextUrl.pathname.startsWith('/admin/courses/') });
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set('x-nonce', nonce);
   requestHeaders.set('Content-Security-Policy', csp);

@@ -48,4 +48,18 @@ export const courses = {
   reviewedTitle: (approved: boolean) => (approved ? 'Assignment approved' : 'Changes asked on your assignment'),
   reviewedBody: (lesson: string, course: string, approved: boolean) =>
     approved ? `Your assignment "${lesson}" in "${course}" is approved. Well done.` : `Your reviewer asked for changes to "${lesson}" in "${course}". Open the lesson to read the feedback and send a new version.`,
+  // AGI Learn Phase 3: instructors, builder, certificates
+  noCertificate: 'This course does not give a certificate.',
+  notEnrolled: 'This member is not enrolled in the course.',
+  instructorStatus: 'Only staff can publish or retire a course. Send it for review instead.',
+  instructorField: 'Only staff can change who can take a course or its CPD hours.',
+  notInstructor: 'Give this person the Instructor role first.',
+  instructorAdded: (course: string) => `You are now an instructor of "${course}" on AGI Learn.`,
+  instructorAddedTitle: 'You can now teach a course',
+  sentForReviewTitle: 'Course sent for review',
+  sentForReviewBody: (name: string, course: string) => `${name} sent "${course}" for review. Check it and publish it when it is ready.`,
+  reorderMismatch: 'The order sent does not match the course. Reload the page and try again.',
+  lastInstructor: 'A course an instructor created keeps at least one instructor.',
+  finalQuiz: 'Final quiz',
+  statusLabel: (s: string) => ({ submitted: 'Waiting for review', needs_changes: 'Changes asked', approved: 'Approved' })[s] ?? s,
 };

@@ -24,6 +24,8 @@ const schema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   LINKEDIN_CLIENT_ID: z.string().optional(),
   LINKEDIN_CLIENT_SECRET: z.string().optional(),
+  /** LinkedIn's numeric ID for the AGI Community page, so "Add to profile" links the certificate to it. Optional. */
+  LINKEDIN_ORGANIZATION_ID: z.preprocess((v) => (v === '' ? undefined : v), z.string().regex(/^\d+$/).optional()),
 
   // none: no provider connected yet, paid checkout closed and the free plan only (A-27).
   PAYMENT_PROVIDER: z.enum(['mock', 'flutterwave', 'none']).default('mock'),

@@ -96,7 +96,7 @@ export default async function Player({ params }: { params: Promise<{ slug: strin
                 <span className="block text-sm text-sage-700">{P.passedBody}</span>
               </p>
               {v.progress.certificateCode && (
-                <a href={mainUrl(`/verify/${v.progress.certificateCode}`)} className={lbtn('secondary', 'min-h-10 text-sm')}>
+                <a href={lp(`/certificates/${v.progress.certificateCode}`)} className={lbtn('secondary', 'min-h-10 text-sm')}>
                   {P.seeCertificate}
                 </a>
               )}

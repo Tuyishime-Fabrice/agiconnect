@@ -209,9 +209,10 @@ function Certificates({ d }: { d: LearnDashboard }) {
                   {M.issued(date(c.issuedAt))} · <span className="tabular">{c.code}</span>
                 </p>
                 <p className="mt-1 flex flex-wrap gap-x-3">
-                  <a href={mainUrl(`/verify/${c.code}`)} className="font-bold">
+                  <Link href={lp(`/certificates/${c.code}`)} className="font-bold">
                     {M.view}
-                  </a>
+                    <span className="sr-only">: {c.title}</span>
+                  </Link>
                   <a href={`/api/certificates/${c.code}/pdf`} className="font-bold" download>
                     {M.pdf}
                   </a>

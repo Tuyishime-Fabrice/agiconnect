@@ -72,7 +72,7 @@ test('kigali month key rolls over at Kigali midnight', () => {
 });
 
 test('youtubeId keeps only the 11 character ID from the usual YouTube links', async () => {
-  const { youtubeId } = await import('./schemas');
+  const { youtubeId } = await import('./utils');
   for (const link of [
     'https://www.youtube.com/watch?v=M7lc1UVf-VE',
     'https://youtube.com/watch?v=M7lc1UVf-VE&t=30s',
