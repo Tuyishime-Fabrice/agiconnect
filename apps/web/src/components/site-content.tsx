@@ -68,7 +68,7 @@ export function FaqSection({ items, tone = 'light', className }: { items: FaqEnt
     <section className={cx('grid gap-8 lg:grid-cols-[1fr_1.6fr]', className)} aria-labelledby="faq-title">
       <div>
         <p className={cx('eyebrow', dark ? 'text-terracotta-300' : 'text-green-700')}>{f.eyebrow}</p>
-        <DisplayHeading id="faq-title" {...split(f.title, f.highlight)} className={cx('mt-2 text-3xl sm:text-4xl', dark && 'text-white')} />
+        <DisplayHeading id="faq-title" {...split(f.title, f.highlight)} className={cx('section-title mt-2', dark && 'text-white')} />
         <p className={cx('mt-4 text-sm', dark ? 'text-white/75' : 'text-sage-600')}>
           {f.more}{' '}
           <Link href="/contact" className={cx('font-semibold underline underline-offset-4', dark ? 'text-white' : 'text-green-600 hover:text-green-700')}>
@@ -98,12 +98,12 @@ export function TeamSection({ members }: { members: TeamEntry[] }) {
   return (
     <section className="mt-16" aria-labelledby="team-title">
       <p className="eyebrow text-green-700">{s.eyebrow}</p>
-      <DisplayHeading id="team-title" {...split(s.title, s.highlight)} className="mt-2 text-3xl sm:text-4xl" />
+      <DisplayHeading id="team-title" {...split(s.title, s.highlight)} className="section-title mt-2" />
       <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
         {members.map((m) => {
           const ini = initials(m.name);
           return (
-            <li key={m.id} className="flex flex-col rounded-[2rem] border border-forest-100/70 bg-white p-5">
+            <li key={m.id} className="flex flex-col rounded-card border border-forest-100/70 bg-white p-5">
               <div className="arch relative aspect-[4/5] w-full max-w-[11rem] overflow-hidden bg-forest-500">
                 {m.photoUrl ? (
                   <img src={m.photoUrl} alt="" className="keep absolute inset-0 h-full w-full object-cover" loading="lazy" decoding="async" />
@@ -137,10 +137,10 @@ export function NumbersSection({ numbers }: { numbers: Numbers }) {
     <section className="pb-16" aria-labelledby="numbers-title">
       <div className="wrap">
         <p className="eyebrow text-terracotta-300">{s.eyebrow}</p>
-        <DisplayHeading id="numbers-title" {...split(s.title, s.highlight)} className="mt-2 text-3xl text-white sm:text-4xl" />
+        <DisplayHeading id="numbers-title" {...split(s.title, s.highlight)} className="section-title mt-2 text-white" />
         <dl className="mt-8 grid gap-4 sm:grid-cols-3">
           {items.map(([label, n]) => (
-            <div key={label} className="rounded-[1.5rem] border border-white/10 bg-white/5 p-6">
+            <div key={label} className="rounded-card border border-white/10 bg-white/5 p-6">
               <dt className="text-sm font-semibold text-white/75">{label}</dt>
               <dd className="font-display tabular mt-2 text-4xl font-extrabold text-terracotta-400">{(n ?? 0).toLocaleString('en-GB')}</dd>
             </div>
@@ -157,10 +157,10 @@ export function NewsletterSection() {
   return (
     <section className="pb-16" aria-labelledby="newsletter-title">
       <div className="wrap">
-        <div className="grid gap-8 rounded-[2rem] border border-white/10 bg-white/5 p-6 sm:p-10 lg:grid-cols-[1fr_1.2fr]">
+        <div className="grid gap-8 rounded-card border border-white/10 bg-white/5 p-6 sm:p-10 lg:grid-cols-[1fr_1.2fr]">
           <div>
             <p className="eyebrow text-terracotta-300">{n.eyebrow}</p>
-            <DisplayHeading id="newsletter-title" {...split(n.title, n.highlight)} className="mt-2 text-3xl text-white sm:text-4xl" />
+            <DisplayHeading id="newsletter-title" {...split(n.title, n.highlight)} className="section-title mt-2 text-white" />
             <p className="mt-4 max-w-md text-white/80">{n.body}</p>
           </div>
           <NewsletterForm tone="dark" source="home" />

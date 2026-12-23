@@ -136,7 +136,7 @@ export function HeroStory({ facts, lowData }: { facts: Facts; lowData: boolean }
                     <span className="sr-only">{h.storyStep(i + 1, panels.length)}</span>
                     {p.members && <span className="rounded-full border border-terracotta-500/40 px-2 py-0.5 text-xs font-semibold text-terracotta-300">{h.membersTag}</span>}
                   </p>
-                  <h3 className="font-display mt-2 text-xl font-extrabold text-white sm:text-2xl lg:text-3xl">{p.title}</h3>
+                  <h3 className="story-panel-title font-display mt-2 text-white">{p.title}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-white/80 sm:text-base">{p.body}</p>
                   <Link href={p.href} className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-terracotta-300 no-underline hover:text-terracotta-200 hover:no-underline">
                     {p.cta}

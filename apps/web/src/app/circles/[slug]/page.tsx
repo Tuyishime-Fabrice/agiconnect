@@ -35,7 +35,7 @@ export default async function Circle({ params }: { params: Promise<{ slug: strin
           {t.pub.heroes.circles.eyebrow}
         </Link>
         <PageHeader title={c.title} intro={c.topic} />
-        <div className="whitespace-pre-line rounded-[2rem] border border-forest-100/70 bg-white p-6 text-[1.0625rem] leading-relaxed sm:p-8">{c.description}</div>
+        <div className="whitespace-pre-line rounded-card border border-forest-100/70 bg-white p-6 text-[1.0625rem] leading-relaxed sm:p-8">{c.description}</div>
         {c.lead && (
           <p className="mt-4">
             <span className="font-semibold">{c.lead.name}</span>

@@ -18,7 +18,7 @@ export default async function Pillars() {
           const accent = pillarAccent[p.slug] ?? p.colour;
           return (
             <li key={p.id}>
-              <Link href={`/pillars/${p.slug}`} className="lift group flex h-full flex-col overflow-hidden rounded-[2rem] border border-forest-100/70 bg-white text-forest-500 no-underline hover:text-forest-500 hover:no-underline">
+              <Link href={`/pillars/${p.slug}`} className="lift group flex h-full flex-col overflow-hidden rounded-card border border-forest-100/70 bg-white text-forest-500 no-underline hover:text-forest-500 hover:no-underline">
                 <span className={`relative block overflow-hidden bg-forest-500 ${lite ? 'aspect-[3/1]' : 'aspect-[4/3]'}`}>
                   {!lite && pillarPhotos.has(p.slug) ? (
                     <Picture src={`/img/pillars/${p.slug}`} widths={[480, 800]} sizes="(min-width: 1024px) 22rem, (min-width: 640px) 45vw, 92vw" alt="" width={1200} height={900} imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" className="block h-full" />

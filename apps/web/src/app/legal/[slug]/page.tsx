@@ -15,7 +15,7 @@ export default async function Legal({ params }: { params: Promise<{ slug: string
           <Alert tone="warn">{t.pub.legal.draftNote}</Alert>
         </div>
       )}
-      <div className="rounded-[2rem] border border-forest-100/70 bg-white p-6 sm:p-10">
+      <div className="rounded-card border border-forest-100/70 bg-white p-6 sm:p-10">
         <Prose html={page.body} />
       </div>
     </div>

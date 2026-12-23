@@ -97,7 +97,7 @@ export function MemberNav() {
   const path = usePathname();
   if (path.startsWith('/admin')) return null;
   return (
-    <nav aria-label="Member" className="fixed inset-x-2 bottom-2 z-30 rounded-[1.75rem] border border-white/10 bg-ink/95 p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_18px_40px_-18px_rgba(15,46,37,0.7)] backdrop-blur lg:bottom-auto lg:left-2 lg:right-auto lg:top-24 lg:w-[4.75rem] lg:pb-1">
+    <nav aria-label="Member" className="fixed inset-x-2 bottom-2 z-30 rounded-card border border-white/10 bg-ink/95 p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_18px_40px_-18px_rgba(15,46,37,0.7)] backdrop-blur lg:bottom-auto lg:left-2 lg:right-auto lg:top-24 lg:w-[4.75rem] lg:pb-1">
       <ul className="grid grid-cols-5 gap-1 lg:grid-cols-1">
         {memberItems.map((i) => {
           const active = path === i.href || (i.href !== '/home' && path.startsWith(i.href));

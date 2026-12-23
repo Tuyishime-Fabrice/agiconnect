@@ -94,7 +94,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
           </p>
         )}
         {o.verification.length > 0 && (
-          <section className="mt-10 rounded-[2rem] border border-green-100 bg-green-50 p-6">
+          <section className="mt-10 rounded-card border border-green-100 bg-green-50 p-6">
             <h2 className="mb-2 flex items-center gap-2 font-bold">
               <Icon name="shield" className="text-green-700" />
               {s.checksTitle}

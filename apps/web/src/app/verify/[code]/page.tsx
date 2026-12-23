@@ -19,7 +19,7 @@ export default async function VerifyCode({ params }: { params: Promise<{ code: s
       {!c ? (
         <Alert tone="error">{v.notFound}</Alert>
       ) : (
-        <div className={`relative overflow-hidden rounded-[2rem] border-[6px] bg-white p-6 sm:p-10 ${c.valid ? 'border-terracotta-500' : 'border-red-600'}`}>
+        <div className={`relative overflow-hidden rounded-card border-[6px] bg-white p-6 sm:p-10 ${c.valid ? 'border-terracotta-500' : 'border-red-600'}`}>
           <div className="flex flex-wrap items-center gap-4">
             <span className={`inline-flex size-16 shrink-0 items-center justify-center rounded-full ${c.valid ? 'bg-green-500 text-white' : 'bg-red-700 text-white'}`} aria-hidden="true">
               <Icon name={c.valid ? 'shield' : 'alert'} size={32} />

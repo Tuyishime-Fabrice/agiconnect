@@ -36,7 +36,7 @@ export function StoryCard({ s, pillars, lite }: { s: StoryView; pillars: Pillar[
   const st = t.community.stories;
   const pillar = pillars.find((p) => s.pillarIds.includes(p.id));
   return (
-    <li className="relative flex h-full flex-col rounded-[1.5rem] bg-white p-5 text-forest-900 shadow-[0_12px_32px_-26px_rgba(15,46,37,0.4)]">
+    <li className="relative flex h-full flex-col rounded-card bg-white p-5 text-forest-900 shadow-[0_12px_32px_-26px_rgba(15,46,37,0.4)]">
       <div className="flex items-end gap-4">
         <StoryArch s={s} lite={lite} />
         <div className="min-w-0 pb-1">
@@ -52,7 +52,7 @@ export function StoryCard({ s, pillars, lite }: { s: StoryView; pillars: Pillar[
       )}
       <blockquote className="mt-3 text-sm leading-relaxed text-sage-700">{s.quote}</blockquote>
       {s.body && (
-        <Link href={`/stories/${s.slug}`} aria-label={st.readLabel(s.name)} className="mt-auto inline-flex min-h-11 items-center gap-1 pt-2 text-sm font-bold after:absolute after:inset-0 after:rounded-[1.5rem] after:content-['']">
+        <Link href={`/stories/${s.slug}`} aria-label={st.readLabel(s.name)} className="mt-auto inline-flex min-h-11 items-center gap-1 pt-2 text-sm font-bold after:absolute after:inset-0 after:rounded-card after:content-['']">
           {st.read}
           <Icon name="chevron" size={16} />
         </Link>

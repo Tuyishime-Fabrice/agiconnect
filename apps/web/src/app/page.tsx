@@ -35,7 +35,7 @@ export default async function Landing() {
         lowData={lowData}
         facts={{ members: data.counts.members, opportunities: data.counts.opportunities, events: data.counts.events, pillars: pillars.length }}
       />
-      <div className="dark-section glow pt-4" style={{ ['--glow-y' as string]: '30%' }}>
+      <div className="dark-section dark-fade glow pt-4" style={{ ['--glow-y' as string]: '30%' }}>
         <PillarsSection pillars={pillars} lowData={lowData} />
         <Marquee />
         <CommunitySection pillars={pillars} stories={stories} lowData={lowData} />

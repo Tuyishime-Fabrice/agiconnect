@@ -44,7 +44,7 @@ export default async function Membership() {
             <li
               key={tier.key}
               className={cx(
-                'lift relative flex flex-col rounded-[2rem] p-6',
+                'lift relative flex flex-col rounded-card p-6',
                 featured ? 'dark-section glow text-white/85 shadow-[0_30px_60px_-30px_rgba(15,46,37,0.8)] lg:-my-4 lg:pb-10 lg:pt-14' : 'border border-forest-100/70 bg-white',
               )}
             >

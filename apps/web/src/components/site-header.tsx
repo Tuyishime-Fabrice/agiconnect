@@ -83,7 +83,7 @@ export function SiteHeader({ me, lowData, unread }: { me: Me | null; lowData: bo
     <header className="wrap sticky top-0 z-40 pt-2 sm:pt-3">
       <NavCloser />
       {/* The blur is dropped while a menu is open: a backdrop filter would trap the full-screen phone menu inside the bar. */}
-      <div className="-mx-3 rounded-full border border-white/10 bg-ink/95 text-white shadow-[0_12px_40px_-18px_rgba(15,46,37,0.7)] backdrop-blur has-[details[open]]:[backdrop-filter:none]">
+      <div className="-mx-3 rounded-card border border-white/10 bg-ink/95 text-white shadow-[0_12px_40px_-18px_rgba(15,46,37,0.7)] backdrop-blur has-[details[open]]:[backdrop-filter:none]">
         {me ? <MemberBar me={me} lowData={lowData} unread={unread} /> : <PublicBar lowData={lowData} />}
       </div>
       {lowData && (

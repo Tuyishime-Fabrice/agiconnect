@@ -14,11 +14,11 @@ const h = t.pub.home;
 /** Six pillars as a numbered list. The photo beside it follows the pillar under the pointer, focus or, on phones, the scroll. */
 export function PillarsSection({ pillars, lowData }: { pillars: Pillar[]; lowData: boolean }) {
   return (
-    <section className="inset-x curve relative bg-paper py-16 text-forest-500 lg:py-24" aria-labelledby="pillars-title">
+    <section className="inset-x curve sage-fade relative py-16 text-forest-500 lg:py-24" aria-labelledby="pillars-title">
       <div data-pillars data-active="0" className="wrap grid items-start gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
         <div>
           <p className="eyebrow text-green-700">{t.nav.public.pillars}</p>
-          <DisplayHeading id="pillars-title" before={h.pillarsBefore} highlight={h.pillarsHighlight} className="mt-3 text-3xl text-forest-900 sm:text-4xl" />
+          <DisplayHeading id="pillars-title" before={h.pillarsBefore} highlight={h.pillarsHighlight} className="section-title mt-3 text-forest-900" />
           <p className="mt-4 max-w-md text-sage-700">{h.pillarsIntro}</p>
           <ol className="mt-8 space-y-3" data-stagger>
             {pillars.map((p, i) => (
@@ -26,7 +26,7 @@ export function PillarsSection({ pillars, lowData }: { pillars: Pillar[]; lowDat
                 <Link
                   href={`/pillars/${p.slug}`}
                   data-pillar-row={i}
-                  className="pillar-row group flex min-h-16 items-center gap-4 rounded-full border-2 border-forest-500/15 bg-white px-3 py-2 pr-5 text-forest-900 no-underline transition-colors hover:no-underline"
+                  className="pillar-row group flex min-h-16 items-center gap-4 rounded-row border border-forest-500/15 bg-white px-3 py-2 pr-5 text-forest-900 no-underline transition-colors hover:no-underline"
                   style={{ '--accent': pillarAccent[p.slug] ?? 'var(--color-terracotta-500)' } as CSSProperties}
                 >
                   <span className="pillar-num font-display inline-flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-extrabold">{String(i + 1).padStart(2, '0')}</span>
@@ -42,7 +42,7 @@ export function PillarsSection({ pillars, lowData }: { pillars: Pillar[]; lowDat
         </div>
         {!lowData && (
           <div className="relative lg:sticky lg:top-28">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-forest-500" data-unmask>
+            <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-forest-500" data-unmask>
               {pillars.map((p, i) => (
                 <Picture
                   key={p.id}
@@ -78,14 +78,14 @@ export function Marquee() {
     <ul className="flex shrink-0 items-center gap-8 pr-8" aria-hidden={hidden || undefined}>
       {[...items, ...items].map((w, i) => (
         <li key={`${w}-${i}`} className="flex items-center gap-8">
-          <span className="font-display whitespace-nowrap text-2xl font-extrabold text-white sm:text-4xl">{w}</span>
-          <Star className="size-6 text-terracotta-500 sm:size-8" />
+          <span className="font-display whitespace-nowrap text-lg font-semibold text-white">{w}</span>
+          <Star className="size-4 text-terracotta-500" />
         </li>
       ))}
     </ul>
   );
   return (
-    <section className="marquee overflow-hidden border-y border-white/10 py-8 sm:py-10" aria-label={t.common.tagline}>
+    <section className="marquee overflow-hidden border-y border-white/10 py-5" aria-label={t.common.tagline}>
       <div className="marquee-track">
         {row(false)}
         {row(true)}
@@ -104,14 +104,14 @@ export interface UpcomingEvent {
   cpdMinutes: number;
 }
 
-/** Coming up: event cards in the rounded "experts" card style, on a dark panel. */
+/** Coming up: event cards in the rounded "experts" card style, on a faint panel that stands apart from the dark page. */
 export function EventsSection({ events }: { events: UpcomingEvent[] }) {
   if (!events.length) return null;
   return (
-    <section className="wrap" aria-labelledby="events-title">
-      <div className="glow curve relative overflow-hidden bg-forest-500 px-5 py-14 sm:px-10 lg:py-16" style={{ '--glow-x': '100%', '--glow-y': '0%' } as CSSProperties}>
+    <section className="wrap pt-16" aria-labelledby="events-title">
+      <div className="panel-on-dark curve relative overflow-hidden px-5 py-14 sm:px-10 lg:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <DisplayHeading id="events-title" before={h.eventsBefore} highlight={h.eventsHighlight} className="text-3xl sm:text-4xl" />
+          <DisplayHeading id="events-title" before={h.eventsBefore} highlight={h.eventsHighlight} className="section-title" />
           <Link href="/events" className="btn-pill btn-outline-light">
             {h.eventsAll}
             <Icon name="chevron" size={18} />
@@ -120,7 +120,7 @@ export function EventsSection({ events }: { events: UpcomingEvent[] }) {
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
           {events.map((e) => (
             <li key={e.slug}>
-              <Link href={`/events/${e.slug}`} className="lift flex h-full flex-col rounded-[1.5rem] bg-white p-5 text-forest-900 no-underline hover:no-underline">
+              <Link href={`/events/${e.slug}`} className="lift flex h-full flex-col rounded-card bg-white p-5 text-forest-900 no-underline hover:no-underline">
                 <span className="flex items-center gap-3">
                   <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-terracotta-500 text-forest-900 ring-4 ring-terracotta-100">
                     <Icon name="calendar" size={20} />
@@ -165,7 +165,7 @@ export function TrustSection({ open }: { open: OpenOpportunity[] }) {
               <Icon name="shield" size={18} />
               {h.openNow}
             </p>
-            <DisplayHeading id="trust-title" before={h.trustBefore} highlight={h.trustHighlight} className="mt-3 text-3xl sm:text-4xl" />
+            <DisplayHeading id="trust-title" before={h.trustBefore} highlight={h.trustHighlight} className="section-title mt-3" />
           </div>
           <div>
             <p className="text-white/80">{h.trustBody}</p>
@@ -182,7 +182,7 @@ export function TrustSection({ open }: { open: OpenOpportunity[] }) {
                 const n = o.deadline ? daysUntil(o.deadline) : null;
                 return (
                   <li key={o.slug} className="w-[82%] shrink-0 snap-start sm:w-[22rem]">
-                    <Link href={`/opportunities/${o.slug}`} className="lift glass flex h-full flex-col rounded-[1.5rem] p-5 text-white no-underline hover:no-underline">
+                    <Link href={`/opportunities/${o.slug}`} className="lift glass flex h-full flex-col rounded-card p-5 text-white no-underline hover:no-underline">
                       <span className="flex items-center gap-3">
                         <span className="font-display inline-flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-terracotta-500 text-sm font-extrabold text-terracotta-300" aria-hidden="true">
                           {o.organisationName.slice(0, 1).toUpperCase()}
@@ -251,7 +251,7 @@ export function ClosingSection({ lowData }: { lowData: boolean }) {
     <section className="relative overflow-hidden pt-10" aria-labelledby="closing-title">
       <div className="wrap grid items-end gap-6 md:grid-cols-[1.1fr_1fr]">
         <div className="pb-2 md:self-center md:pb-24">
-          <DisplayHeading id="closing-title" before={h.finalBefore} highlight={h.finalHighlight} className="text-4xl sm:text-5xl" />
+          <DisplayHeading id="closing-title" before={h.finalBefore} highlight={h.finalHighlight} className="section-title" />
           <p className="mt-4 max-w-md text-white/80">{h.finalBody}</p>
           <div className="mt-6 inline-flex flex-wrap items-center gap-3 rounded-full border border-white/15 bg-white/5 p-2 pl-4">
             {/* A label, not a field: the clock icon and bold text keep it from reading as an email box. */}
@@ -285,7 +285,7 @@ export function CommunitySection({ pillars, stories, lowData }: { pillars: Pilla
   return (
     <section className="py-20 lg:py-24" aria-labelledby="community-title">
       <div className="wrap">
-        <DisplayHeading id="community-title" before={h.communityBefore} highlight={h.communityHighlight} className="text-3xl sm:text-4xl" />
+        <DisplayHeading id="community-title" before={h.communityBefore} highlight={h.communityHighlight} className="section-title" />
         <p className="mt-4 max-w-xl text-white/80">{h.communityIntro}</p>
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
           {stories.slice(0, 4).map((s) => (
@@ -328,35 +328,35 @@ export function PlansSection({ tiers }: { tiers: PlanTier[] }) {
   return (
     <section className="pb-16" aria-labelledby="plans-title">
       <div className="wrap">
-        <DisplayHeading id="plans-title" before={h.plansBefore} highlight={h.plansHighlight} className="text-3xl sm:text-4xl" />
+        <DisplayHeading id="plans-title" before={h.plansBefore} highlight={h.plansHighlight} className="section-title" />
         <ul className="mt-8 grid gap-4 md:grid-cols-2">
-          <li className="flex h-full flex-col rounded-[1.5rem] bg-white p-6 text-forest-900">
-            <p className="text-xs font-bold uppercase tracking-wide text-green-700">{h.plansPlan(free.name)}</p>
-            <h3 className="font-display mt-1 text-2xl font-extrabold text-forest-900">{h.plansFreeTitle}</h3>
+          <li className="flex h-full flex-col rounded-card border border-white/10 bg-forest-500 p-6 text-white">
+            <p className="text-xs font-bold uppercase tracking-wide text-terracotta-300">{h.plansPlan(free.name)}</p>
+            <h3 className="font-display mt-1 text-2xl font-bold text-white">{h.plansFreeTitle}</h3>
             {free.eligibility && (
-              <p className="mt-1 text-sm text-sage-600">
+              <p className="mt-1 text-sm text-white/75">
                 {h.plansFor}: {free.eligibility}
               </p>
             )}
-            <ul className="mt-4 space-y-2 text-sm text-sage-700">{(free.benefits.length ? free.benefits : h.plansFreeFallback).map((b) => tick(b, false))}</ul>
+            <ul className="mt-4 space-y-2 text-sm text-white/90">{(free.benefits.length ? free.benefits : h.plansFreeFallback).map((b) => tick(b, true))}</ul>
             <div className="mt-auto pt-6">
-              <Link href="/join" className="btn-pill btn-outline-forest">
+              <Link href="/join" className="btn-pill btn-outline-light">
                 {t.common.joinFree}
               </Link>
             </div>
           </li>
-          <li className="flex h-full flex-col rounded-[1.5rem] border border-white/10 bg-forest-500 p-6 text-white">
-            <p className="text-xs font-bold uppercase tracking-wide text-terracotta-300">{h.plansPlan(member.name)}</p>
-            <h3 className="font-display tabular mt-1 text-2xl font-extrabold text-white">{price ?? h.plansPriceSoon}</h3>
-            {price && <p className="text-sm font-semibold text-white/75">{t.pub.membership.perYear}</p>}
+          <li className="flex h-full flex-col rounded-card bg-white p-6 text-forest-900 shadow-[0_24px_60px_-30px_rgba(5,17,13,0.8)]">
+            <p className="text-xs font-bold uppercase tracking-wide text-green-700">{h.plansPlan(member.name)}</p>
+            <h3 className="font-display tabular mt-1 text-2xl font-bold text-forest-900">{price ?? h.plansPriceSoon}</h3>
+            {price && <p className="text-sm font-semibold text-sage-600">{t.pub.membership.perYear}</p>}
             {member.eligibility && (
-              <p className="mt-1 text-sm text-white/75">
+              <p className="mt-1 text-sm text-sage-600">
                 {h.plansFor}: {member.eligibility}
               </p>
             )}
-            <ul className="mt-4 space-y-2 text-sm text-white/90">{member.benefits.map((b) => tick(b, true))}</ul>
+            <ul className="mt-4 space-y-2 text-sm text-sage-700">{member.benefits.map((b) => tick(b, false))}</ul>
             <div className="mt-auto pt-6">
-              <Link href="/membership" className="btn-pill btn-primary">
+              <Link href="/membership" className="btn-pill btn-primary on-light">
                 {h.plansSeeMembership}
                 <Icon name="chevron" size={18} />
               </Link>

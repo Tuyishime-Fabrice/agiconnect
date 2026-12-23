@@ -19,7 +19,7 @@ export default async function Verify({ searchParams }: { searchParams: Promise<{
       <p className="eyebrow text-green-700">{t.pub.heroes.verify.eyebrow}</p>
       <h1 className="display mt-2 text-3xl sm:text-4xl">{v.title}</h1>
       <p className="mt-3 max-w-md text-sage-600">{v.intro}</p>
-      <form action="/verify" method="get" className="mt-8 rounded-[2rem] border border-forest-100/70 bg-white p-6 text-left sm:p-8">
+      <form action="/verify" method="get" className="mt-8 rounded-card border border-forest-100/70 bg-white p-6 text-left sm:p-8">
         <Input name="code" label={v.code} required autoCapitalize="characters" className="block min-h-12 w-full rounded-2xl border border-forest-200 px-4 font-mono text-lg uppercase tracking-widest" />
         <button type="submit" className={btn('primary', 'w-full')}>
           {v.check}

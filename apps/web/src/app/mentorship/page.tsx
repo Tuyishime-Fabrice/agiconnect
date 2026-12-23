@@ -36,7 +36,7 @@ export default async function Mentorship({ searchParams }: { searchParams: Promi
         </h2>
         <ol className="grid gap-4 md:grid-cols-3">
           {m.steps.map((s, i) => (
-            <li key={s.title} className="rounded-[2rem] border border-forest-100/70 bg-white p-6">
+            <li key={s.title} className="rounded-card border border-forest-100/70 bg-white p-6">
               <span className="display mb-3 inline-flex size-10 items-center justify-center rounded-full bg-terracotta-500 text-forest-900" aria-hidden="true">
                 {i + 1}
               </span>
@@ -129,7 +129,7 @@ export default async function Mentorship({ searchParams }: { searchParams: Promi
         )
       )}
 
-      <section aria-labelledby="mentorship-become" className="dark-section mb-6 grid gap-4 rounded-[2rem] p-6 text-white sm:p-10 md:grid-cols-[1fr_auto] md:items-center">
+      <section aria-labelledby="mentorship-become" className="dark-section mb-6 grid gap-4 rounded-card p-6 text-white sm:p-10 md:grid-cols-[1fr_auto] md:items-center">
         <div>
           <h2 id="mentorship-become" className="display text-2xl text-white">
             {m.becomeTitle}

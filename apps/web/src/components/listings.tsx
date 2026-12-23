@@ -144,7 +144,7 @@ export async function NotifyCard({ body, topic }: { body: string; topic: Newslet
   const me = await getMe();
   const n = t.listings.notify;
   return (
-    <section className="grid gap-6 rounded-[2rem] border border-dashed border-forest-200 bg-white p-6 sm:p-10 lg:grid-cols-[1fr_1.2fr]" aria-labelledby="notify-title">
+    <section className="grid gap-6 rounded-card border border-dashed border-forest-200 bg-white p-6 sm:p-10 lg:grid-cols-[1fr_1.2fr]" aria-labelledby="notify-title">
       <div>
         <span className="mb-4 inline-flex size-14 items-center justify-center rounded-full bg-terracotta-500 text-forest-900">
           <Icon name="bell" size={26} />

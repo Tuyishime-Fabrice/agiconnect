@@ -35,7 +35,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           <Icon name="chevron" size={16} className="rotate-180" />
           {t.pub.heroes.events.allLabel}
         </Link>
-        {e.coverUrl && <img src={e.coverUrl} alt="" className="mb-6 aspect-[2/1] w-full rounded-[2rem] object-cover" loading="lazy" />}
+        {e.coverUrl && <img src={e.coverUrl} alt="" className="mb-6 aspect-[2/1] w-full rounded-card object-cover" loading="lazy" />}
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <span className="display mr-1 inline-flex items-baseline gap-1 rounded-2xl bg-terracotta-500 px-3 py-1.5 text-forest-900" aria-hidden="true">
             {d.day}
@@ -48,7 +48,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         <PageHeader title={e.title} intro={e.summary} />
         {e.status === 'cancelled' && <Alert tone="error">{s.cancelled}</Alert>}
         <PillarChips ids={e.pillarIds} pillars={pillars} />
-        <div className="mt-8 whitespace-pre-line rounded-[2rem] border border-forest-100/70 bg-white p-6 text-[1.0625rem] leading-relaxed sm:p-8">{e.description}</div>
+        <div className="mt-8 whitespace-pre-line rounded-card border border-forest-100/70 bg-white p-6 text-[1.0625rem] leading-relaxed sm:p-8">{e.description}</div>
         {e.hackathon && (
           <section className="mt-8 grid gap-4" aria-labelledby="hackathon-facts">
             <h2 id="hackathon-facts" className="sr-only">
@@ -73,7 +73,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
               )}
             </ul>
             {e.hackathon.prizes && (
-              <div className="rounded-[2rem] border border-terracotta-200 bg-terracotta-50 p-6 sm:p-8">
+              <div className="rounded-card border border-terracotta-200 bg-terracotta-50 p-6 sm:p-8">
                 <h3 className="display mb-3 flex items-center gap-2 text-xl">
                   <Icon name="award" className="text-terracotta-600" />
                   {t.community.hackathons.prizes}
@@ -82,13 +82,13 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
               </div>
             )}
             {e.hackathon.results && (
-              <div className="rounded-[2rem] border border-green-100 bg-green-50 p-6 sm:p-8">
+              <div className="rounded-card border border-green-100 bg-green-50 p-6 sm:p-8">
                 <h3 className="display mb-3 text-xl">{t.community.hackathons.results}</h3>
                 <p className="whitespace-pre-line leading-relaxed">{e.hackathon.results}</p>
               </div>
             )}
             {e.hackathon.rules && (
-              <details className="group rounded-[2rem] border border-forest-100/70 bg-white p-6">
+              <details className="group rounded-card border border-forest-100/70 bg-white p-6">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-bold [&::-webkit-details-marker]:hidden">
                   {t.community.hackathons.rules}
                   <Icon name="plus" size={18} className="transition-transform group-open:rotate-45" />
@@ -124,7 +124,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         {e.recap && (
           <section className="mt-8">
             <h2 className="display mb-4 text-xl">{t.listings.event.recap}</h2>
-            <div className="whitespace-pre-line rounded-[2rem] border border-green-100 bg-green-50 p-6 leading-relaxed sm:p-8">{e.recap}</div>
+            <div className="whitespace-pre-line rounded-card border border-green-100 bg-green-50 p-6 leading-relaxed sm:p-8">{e.recap}</div>
           </section>
         )}
       </div>

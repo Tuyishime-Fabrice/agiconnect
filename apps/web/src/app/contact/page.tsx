@@ -10,7 +10,7 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
   const c = t.pub.contact;
   const h = t.pub.heroes.contact;
   return (
-    <div className="grid max-w-5xl overflow-hidden rounded-[2rem] border border-forest-100/70 bg-white lg:grid-cols-[1fr_1.3fr]">
+    <div className="grid max-w-5xl overflow-hidden rounded-card border border-forest-100/70 bg-white lg:grid-cols-[1fr_1.3fr]">
       <div className="dark-section glow relative overflow-hidden p-8 sm:p-10">
         <p className="eyebrow text-terracotta-300">{h.eyebrow}</p>
         <h1 className="display mt-3 text-3xl text-white sm:text-4xl">

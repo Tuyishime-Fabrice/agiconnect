@@ -57,7 +57,7 @@ export function BenefitsSection({ coursesLive = false }: { coursesLive?: boolean
             <li
               key={i.key}
               className={cx(
-                'flex flex-col rounded-[2rem] p-6',
+                'flex flex-col rounded-card p-6',
                 i.soon
                   ? 'border border-dashed border-forest-200 bg-white/60'
                   : 'border border-forest-100/70 bg-white',
@@ -174,7 +174,7 @@ export function PlanComparison({
         {c.title}
       </h2>
       <div
-        className="relative mt-6 overflow-x-auto rounded-[2rem] border border-forest-100/70 bg-white"
+        className="relative mt-6 overflow-x-auto rounded-card border border-forest-100/70 bg-white"
         tabIndex={0}
         role="region"
         aria-labelledby="compare-title"

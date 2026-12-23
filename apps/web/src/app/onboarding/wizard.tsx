@@ -45,7 +45,7 @@ export function Wizard({ pillars, next }: { pillars: P[]; next: string }) {
     });
 
   return (
-    <div className="max-w-xl rounded-[2rem] border border-forest-100/70 bg-white p-6 sm:p-10">
+    <div className="max-w-xl rounded-card border border-forest-100/70 bg-white p-6 sm:p-10">
       <p className="eyebrow text-green-700">{o.step(step + 1, 3)}</p>
       <h1 className="display mt-2 text-2xl sm:text-3xl">{o.title}</h1>
       <ol className="my-4 grid grid-cols-3 gap-2" aria-label={o.step(step + 1, 3)}>

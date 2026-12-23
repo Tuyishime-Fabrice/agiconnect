@@ -50,7 +50,7 @@ export default async function Events({ searchParams }: { searchParams: Promise<R
 function NextUp({ ev }: { ev: EventCard }) {
   const d = dayBlock(ev.startsAt);
   return (
-    <Link href={`/events/${ev.slug}`} className="lift relative block overflow-hidden rounded-[2rem] bg-white p-6 text-forest-900 no-underline hover:text-forest-900 hover:no-underline sm:p-8">
+    <Link href={`/events/${ev.slug}`} className="lift relative block overflow-hidden rounded-card bg-white p-6 text-forest-900 no-underline hover:text-forest-900 hover:no-underline sm:p-8">
       <span className="eyebrow text-green-700">{t.pub.heroes.events.nextUp}</span>
       <span className="mt-4 flex items-center gap-4">
         <span className="flex w-20 shrink-0 flex-col items-center rounded-3xl bg-terracotta-500 py-3">

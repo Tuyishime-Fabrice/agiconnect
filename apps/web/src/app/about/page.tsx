@@ -40,7 +40,7 @@ export default async function About() {
           </ul>
         }
       />
-      <div className="max-w-3xl rounded-[2rem] border border-forest-100/70 bg-white p-6 sm:p-12">
+      <div className="max-w-3xl rounded-card border border-forest-100/70 bg-white p-6 sm:p-12">
         <Prose html={page.body} />
       </div>
       <TeamSection members={team} />
@@ -62,7 +62,7 @@ export default async function About() {
             ))}
           </ul>
         ) : (
-          <div className="mt-6 flex max-w-2xl flex-col gap-4 rounded-[2rem] border border-dashed border-forest-200 bg-white p-6 sm:flex-row sm:items-center">
+          <div className="mt-6 flex max-w-2xl flex-col gap-4 rounded-card border border-dashed border-forest-200 bg-white p-6 sm:flex-row sm:items-center">
             <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-terracotta-100 text-terracotta-700" aria-hidden="true">
               <Icon name="users" size={24} />
             </span>

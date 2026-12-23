@@ -35,12 +35,12 @@ export default async function Stories({ searchParams }: { searchParams: Promise<
           ))}
         </ul>
       ) : (
-        <div className="mb-14 rounded-[2rem] border border-dashed border-forest-200 bg-white p-8 text-center">
+        <div className="mb-14 rounded-card border border-dashed border-forest-200 bg-white p-8 text-center">
           <h2 className="display text-xl">{st.emptyTitle}</h2>
           <p className="mx-auto mt-2 max-w-xl text-sage-700">{st.emptyBody}</p>
         </div>
       )}
-      <section aria-labelledby="stories-share" className="dark-section mb-6 grid gap-4 rounded-[2rem] p-6 text-white sm:p-10 md:grid-cols-[1fr_auto] md:items-center">
+      <section aria-labelledby="stories-share" className="dark-section mb-6 grid gap-4 rounded-card p-6 text-white sm:p-10 md:grid-cols-[1fr_auto] md:items-center">
         <div>
           <h2 id="stories-share" className="display text-2xl text-white">
             {st.shareTitle}

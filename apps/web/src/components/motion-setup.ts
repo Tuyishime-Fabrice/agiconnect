@@ -39,9 +39,21 @@ function reveals(splits: SplitText[]) {
     const split = SplitText.create(el, {
       type: 'lines',
       mask: 'lines',
+      // Masks get the class "reveal-line-mask" (globals.css gives them room for the highlight's corners).
+      linesClass: 'reveal-line',
       autoSplit: true,
       onSplit: (self) =>
-        gsap.from(self.lines, { yPercent: 110, duration: 0.9, ease: 'power3.out', stagger: 0.09, scrollTrigger: { trigger: el, start: 'top 88%', once: true } }),
+        gsap.from(self.lines, {
+          yPercent: 110,
+          duration: 0.9,
+          ease: 'power3.out',
+          stagger: 0.09,
+          // Once the lines are in place, drop their transforms and stop clipping, so the heading draws as one block
+          // again: the highlight then sits behind every line's letters instead of over the line above.
+          clearProps: 'transform',
+          onComplete: () => self.masks.forEach((m) => ((m as HTMLElement).style.overflow = 'visible')),
+          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+        }),
     });
     splits.push(split);
   });
