@@ -1,4 +1,5 @@
-import { formatRwf } from '@agi/shared';
+// From the utils file alone: the package index also loads every validation rule and zod, which pages do not need.
+import { formatRwf } from '@agi/shared/dist/utils';
 
 const TZ = 'Africa/Kigali';
 

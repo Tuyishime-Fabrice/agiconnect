@@ -7,6 +7,7 @@ import { fileSize } from '@/lib/format';
 import { Icon } from '@/components/icons';
 import { KindIcon, LearnProgressBar, Outline, lbtn } from '@/components/learn/learn-ui';
 import { CompleteButton, OutlineDrawer, VideoLesson } from '@/components/learn/learn-client';
+import { AssignmentLesson, QuizLesson } from '@/components/learn/lesson-work-lazy';
 import { learnSignIn, lp, mainUrl } from '@/lib/learn-urls';
 import type { LearnLesson } from '@/lib/types';
 import { lms } from '@/i18n/en/lms';
@@ -43,6 +44,7 @@ export default async function Player({ params }: { params: Promise<{ slug: strin
   const nextHref = v.nextId ? `${base}/${v.nextId}` : v.finalQuiz ? `${base}/quiz` : base;
   const nextLabel = v.nextId ? P.next : v.finalQuiz ? P.toQuiz : P.finish;
   const passed = !!v.progress.passedAt;
+  const selfCompleting = l.kind === 'quiz' || l.kind === 'assignment';
 
   const outline = <Outline modules={v.modules} slug={v.course.slug} current={l.id} finalQuiz={v.finalQuiz} compact />;
   const courseHead = (
@@ -186,6 +188,8 @@ export default async function Player({ params }: { params: Promise<{ slug: strin
                   </span>
                 </a>
               )}
+              {l.quiz && <QuizLesson lessonId={l.id} slug={v.course.slug} quiz={l.quiz} />}
+              {l.assignment && <AssignmentLesson lessonId={l.id} slug={v.course.slug} assignment={l.assignment} />}
               {l.notes && (
                 <a href={l.notes.url} download className="flex items-center gap-3 rounded-2xl border border-forest-100 bg-white p-4 no-underline hover:border-forest-300 hover:no-underline">
                   <Icon name="download" size={24} className="shrink-0 text-green-600" />
@@ -210,7 +214,14 @@ export default async function Player({ params }: { params: Promise<{ slug: strin
             ) : (
               <span className="w-11 sm:w-24" />
             )}
-            {!v.locked && <CompleteButton lessonId={l.id} done={l.done} />}
+            {/* A quiz completes when passed and an assignment when approved, so they have no button. */}
+            {!v.locked && !selfCompleting && <CompleteButton lessonId={l.id} done={l.done} />}
+            {!v.locked && selfCompleting && (
+              <span className="inline-flex items-center gap-1.5 text-center text-xs font-semibold text-sage-700 sm:text-sm">
+                {l.done && <Icon name="done" size={18} className="text-green-600" />}
+                {l.done ? P.completed : l.kind === 'quiz' ? P.completesByQuiz : P.completesByReview}
+              </span>
+            )}
             <Link href={nextHref} className={lbtn(l.done || v.locked ? 'primary' : 'secondary', 'px-2.5 sm:px-4')} rel={last ? undefined : 'next'}>
               <span className="sr-only sm:not-sr-only">{nextLabel}</span>
               <Icon name="arrowRight" size={18} />

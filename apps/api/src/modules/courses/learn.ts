@@ -10,6 +10,7 @@ import { ZodPipe } from '../../common/zod.pipe';
 import type { AuthContext } from '../../common/auth.types';
 import { CoursesModule, CoursesService, type CourseWithParts, courseParts, orderLessons } from './courses.module';
 import { createDemoCourse } from '../../seed/learn-demo-course';
+import { LearnWorkController, LearnWorkService } from './learn-work';
 import { M } from '../../i18n/messages';
 
 /** A video counts as watched once the learner has seen this share of it. */
@@ -33,6 +34,7 @@ export class LearnService {
     private readonly courses: CoursesService,
     private readonly storage: StorageService,
     private readonly audit: AuditService,
+    private readonly work: LearnWorkService,
   ) {}
 
   private cover(key: string | null) {
@@ -194,6 +196,8 @@ export class LearnService {
                 : null,
               file: l.videoUrl ? { url: l.videoUrl, mb: l.videoMb } : null,
               notes: l.notesKey ? { url: await this.storage.signedUrl(l.notesKey, 600, true), bytes: l.notesBytes ?? 0 } : null,
+              quiz: l.kind === 'quiz' ? await this.work.quizState(c, l, auth.userId) : null,
+              assignment: l.kind === 'assignment' ? await this.work.assignmentState(l, auth.userId) : null,
             }),
       },
     };
@@ -209,6 +213,10 @@ export class LearnService {
 
   async complete(auth: AuthContext, lessonId: string, done: boolean) {
     const c = await this.lessonFor(auth, lessonId);
+    // Quiz and assignment lessons complete themselves: by passing the quiz, or when the assignment is approved.
+    const kind = c.lessons.find((l) => l.id === lessonId)?.kind;
+    if (kind === 'quiz') throw new BadRequestException({ title: M.courses.completesByQuiz });
+    if (kind === 'assignment') throw new BadRequestException({ title: M.courses.completesByReview });
     await this.courses.markDone(auth, c.id, lessonId, done);
     const e = await this.prisma.courseEnrolment.findUniqueOrThrow({ where: { courseId_userId: { courseId: c.id, userId: auth.userId } } });
     return this.learnProgress(c, e, await this.courses.doneSet(auth.userId, c.lessons.map((l) => l.id)), await this.courses.certCode(auth.userId, c.id));
@@ -259,9 +267,8 @@ export class LearnService {
     return {
       continue: active[0] ?? null,
       courses,
-      // Assignments and their deadlines and feedback arrive in LMS Phase 2.
-      deadlines: [] as { courseSlug: string; courseTitle: string; lessonId: string; title: string; dueAt: string }[],
-      feedback: [] as { courseSlug: string; courseTitle: string; lessonId: string; title: string; status: string; at: string }[],
+      deadlines: await this.work.deadlines(auth.userId, courses.filter((c) => c.access === 'ok' && !c.progress.passedAt).map((c) => c.id)),
+      feedback: await this.work.feedback(auth.userId),
       certificates: certs.map(({ courseId: _c, ...x }) => x),
     };
   }
@@ -303,9 +310,7 @@ export class LearnService {
   /** Creates the Demo course for testing every lesson type (A-30). Safe to repeat: an existing demo course is returned as it is. */
   async demoCourse(actor: AuthContext | null, ip?: string) {
     const r = await createDemoCourse(this.prisma, actor?.userId ?? null);
-    if (!r.created) return r;
-    const c = r;
-    if (actor) await this.audit.log({ actorId: actor.userId, action: 'course.demo_create', entity: 'course', entityId: c.id, ip });
+    if (actor && (r.created || r.toppedUp)) await this.audit.log({ actorId: actor.userId, action: r.created ? 'course.demo_create' : 'course.demo_practice_added', entity: 'course', entityId: r.id, ip });
     return r;
   }
 }
@@ -380,5 +385,5 @@ export class LearnController {
 }
 
 /** AGI Learn (LMS). Separate from CoursesModule so the course rules stay in one place and the files do not import each other. */
-@Module({ imports: [CoursesModule], controllers: [LearnController], providers: [LearnService], exports: [LearnService] })
+@Module({ imports: [CoursesModule], controllers: [LearnController, LearnWorkController], providers: [LearnService, LearnWorkService], exports: [LearnService] })
 export class LearnModule {}

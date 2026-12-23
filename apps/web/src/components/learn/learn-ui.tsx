@@ -206,7 +206,7 @@ export function LearnCourseCard({ c }: { c: LearnCard }) {
 }
 
 export function KindIcon({ kind, size = 18, className }: { kind: string; size?: number; className?: string }) {
-  const name = kind === 'video' ? 'video' : kind === 'quiz' ? 'check' : kind === 'assignment' ? 'flag' : 'text';
+  const name = kind === 'video' ? 'video' : kind === 'quiz' ? 'question' : kind === 'assignment' ? 'flag' : 'text';
   return <Icon name={name} size={size} className={className} />;
 }
 

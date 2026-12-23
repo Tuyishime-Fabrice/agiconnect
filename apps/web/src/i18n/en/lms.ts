@@ -139,6 +139,8 @@ export const lms = {
     quizReadyBody: 'Take the final quiz to finish the course.',
     demo: 'Demo course',
     optional: 'Optional lesson: it does not count towards your progress.',
+    completesByQuiz: 'Complete when you pass',
+    completesByReview: 'Complete when approved',
   },
   video: {
     play: (title: string) => `Play the video: ${title}`,
@@ -164,6 +166,9 @@ export const lms = {
     noneInProgress: 'Nothing in progress. Pick a course to start.',
     deadlines: 'Upcoming deadlines',
     deadlinesNone: 'No deadlines. When a course has an assignment with a due date, it shows here.',
+    dueOn: (d: string) => `Due ${d}`,
+    overdueOn: (d: string) => `Overdue since ${d}`,
+    feedbackStatus: { approved: 'Approved', needs_changes: 'Changes asked' } as Record<string, string>,
     feedback: 'Recent feedback',
     feedbackNone: 'No feedback yet. Feedback on your assignments will show here.',
     certificates: 'Certificates',

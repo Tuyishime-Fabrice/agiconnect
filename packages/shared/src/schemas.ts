@@ -482,7 +482,74 @@ export const lessonSchema = z.object({
     .refine((v) => !v || youtubeId(v) !== null, { message: 'Paste a YouTube link, for example https://www.youtube.com/watch?v=..., or leave it empty.' }),
   videoSummary: z.string().max(20_000).default(''),
   keyPoints: z.array(shortText(300).min(2)).max(12).default([]),
+  // Quiz lessons (Phase 2). Empty pass mark: the course's; empty attempts: no limit; empty time limit: untimed.
+  passMark: z.number().int().min(1).max(100).optional().nullable(),
+  maxAttempts: z.number().int().min(1).max(20).optional().nullable(),
+  timeLimitMinutes: z.number().int().min(1).max(240).optional().nullable(),
+  // Assignment lessons (Phase 2).
+  submissionTypes: z.array(z.enum(['file', 'link', 'text'])).max(3).default([]),
+  dueAt: z.string().datetime({ offset: true }).optional().nullable().or(z.literal('')),
 });
+
+export const SUBMISSION_TYPES = ['file', 'link', 'text'] as const;
+export type SubmissionType = (typeof SUBMISSION_TYPES)[number];
+/** replaced: a newer version was sent before this one was reviewed. */
+export const SUBMISSION_STATUSES = ['draft', 'submitted', 'needs_changes', 'approved', 'replaced'] as const;
+export type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number];
+
+/** Files a learner may send with an assignment, by extension. The server checks the content matches, not the name alone. */
+export const ASSIGNMENT_FILE_TYPES: Record<string, { mime: string; label: string }> = {
+  pdf: { mime: 'application/pdf', label: 'PDF' },
+  docx: { mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', label: 'Word' },
+  xlsx: { mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', label: 'Excel' },
+  pptx: { mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', label: 'PowerPoint' },
+  jpg: { mime: 'image/jpeg', label: 'JPEG' },
+  jpeg: { mime: 'image/jpeg', label: 'JPEG' },
+  png: { mime: 'image/png', label: 'PNG' },
+  webp: { mime: 'image/webp', label: 'WebP' },
+  zip: { mime: 'application/zip', label: 'ZIP' },
+};
+export const ASSIGNMENT_MAX_BYTES = 20 * 1024 * 1024;
+export const ASSIGNMENT_MAX_FILES = 5;
+export const ASSIGNMENT_TEXT_MAX = 20_000;
+
+/** The extension of a file name, lower case, or empty. */
+export function fileExtension(name: string): string {
+  const m = /\.([a-z0-9]{1,5})$/i.exec(name.trim());
+  return m ? m[1].toLowerCase() : '';
+}
+
+/** Answers saved so far in a quiz lesson: question ID to the chosen option (counted from 0). */
+export const lessonQuizAnswersSchema = z.object({
+  answers: z.record(uuid, z.number().int().min(0).max(5)).refine((a) => Object.keys(a).length <= 100, 'Too many answers.'),
+});
+
+/** A written answer and a link, autosaved while the learner works. */
+export const assignmentDraftSchema = z.object({
+  text: z.string().max(ASSIGNMENT_TEXT_MAX, { message: `Keep the written answer under ${ASSIGNMENT_TEXT_MAX.toLocaleString('en-GB')} characters, or attach a file.` }).default(''),
+  link: z.string().trim().url({ message: 'Paste a full link that starts with https://' }).startsWith('https://', { message: 'Paste a full link that starts with https://' }).max(500).optional().nullable().or(z.literal('')),
+});
+
+export const uploadStartSchema = z.object({
+  name: shortText(200).min(1),
+  size: z.number().int().min(1).max(ASSIGNMENT_MAX_BYTES, { message: 'The file is too large. The limit is 20 MB.' }),
+});
+
+export const uploadFinishSchema = z.object({
+  key: z.string().min(10).max(200),
+  token: z.string().min(10).max(200),
+  name: shortText(200).min(1),
+  size: z.number().int().min(1).max(ASSIGNMENT_MAX_BYTES),
+});
+
+/** Staff review of a submitted version. Asking for changes needs a note the learner can act on. */
+export const submissionReviewSchema = z
+  .object({
+    status: z.enum(['needs_changes', 'approved']),
+    feedback: shortText(5000).default(''),
+    grade: z.number().int().min(0).max(100).optional().nullable(),
+  })
+  .refine((r) => r.status === 'approved' || r.feedback.length >= 5, { path: ['feedback'], message: 'Say what needs to change, so the learner can fix it.' });
 
 export const LEARN_LENGTHS = ['short', 'medium', 'long'] as const;
 /** Catalogue length filter in minutes: under 1 hour, 1 to 4 hours, over 4 hours. */
@@ -511,6 +578,8 @@ export const questionSchema = z
     /** Counted from 1, as staff see the answers listed. */
     correctAnswer: z.number().int().min(1).max(6),
     explanation: shortText(1000).default(''),
+    /** The quiz lesson the question belongs to; empty for the course's final quiz. */
+    lessonId: uuid.optional().nullable().or(z.literal('')),
   })
   .refine((q) => q.correctAnswer <= q.options.length, { path: ['correctAnswer'], message: 'The right answer must be one of the answers listed (1 for the first line, 2 for the second, and so on).' });
 

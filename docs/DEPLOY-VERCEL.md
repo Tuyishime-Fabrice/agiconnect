@@ -109,6 +109,14 @@ Not done yet: this is LMS work on the branch `claude/agi-learn`, which has not b
 3. Redeploy. The build applies the AGI Learn migration (modules, lesson progress, instructors), and every existing lesson goes into a module called "Lessons" with its progress kept.
 4. Check: sign in on `www`, open `https://learn.growthinsightafrica.com/my`, and you should stay signed in. Members who were signed in before the change sign in once more, because the old cookie belonged to `www` only.
 
+Assignment files (A-33) go from the learner's phone straight to storage, because Vercel limits a request body to 4.5 MB and assignment files can be 20 MB. Before assignments are used on the live site:
+
+1. Set `STORAGE_DRIVER=s3` and the `S3_` variables in `.env.example` for an S3 compatible bucket (for example Cloudflare R2 or AWS S3). Keep the bucket private.
+2. In the bucket's CORS settings, allow `PUT` from `https://www.growthinsightafrica.com` and `https://learn.growthinsightafrica.com`, with the `Content-Type` header.
+3. Set `CSP_EXTRA_SOURCES` to the bucket's upload origin (for example `https://<account>.r2.cloudflarestorage.com`), so the browser may send files there.
+
+Without these, quiz lessons work but file uploads fail; written answers and links still work.
+
 `agiconnect.vercel.app` is a different domain, so it cannot share the sign-in with the subdomain: a visitor there who opens a course is sent to `learn.growthinsightafrica.com` and has to sign in on `www`. Point people at `www` once the subdomain is live.
 
 ## Real emails

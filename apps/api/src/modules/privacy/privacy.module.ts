@@ -70,8 +70,17 @@ export class PrivacyService {
       this.prisma.lessonProgress.findMany({ where: { userId: id }, select: { lesson: { select: { title: true, course: { select: { title: true } } } }, completedAt: true, videoSeconds: true, videoPercent: true, updatedAt: true } }),
       this.prisma.courseInstructor.findMany({ where: { userId: id }, select: { course: { select: { title: true } }, createdAt: true } }),
     ]);
+    // AGI Learn Phase 2: lesson quiz attempts and assignment versions (file names and sizes; the files are downloadable from the lesson).
+    const [lessonQuizAttempts, assignments] = await Promise.all([
+      this.prisma.quizAttempt.findMany({ where: { userId: id }, orderBy: { startedAt: 'asc' }, select: { lesson: { select: { title: true, course: { select: { title: true } } } }, answers: true, startedAt: true, submittedAt: true, autoSubmitted: true, score: true, passed: true } }),
+      this.prisma.assignmentSubmission.findMany({
+        where: { userId: id },
+        orderBy: [{ lessonId: 'asc' }, { version: 'asc' }],
+        select: { lesson: { select: { title: true, course: { select: { title: true } } } }, version: true, status: true, text: true, link: true, submittedAt: true, reviewedAt: true, feedback: true, grade: true, files: { select: { name: true, contentType: true, bytes: true, createdAt: true } } },
+      }),
+    ]);
     await this.prisma.dataSubjectRequest.create({ data: { userId: id, type: 'access', status: 'completed', dueAt: new Date(), completedAt: new Date(), outcome: 'Self-service export' } });
-    return { exportedAt: new Date(), user, profile, memberships, payments, receipts, registrations, saved, outcomes, submissions, introsSent, introsReceived, circles, certificates, cpd, points, notifications, preferences, consents, channelConsents, verifications, newsletter, oneToOneSessions, stories, courses, quizAttempts, lessonProgress, teaching };
+    return { exportedAt: new Date(), user, profile, memberships, payments, receipts, registrations, saved, outcomes, submissions, introsSent, introsReceived, circles, certificates, cpd, points, notifications, preferences, consents, channelConsents, verifications, newsletter, oneToOneSessions, stories, courses, quizAttempts, lessonProgress, teaching, lessonQuizAttempts, assignments };
   }
 
   async consents(auth: AuthContext) {
@@ -113,7 +122,12 @@ export class PrivacyService {
     // Stories are personal: an erased member's stories are deleted, not anonymised.
     const stories = await this.prisma.story.findMany({ where: { userId, photoKey: { not: null } }, select: { photoKey: true } });
     for (const st of stories) await this.storage.remove(st.photoKey!);
+    // Assignment work is the member's own writing and files: deleted, not anonymised.
+    const workFiles = await this.prisma.assignmentFile.findMany({ where: { submission: { userId } }, select: { key: true }, distinct: ['key'] });
+    for (const f of workFiles) await this.storage.remove(f.key);
     await this.prisma.$transaction([
+      this.prisma.assignmentSubmission.deleteMany({ where: { userId } }),
+      this.prisma.quizAttempt.deleteMany({ where: { userId } }),
       this.prisma.newsletterSubscriber.deleteMany({ where: { email: u.email.toLowerCase() } }),
       this.prisma.story.deleteMany({ where: { userId } }),
       this.prisma.memberSession.updateMany({ where: { userId }, data: { topic: '', preferredTimes: null, staffNote: null, meetingUrl: null } }),

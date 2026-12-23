@@ -1,10 +1,10 @@
-import { Controller, Get, HttpCode, NotFoundException, Param, Post, Query, Res } from '@nestjs/common';
-import type { Response } from 'express';
+import { BadRequestException, Controller, Get, HttpCode, NotFoundException, Param, PayloadTooLargeException, Post, Put, Query, Req, Res } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { Public } from '../../common/decorators';
 import { PrismaService } from '../../common/prisma.service';
 import { StorageService } from '../../infra/storage.service';
 import { devOutbox } from '../../infra/channels';
-import { isDevTools } from '../../config';
+import { config, isDevTools } from '../../config';
 import { RateLimitService } from '../../common/rate-limit.service';
 
 @Controller()
@@ -37,6 +37,29 @@ export class SystemController {
     res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
     if (dl || !f.contentType.startsWith('image/')) res.setHeader('Content-Disposition', `${dl ? 'attachment' : 'inline'}; filename="${k.split('/').pop()}"`);
     res.send(f.body);
+  }
+
+  /**
+   * Local disk only: receives one file sent to a signed upload address (AGI Learn assignments). The signature fixes the
+   * key and the size; reading stops as soon as more bytes arrive than were signed for. With S3 the browser sends files
+   * straight to the bucket, so this address does not exist.
+   */
+  @Public()
+  @Put('uploads/*key')
+  @HttpCode(204)
+  async upload(@Param('key') key: string | string[], @Query('size') size: string, @Query('exp') exp: string, @Query('sig') sig: string, @Req() req: Request) {
+    const k = Array.isArray(key) ? key.join('/') : key;
+    if (config().STORAGE_DRIVER !== 'local' || !this.storage.verifyUpload(k, size, exp, sig)) throw new NotFoundException();
+    const limit = Number(size);
+    const chunks: Buffer[] = [];
+    let total = 0;
+    for await (const chunk of req as AsyncIterable<Buffer>) {
+      total += chunk.length;
+      if (total > limit) throw new PayloadTooLargeException();
+      chunks.push(chunk);
+    }
+    if (total !== limit) throw new BadRequestException({ title: 'The file did not arrive in full. Try again.' });
+    await this.storage.writeLocal(k, Buffer.concat(chunks));
   }
 
   /**

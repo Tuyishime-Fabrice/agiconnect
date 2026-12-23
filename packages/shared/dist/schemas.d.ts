@@ -1155,6 +1155,11 @@ export declare const lessonSchema: z.ZodObject<{
     youtubeUrl: z.ZodEffects<z.ZodNullable<z.ZodOptional<z.ZodString>>, string | null | undefined, string | null | undefined>;
     videoSummary: z.ZodDefault<z.ZodString>;
     keyPoints: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    passMark: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    maxAttempts: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    timeLimitMinutes: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    submissionTypes: z.ZodDefault<z.ZodArray<z.ZodEnum<["file", "link", "text"]>, "many">>;
+    dueAt: z.ZodUnion<[z.ZodNullable<z.ZodOptional<z.ZodString>>, z.ZodLiteral<"">]>;
 }, "strip", z.ZodTypeAny, {
     title: string;
     body: string;
@@ -1164,16 +1169,22 @@ export declare const lessonSchema: z.ZodObject<{
     required: boolean;
     videoSummary: string;
     keyPoints: string[];
+    submissionTypes: ("text" | "file" | "link")[];
     videoUrl?: string | null | undefined;
+    passMark?: number | null | undefined;
     videoMb?: number | null | undefined;
     moduleId?: string | null | undefined;
     youtubeUrl?: string | null | undefined;
+    maxAttempts?: number | null | undefined;
+    timeLimitMinutes?: number | null | undefined;
+    dueAt?: string | null | undefined;
 }, {
     title: string;
     videoUrl?: string | null | undefined;
     body?: string | undefined;
     kind?: "text" | "video" | "quiz" | "assignment" | undefined;
     order?: number | undefined;
+    passMark?: number | null | undefined;
     minutes?: number | undefined;
     videoMb?: number | null | undefined;
     moduleId?: string | null | undefined;
@@ -1181,6 +1192,92 @@ export declare const lessonSchema: z.ZodObject<{
     youtubeUrl?: string | null | undefined;
     videoSummary?: string | undefined;
     keyPoints?: string[] | undefined;
+    maxAttempts?: number | null | undefined;
+    timeLimitMinutes?: number | null | undefined;
+    submissionTypes?: ("text" | "file" | "link")[] | undefined;
+    dueAt?: string | null | undefined;
+}>;
+export declare const SUBMISSION_TYPES: readonly ["file", "link", "text"];
+export type SubmissionType = (typeof SUBMISSION_TYPES)[number];
+/** replaced: a newer version was sent before this one was reviewed. */
+export declare const SUBMISSION_STATUSES: readonly ["draft", "submitted", "needs_changes", "approved", "replaced"];
+export type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number];
+/** Files a learner may send with an assignment, by extension. The server checks the content matches, not the name alone. */
+export declare const ASSIGNMENT_FILE_TYPES: Record<string, {
+    mime: string;
+    label: string;
+}>;
+export declare const ASSIGNMENT_MAX_BYTES: number;
+export declare const ASSIGNMENT_MAX_FILES = 5;
+export declare const ASSIGNMENT_TEXT_MAX = 20000;
+/** The extension of a file name, lower case, or empty. */
+export declare function fileExtension(name: string): string;
+/** Answers saved so far in a quiz lesson: question ID to the chosen option (counted from 0). */
+export declare const lessonQuizAnswersSchema: z.ZodObject<{
+    answers: z.ZodEffects<z.ZodRecord<z.ZodString, z.ZodNumber>, Record<string, number>, Record<string, number>>;
+}, "strip", z.ZodTypeAny, {
+    answers: Record<string, number>;
+}, {
+    answers: Record<string, number>;
+}>;
+/** A written answer and a link, autosaved while the learner works. */
+export declare const assignmentDraftSchema: z.ZodObject<{
+    text: z.ZodDefault<z.ZodString>;
+    link: z.ZodUnion<[z.ZodNullable<z.ZodOptional<z.ZodString>>, z.ZodLiteral<"">]>;
+}, "strip", z.ZodTypeAny, {
+    text: string;
+    link?: string | null | undefined;
+}, {
+    text?: string | undefined;
+    link?: string | null | undefined;
+}>;
+export declare const uploadStartSchema: z.ZodObject<{
+    name: z.ZodString;
+    size: z.ZodNumber;
+}, "strip", z.ZodTypeAny, {
+    name: string;
+    size: number;
+}, {
+    name: string;
+    size: number;
+}>;
+export declare const uploadFinishSchema: z.ZodObject<{
+    key: z.ZodString;
+    token: z.ZodString;
+    name: z.ZodString;
+    size: z.ZodNumber;
+}, "strip", z.ZodTypeAny, {
+    key: string;
+    token: string;
+    name: string;
+    size: number;
+}, {
+    key: string;
+    token: string;
+    name: string;
+    size: number;
+}>;
+/** Staff review of a submitted version. Asking for changes needs a note the learner can act on. */
+export declare const submissionReviewSchema: z.ZodEffects<z.ZodObject<{
+    status: z.ZodEnum<["needs_changes", "approved"]>;
+    feedback: z.ZodDefault<z.ZodString>;
+    grade: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+}, "strip", z.ZodTypeAny, {
+    status: "needs_changes" | "approved";
+    feedback: string;
+    grade?: number | null | undefined;
+}, {
+    status: "needs_changes" | "approved";
+    feedback?: string | undefined;
+    grade?: number | null | undefined;
+}>, {
+    status: "needs_changes" | "approved";
+    feedback: string;
+    grade?: number | null | undefined;
+}, {
+    status: "needs_changes" | "approved";
+    feedback?: string | undefined;
+    grade?: number | null | undefined;
 }>;
 export declare const LEARN_LENGTHS: readonly ["short", "medium", "long"];
 /** Catalogue length filter in minutes: under 1 hour, 1 to 4 hours, over 4 hours. */
@@ -1221,30 +1318,36 @@ export declare const questionSchema: z.ZodEffects<z.ZodObject<{
     /** Counted from 1, as staff see the answers listed. */
     correctAnswer: z.ZodNumber;
     explanation: z.ZodDefault<z.ZodString>;
+    /** The quiz lesson the question belongs to; empty for the course's final quiz. */
+    lessonId: z.ZodUnion<[z.ZodNullable<z.ZodOptional<z.ZodString>>, z.ZodLiteral<"">]>;
 }, "strip", z.ZodTypeAny, {
     options: string[];
     order: number;
     prompt: string;
     correctAnswer: number;
     explanation: string;
+    lessonId?: string | null | undefined;
 }, {
     options: string[];
     prompt: string;
     correctAnswer: number;
     order?: number | undefined;
     explanation?: string | undefined;
+    lessonId?: string | null | undefined;
 }>, {
     options: string[];
     order: number;
     prompt: string;
     correctAnswer: number;
     explanation: string;
+    lessonId?: string | null | undefined;
 }, {
     options: string[];
     prompt: string;
     correctAnswer: number;
     order?: number | undefined;
     explanation?: string | undefined;
+    lessonId?: string | null | undefined;
 }>;
 export declare const quizAnswersSchema: z.ZodObject<{
     answers: z.ZodArray<z.ZodNumber, "many">;

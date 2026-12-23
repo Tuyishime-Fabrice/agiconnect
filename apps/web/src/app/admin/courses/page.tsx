@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { t } from '@/i18n';
 import { call, useApi } from '@/lib/client-api';
 import { AdminHeader, Loading, SpecForm, Table } from '@/components/admin/kit';
-import { courseFields } from '@/components/admin/specs';
+import { courseFields } from '@/components/admin/course-specs';
 import { Alert, Badge, Button, Card, Section } from '@/components/ui';
 import { ActionButton } from '@/components/admin/kit';
 import { dateTime } from '@/lib/format';

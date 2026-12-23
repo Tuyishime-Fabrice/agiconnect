@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, open, readFile, stat, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { config } from '../config';
 import { hmac, randomToken, safeEqual } from '../common/crypto';
@@ -114,6 +114,73 @@ export class StorageService {
     const exp = Math.floor(Date.now() / 1000) + ttlSec;
     const sig = hmac(`file:${key}:${exp}`);
     return `/api/files/${encodeURIComponent(key)}?exp=${exp}&sig=${sig}${download ? '&dl=1' : ''}`;
+  }
+
+  /**
+   * Where the browser sends one file itself (AGI Learn assignments, up to 20 MB). With S3 it is a presigned PUT straight
+   * to the bucket, signed for this type and size, because serverless hosts cap request bodies far below 20 MB. On local
+   * disk it is an API address signed the same way. Nothing is trusted until `peek` has checked what arrived.
+   */
+  async uploadTarget(key: string, contentType: string, size: number, ttlSec = 900): Promise<{ url: string; method: 'PUT'; headers: Record<string, string> }> {
+    if (this.s3) {
+      const url = await getSignedUrl(this.s3, new PutObjectCommand({ Bucket: config().S3_BUCKET, Key: key, ContentType: contentType, ContentLength: size }), { expiresIn: ttlSec });
+      return { url, method: 'PUT', headers: { 'content-type': contentType } };
+    }
+    const exp = Math.floor(Date.now() / 1000) + ttlSec;
+    const sig = hmac(`upload:${key}:${size}:${exp}`);
+    return { url: `/api/uploads/${encodeURIComponent(key)}?size=${size}&exp=${exp}&sig=${sig}`, method: 'PUT', headers: { 'content-type': contentType } };
+  }
+
+  verifyUpload(key: string, size: string, exp: string, sig: string): boolean {
+    const e = Number(exp);
+    if (!e || e < Date.now() / 1000) return false;
+    return safeEqual(sig, hmac(`upload:${key}:${Number(size)}:${e}`));
+  }
+
+  /** Local disk only: the bytes sent to an `uploadTarget` address. */
+  async writeLocal(key: string, buf: Buffer) {
+    const p = this.localPath(key);
+    await mkdir(dirname(p), { recursive: true });
+    await writeFile(p, buf);
+  }
+
+  /** The real size and the first and last bytes of an uploaded object (the end of a ZIP lists the files inside). */
+  async peek(key: string, headBytes = 8192, tailBytes = 65536): Promise<{ size: number; head: Buffer; tail: Buffer } | null> {
+    try {
+      if (this.s3) {
+        const bucket = config().S3_BUCKET;
+        const h = await this.s3.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+        const size = Number(h.ContentLength ?? 0);
+        if (!size) return null;
+        const part = async (range: string) => Buffer.from(await (await this.s3!.send(new GetObjectCommand({ Bucket: bucket, Key: key, Range: range }))).Body!.transformToByteArray());
+        return { size, head: await part(`bytes=0-${headBytes - 1}`), tail: await part(`bytes=-${Math.min(tailBytes, size)}`) };
+      }
+      const p = this.localPath(key);
+      const size = (await stat(p)).size;
+      const f = await open(p, 'r');
+      try {
+        const head = Buffer.alloc(Math.min(headBytes, size));
+        await f.read(head, 0, head.length, 0);
+        const tail = Buffer.alloc(Math.min(tailBytes, size));
+        await f.read(tail, 0, tail.length, size - tail.length);
+        return { size, head, tail };
+      } finally {
+        await f.close();
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  /** Records a file that arrived through `uploadTarget` once it has passed its checks. */
+  async register(key: string, ownerId: string | null, purpose: string, contentType: string, size: number) {
+    await this.prisma.fileObject.create({ data: { key, ownerId, purpose, contentType, size } });
+  }
+
+  /** Deletes an uploaded object that failed its checks (it was never registered). */
+  async discard(key: string) {
+    if (this.s3) await this.s3.send(new DeleteObjectCommand({ Bucket: config().S3_BUCKET, Key: key })).catch(() => undefined);
+    else await unlink(this.localPath(key)).catch(() => undefined);
   }
 
   verifyLocal(key: string, exp: string, sig: string): boolean {

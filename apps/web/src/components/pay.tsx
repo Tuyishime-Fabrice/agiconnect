@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { detectNetwork } from '@agi/shared';
+import { detectNetwork } from '@agi/shared/dist/utils';
 import { t } from '@/i18n';
 import { Button, Input, LinkButton, btn, cx } from './ui';
 import { Icon } from './icons';

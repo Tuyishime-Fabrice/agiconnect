@@ -40,6 +40,7 @@ const paths: Record<string, string> = {
   info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5v.5',
   alert: 'M12 4 2.5 20h19zM12 10v4.5M12 17.5v.5',
   plus: 'M12 5v14M5 12h14',
+  question: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4M12 16.8v.4',
   // Pillar icons
   landmark: 'M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',
   cpu: 'M7 7h10v10H7zM10 10h4v4h-4zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
@@ -52,8 +53,9 @@ const paths: Record<string, string> = {
   graduation: 'M2.5 9 12 4.5 21.5 9 12 13.5zM6.5 11v4.5c3 2 8 2 11 0V11M21.5 9v5',
 };
 
-export function Icon({ name, size = 20, ...rest }: { name: string; size?: number } & SVGProps<SVGSVGElement>) {
-  const d = paths[name] ?? paths.circle;
+/** `path` draws an icon that only one screen uses, so it stays out of the set every page downloads. */
+export function Icon({ name, path, size = 20, ...rest }: { name: string; path?: string; size?: number } & SVGProps<SVGSVGElement>) {
+  const d = path ?? paths[name] ?? paths.circle;
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" {...rest}>
       <path d={d} />

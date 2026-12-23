@@ -33,7 +33,7 @@ describe('AGI Learn Phase 1: catalogue, course page, player, video progress and 
     expect(b).toMatchObject({ id: a.id, created: false });
     const anon = await new Client(app).init();
     const list = (await anon.get('/learn/courses')).body as { slug: string; isDemo: boolean; isFree: boolean; access: string; moduleCount: number }[];
-    expect(list.find((c) => c.slug === DEMO_COURSE_SLUG)).toMatchObject({ isDemo: true, isFree: true, access: 'sign_in', moduleCount: 2 });
+    expect(list.find((c) => c.slug === DEMO_COURSE_SLUG)).toMatchObject({ isDemo: true, isFree: true, access: 'sign_in', moduleCount: 3 });
     // Only the YouTube ID is stored, never a link.
     const video = await prisma.courseLesson.findFirst({ where: { course: { slug: DEMO_COURSE_SLUG }, kind: 'video' } });
     expect(video?.youtubeId).toBe('M7lc1UVf-VE');
@@ -56,7 +56,12 @@ describe('AGI Learn Phase 1: catalogue, course page, player, video progress and 
     const pub = (await anon.get(`/learn/courses/${DEMO_COURSE_SLUG}`)).body;
     expect(pub).toMatchObject({ cta: 'sign_in', certificateEnabled: true, progress: null });
     expect(pub.outcomes.length).toBeGreaterThan(0);
-    expect(pub.modules).toHaveLength(2);
+    expect(pub.modules).toHaveLength(3);
+    // Module 3 holds an optional quiz lesson and an optional assignment (Phase 2), so they do not change the totals below.
+    expect(pub.modules[2].lessons.map((l: { kind: string; required: boolean }) => [l.kind, l.required])).toEqual([
+      ['quiz', false],
+      ['assignment', false],
+    ]);
     const [text, video] = pub.modules[0].lessons;
     const [optional, last] = pub.modules[1].lessons;
     expect(optional.required).toBe(false);

@@ -72,7 +72,7 @@ Page frames (premium redesign):
 
 - `page-hero.tsx`: `PageHero` is the full-width curved hero of public list pages. It takes an eyebrow, a title with one highlighted word, an intro, actions and an `aside` for the page's own visual, so pages share a frame but not a layout. Tones: `dark`, `light`, `terracotta`. Set `asideOnPhones={false}` when the aside is decoration that would only push content down on a phone. `PanelHero` is the contained dark band used at the top of member pages.
 - `auth-card.tsx`: sign in, join and password pages. A calm split card: the form on the right, a dark brand panel on the left from 1024 px only.
-- `state-screen.tsx`: 404, error and offline screens, with suggested links. `app/loading.tsx` is the loading skeleton.
+- `state-screen.tsx`: 404, error and offline screens, with suggested links. There is deliberately no route-level `loading.tsx`: with Next 15.5 and its bundled React, a page-wide Suspense boundary made `router.refresh()` (and a same-page `router.replace`) hang for good on pages whose data streams in, so progress bars, ticks and statuses did not update after an action. While a page loads, the previous page stays on screen; parts that load on the client show their own short "Loading" line.
 - Detail pages (events, opportunities, Circles, library, news) use a back link, a plain title block and a sticky side panel for the main action. Forms, checkout, sign in and legal pages have no scroll motion.
 - Member pages use a floating dark navigation pill: at the bottom on phones, a left rail from 1024 px. Admin uses a dark rounded sidebar from 1024 px.
 

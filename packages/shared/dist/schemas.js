@@ -1,8 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.storyStaffCreateSchema = exports.storyStaffSchema = exports.storySubmitSchema = exports.STORY_STATUSES = exports.STORY_OUTCOMES = exports.sessionUpdateSchema = exports.sessionRequestSchema = exports.SESSION_COUNTED = exports.SESSION_STATUSES = exports.SESSION_KINDS = exports.alertsSchema = exports.faqItemSchema = exports.FAQ_PLACEMENTS = exports.teamMemberSchema = exports.newsletterTokenSchema = exports.newsletterSchema = exports.NEWSLETTER_TOPICS = exports.tierSchema = exports.pillarSchema = exports.announcementSchema = exports.waiverCodeSchema = exports.newsSchema = exports.pageSchema = exports.contactSchema = exports.organisationSchema = exports.circleSchema = exports.introRequestSchema = exports.resourceSchema = exports.feedbackSchema = exports.hackathonSubmissionSchema = exports.eventSchema = exports.reportSchema = exports.outcomeSchema = exports.opportunityEditSchema = exports.OPPORTUNITY_PAY = exports.opportunitySubmitSchema = exports.checkoutSchema = exports.preferencesSchema = exports.privacySchema = exports.profileSchema = exports.onboardingSchema = exports.totpEnableSchema = exports.otpVerifySchema = exports.otpSendSchema = exports.verifyEmailSchema = exports.passwordResetSchema = exports.passwordResetRequestSchema = exports.loginSchema = exports.registerSchema = exports.passwordSchema = void 0;
-exports.quizAnswersSchema = exports.questionSchema = exports.videoProgressSchema = exports.learnCatalogueSchema = exports.LEARN_LENGTHS = exports.lessonSchema = exports.moduleSchema = exports.LESSON_KINDS = exports.courseSchema = exports.LESSON_MAX_CHARS = exports.COURSE_STATUSES = exports.COURSE_LEVELS = void 0;
+exports.quizAnswersSchema = exports.questionSchema = exports.videoProgressSchema = exports.learnCatalogueSchema = exports.LEARN_LENGTHS = exports.submissionReviewSchema = exports.uploadFinishSchema = exports.uploadStartSchema = exports.assignmentDraftSchema = exports.lessonQuizAnswersSchema = exports.ASSIGNMENT_TEXT_MAX = exports.ASSIGNMENT_MAX_FILES = exports.ASSIGNMENT_MAX_BYTES = exports.ASSIGNMENT_FILE_TYPES = exports.SUBMISSION_STATUSES = exports.SUBMISSION_TYPES = exports.lessonSchema = exports.moduleSchema = exports.LESSON_KINDS = exports.courseSchema = exports.LESSON_MAX_CHARS = exports.COURSE_STATUSES = exports.COURSE_LEVELS = void 0;
 exports.youtubeId = youtubeId;
+exports.fileExtension = fileExtension;
 exports.learnLength = learnLength;
 const zod_1 = require("zod");
 const constants_1 = require("./constants");
@@ -431,7 +432,64 @@ exports.lessonSchema = zod_1.z.object({
         .refine((v) => !v || youtubeId(v) !== null, { message: 'Paste a YouTube link, for example https://www.youtube.com/watch?v=..., or leave it empty.' }),
     videoSummary: zod_1.z.string().max(20_000).default(''),
     keyPoints: zod_1.z.array(shortText(300).min(2)).max(12).default([]),
+    // Quiz lessons (Phase 2). Empty pass mark: the course's; empty attempts: no limit; empty time limit: untimed.
+    passMark: zod_1.z.number().int().min(1).max(100).optional().nullable(),
+    maxAttempts: zod_1.z.number().int().min(1).max(20).optional().nullable(),
+    timeLimitMinutes: zod_1.z.number().int().min(1).max(240).optional().nullable(),
+    // Assignment lessons (Phase 2).
+    submissionTypes: zod_1.z.array(zod_1.z.enum(['file', 'link', 'text'])).max(3).default([]),
+    dueAt: zod_1.z.string().datetime({ offset: true }).optional().nullable().or(zod_1.z.literal('')),
 });
+exports.SUBMISSION_TYPES = ['file', 'link', 'text'];
+/** replaced: a newer version was sent before this one was reviewed. */
+exports.SUBMISSION_STATUSES = ['draft', 'submitted', 'needs_changes', 'approved', 'replaced'];
+/** Files a learner may send with an assignment, by extension. The server checks the content matches, not the name alone. */
+exports.ASSIGNMENT_FILE_TYPES = {
+    pdf: { mime: 'application/pdf', label: 'PDF' },
+    docx: { mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', label: 'Word' },
+    xlsx: { mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', label: 'Excel' },
+    pptx: { mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', label: 'PowerPoint' },
+    jpg: { mime: 'image/jpeg', label: 'JPEG' },
+    jpeg: { mime: 'image/jpeg', label: 'JPEG' },
+    png: { mime: 'image/png', label: 'PNG' },
+    webp: { mime: 'image/webp', label: 'WebP' },
+    zip: { mime: 'application/zip', label: 'ZIP' },
+};
+exports.ASSIGNMENT_MAX_BYTES = 20 * 1024 * 1024;
+exports.ASSIGNMENT_MAX_FILES = 5;
+exports.ASSIGNMENT_TEXT_MAX = 20_000;
+/** The extension of a file name, lower case, or empty. */
+function fileExtension(name) {
+    const m = /\.([a-z0-9]{1,5})$/i.exec(name.trim());
+    return m ? m[1].toLowerCase() : '';
+}
+/** Answers saved so far in a quiz lesson: question ID to the chosen option (counted from 0). */
+exports.lessonQuizAnswersSchema = zod_1.z.object({
+    answers: zod_1.z.record(uuid, zod_1.z.number().int().min(0).max(5)).refine((a) => Object.keys(a).length <= 100, 'Too many answers.'),
+});
+/** A written answer and a link, autosaved while the learner works. */
+exports.assignmentDraftSchema = zod_1.z.object({
+    text: zod_1.z.string().max(exports.ASSIGNMENT_TEXT_MAX, { message: `Keep the written answer under ${exports.ASSIGNMENT_TEXT_MAX.toLocaleString('en-GB')} characters, or attach a file.` }).default(''),
+    link: zod_1.z.string().trim().url({ message: 'Paste a full link that starts with https://' }).startsWith('https://', { message: 'Paste a full link that starts with https://' }).max(500).optional().nullable().or(zod_1.z.literal('')),
+});
+exports.uploadStartSchema = zod_1.z.object({
+    name: shortText(200).min(1),
+    size: zod_1.z.number().int().min(1).max(exports.ASSIGNMENT_MAX_BYTES, { message: 'The file is too large. The limit is 20 MB.' }),
+});
+exports.uploadFinishSchema = zod_1.z.object({
+    key: zod_1.z.string().min(10).max(200),
+    token: zod_1.z.string().min(10).max(200),
+    name: shortText(200).min(1),
+    size: zod_1.z.number().int().min(1).max(exports.ASSIGNMENT_MAX_BYTES),
+});
+/** Staff review of a submitted version. Asking for changes needs a note the learner can act on. */
+exports.submissionReviewSchema = zod_1.z
+    .object({
+    status: zod_1.z.enum(['needs_changes', 'approved']),
+    feedback: shortText(5000).default(''),
+    grade: zod_1.z.number().int().min(0).max(100).optional().nullable(),
+})
+    .refine((r) => r.status === 'approved' || r.feedback.length >= 5, { path: ['feedback'], message: 'Say what needs to change, so the learner can fix it.' });
 exports.LEARN_LENGTHS = ['short', 'medium', 'long'];
 /** Catalogue length filter in minutes: under 1 hour, 1 to 4 hours, over 4 hours. */
 function learnLength(minutes) {
@@ -456,6 +514,8 @@ exports.questionSchema = zod_1.z
     /** Counted from 1, as staff see the answers listed. */
     correctAnswer: zod_1.z.number().int().min(1).max(6),
     explanation: shortText(1000).default(''),
+    /** The quiz lesson the question belongs to; empty for the course's final quiz. */
+    lessonId: uuid.optional().nullable().or(zod_1.z.literal('')),
 })
     .refine((q) => q.correctAnswer <= q.options.length, { path: ['correctAnswer'], message: 'The right answer must be one of the answers listed (1 for the first line, 2 for the second, and so on).' });
 exports.quizAnswersSchema = zod_1.z.object({ answers: zod_1.z.array(zod_1.z.number().int().min(0).max(5)).min(1).max(100) });

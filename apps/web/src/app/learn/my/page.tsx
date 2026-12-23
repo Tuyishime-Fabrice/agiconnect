@@ -157,9 +157,8 @@ export default async function MyLearning() {
                     <Link href={lp(`/courses/${x.courseSlug}/${x.lessonId}`)} className="font-bold">
                       {x.title}
                     </Link>
-                    <span className="block text-sage-700">
-                      {x.courseTitle}, {date(x.dueAt)}
-                    </span>
+                    <span className="block text-sage-700">{x.courseTitle}</span>
+                    <span className={`block font-semibold ${x.overdue ? 'text-terracotta-700' : 'text-sage-700'}`}>{x.overdue ? M.overdueOn(date(x.dueAt)) : M.dueOn(date(x.dueAt))}</span>
                   </li>
                 ))}
               </ul>
@@ -175,7 +174,10 @@ export default async function MyLearning() {
                     <Link href={lp(`/courses/${x.courseSlug}/${x.lessonId}`)} className="font-bold">
                       {x.title}
                     </Link>
-                    <span className="block text-sage-700">{x.courseTitle}</span>
+                    <span className="block text-sage-700">
+                      {x.courseTitle}, {date(x.at)}
+                    </span>
+                    <span className={`mt-1 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${x.status === 'approved' ? 'bg-green-100 text-green-800' : 'bg-terracotta-500 text-forest-500'}`}>{M.feedbackStatus[x.status] ?? x.status}</span>
                   </li>
                 ))}
               </ul>

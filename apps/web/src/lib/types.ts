@@ -298,12 +298,66 @@ export type LearnLesson = {
     video?: { youtubeId: string; summary: string; keyPoints: string[]; position: number; percent: number; unavailable: boolean } | null;
     file?: { url: string; mb: number | null } | null;
     notes?: { url: string; bytes: number } | null;
+    quiz?: LessonQuiz | null;
+    assignment?: LessonAssignment | null;
   };
 };
+
+export type LessonQuizQuestion = { id: string; prompt: string; options: string[] };
+export type LessonQuizResult = {
+  attemptId: string;
+  score: number;
+  passed: boolean;
+  passMark: number;
+  autoSubmitted: boolean;
+  attemptsLeft: number | null;
+  revealed: boolean;
+  questions: (LessonQuizQuestion & { chosen: number | null; correct: boolean; correctIndex?: number; explanation?: string })[];
+};
+export type LessonQuiz = {
+  questionCount: number;
+  passMark: number;
+  maxAttempts: number | null;
+  timeLimitMinutes: number | null;
+  attemptsUsed: number;
+  attemptsLeft: number | null;
+  passed: boolean;
+  bestScore: number | null;
+  attempts: { number: number; score: number; passed: boolean; submittedAt: string; autoSubmitted: boolean }[];
+  open: { id: string; deadlineAt: string | null; answers: Record<string, number>; questions: LessonQuizQuestion[] } | null;
+  lastResult: LessonQuizResult | null;
+};
+export type AssignmentFileView = { id: string; name: string; bytes: number; contentType: string; url: string };
+export type AssignmentVersion = {
+  id: string;
+  version: number;
+  status: 'submitted' | 'needs_changes' | 'approved' | 'replaced';
+  text: string;
+  link: string | null;
+  files: AssignmentFileView[];
+  submittedAt: string;
+  late: boolean;
+  reviewedAt: string | null;
+  feedback: string;
+  grade: number | null;
+};
+export type LessonAssignment = {
+  submissionTypes: ('file' | 'link' | 'text')[];
+  dueAt: string | null;
+  overdue: boolean;
+  maxFiles: number;
+  maxBytes: number;
+  fileTypes: string[];
+  status: 'not_started' | 'draft' | 'submitted' | 'needs_changes' | 'approved' | 'replaced';
+  canEdit: boolean;
+  draft: { text: string; link: string; files: AssignmentFileView[]; updatedAt: string } | null;
+  versions: AssignmentVersion[];
+};
+export type StaffSubmission = AssignmentVersion & { learner: { id: string; name: string; email: string }; lesson: { id: string; title: string }; course: { id: string; title: string; slug: string } };
 export type LearnDashboard = {
   continue: (LearnCard & { resumeLessonTitle: string | null; progress: LearnProgress }) | null;
   courses: (LearnCard & { resumeLessonTitle: string | null; progress: LearnProgress; lastActiveAt: string })[];
-  deadlines: { courseSlug: string; courseTitle: string; lessonId: string; title: string; dueAt: string }[];
-  feedback: { courseSlug: string; courseTitle: string; lessonId: string; title: string; status: string; at: string }[];
+  deadlines: { courseSlug: string; courseTitle: string; lessonId: string; title: string; dueAt: string; overdue: boolean }[];
+  feedback: { courseSlug: string; courseTitle: string; lessonId: string; title: string; status: string; version: number; at: string }[];
   certificates: { code: string; title: string; issuedAt: string; cpdMinutes: number }[];
 };

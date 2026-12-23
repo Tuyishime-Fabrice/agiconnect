@@ -24,7 +24,8 @@ export type Access = 'ok' | 'sign_in' | 'upgrade';
 export type CourseWithParts = Course & { lessons: CourseLesson[]; modules: CourseModule[]; _count: { questions: number } };
 
 export const byOrder = { orderBy: [{ order: 'asc' as const }, { createdAt: 'asc' as const }] };
-export const courseParts = { lessons: byOrder, modules: byOrder, _count: { select: { questions: true } } } satisfies Prisma.CourseInclude;
+/** Lessons, modules and the number of final-quiz questions (questions of quiz lessons are not counted). */
+export const courseParts = { lessons: byOrder, modules: byOrder, _count: { select: { questions: { where: { lessonId: null } } } } } satisfies Prisma.CourseInclude;
 
 /** Lessons in reading order: by module, then by their order inside the module. Lessons outside a module come last. */
 export function orderLessons<C extends { lessons: CourseLesson[]; modules: CourseModule[] }>(c: C): C {
@@ -225,7 +226,7 @@ export class CoursesService {
     this.guard(c, auth);
     const e = await this.prisma.courseEnrolment.findUnique({ where: { courseId_userId: { courseId: c.id, userId: auth.userId } } });
     const p = this.progress(c, e, await this.doneSet(auth.userId, c.lessons.map((l) => l.id)), await this.certCode(auth.userId, c.id));
-    const questions = await this.prisma.courseQuestion.findMany({ where: { courseId: c.id }, ...byOrder });
+    const questions = await this.prisma.courseQuestion.findMany({ where: { courseId: c.id, lessonId: null }, ...byOrder });
     // The right answers are only shown once the member has passed.
     return {
       course: { id: c.id, slug: c.slug, title: c.title, passMark: c.passMark },
@@ -237,7 +238,7 @@ export class CoursesService {
   async submitQuiz(auth: AuthContext, id: string, answers: number[]) {
     const c = await this.load({ id }, auth);
     this.guard(c, auth);
-    const questions = await this.prisma.courseQuestion.findMany({ where: { courseId: c.id }, ...byOrder });
+    const questions = await this.prisma.courseQuestion.findMany({ where: { courseId: c.id, lessonId: null }, ...byOrder });
     if (!questions.length) throw new BadRequestException({ title: M.courses.noQuiz });
     const e = await this.prisma.courseEnrolment.findUnique({ where: { courseId_userId: { courseId: c.id, userId: auth.userId } } });
     if (!e || !this.progress(c, e, await this.doneSet(auth.userId, c.lessons.map((l) => l.id)), null).quizOpen) throw new BadRequestException({ title: M.courses.quizNotYet });
@@ -321,6 +322,12 @@ export class CoursesService {
       videoUrl: rest.videoUrl || null,
       videoMb: rest.videoUrl ? (rest.videoMb ?? null) : null,
       youtubeId: yt,
+      // Quiz and assignment settings are kept only on lessons of that kind.
+      passMark: rest.kind === 'quiz' ? (rest.passMark ?? null) : null,
+      maxAttempts: rest.kind === 'quiz' ? (rest.maxAttempts ?? null) : null,
+      timeLimitMinutes: rest.kind === 'quiz' ? (rest.timeLimitMinutes ?? null) : null,
+      submissionTypes: rest.kind === 'assignment' ? (rest.submissionTypes.length ? [...new Set(rest.submissionTypes)] : ['text']) : [],
+      dueAt: rest.kind === 'assignment' && rest.dueAt ? new Date(rest.dueAt) : null,
     };
     let l: CourseLesson;
     if (lessonId) {
@@ -422,8 +429,15 @@ export class CoursesService {
   }
 
   async upsertQuestion(actor: AuthContext, courseId: string | null, questionId: string | null, input: z.infer<typeof questionSchema>, ip?: string) {
-    const { correctAnswer, ...rest } = input;
-    const data = { ...rest, correctIndex: correctAnswer - 1 };
+    const { correctAnswer, lessonId, ...rest } = input;
+    // A question goes into a quiz lesson of the same course, or into the course's final quiz.
+    const owner = questionId ? await this.prisma.courseQuestion.findUnique({ where: { id: questionId }, select: { courseId: true } }) : { courseId: courseId! };
+    if (!owner) throw new NotFoundException();
+    if (lessonId) {
+      const l = await this.prisma.courseLesson.findFirst({ where: { id: lessonId, courseId: owner.courseId, kind: 'quiz' } });
+      if (!l) throw new BadRequestException({ title: M.courses.notQuizLesson });
+    }
+    const data = { ...rest, lessonId: lessonId || null, correctIndex: correctAnswer - 1 };
     const q = questionId
       ? await this.prisma.courseQuestion.update({ where: { id: questionId }, data })
       : await this.prisma.courseQuestion.create({ data: { ...data, courseId: courseId! } });

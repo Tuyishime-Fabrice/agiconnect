@@ -12,7 +12,7 @@ export const DEMO_COURSE = {
   summary: 'A short test course that shows every kind of lesson in AGI Learn. It is for trying things out.',
   description:
     '<p>This course is a demo. It shows how lessons, videos, progress and certificates work in AGI Learn, so the team can test the platform before real courses go live.</p>',
-  outcomes: ['Move through a course with the outline, Previous and Next', 'Watch a video lesson that saves where you stopped', 'Download lesson notes and read them offline', 'See your progress on My learning'],
+  outcomes: ['Move through a course with the outline, Previous and Next', 'Watch a video lesson that saves where you stopped', 'Take a short quiz and send an assignment', 'See your progress on My learning'],
   audience: 'AGI Community staff and testers. Members will see it only while the team is testing.',
   level: 'beginner',
   accessLevel: 'explorer',
@@ -74,15 +74,65 @@ export const DEMO_COURSE = {
   ],
 };
 
-/** Creates the Demo course once. An existing one (even if staff retired it) is left exactly as it is. */
-export async function createDemoCourse(prisma: Pick<PrismaClient, 'course' | 'courseModule' | 'courseLesson'>, createdBy: string | null) {
+/**
+ * AGI Learn Phase 2: a quiz lesson and an assignment lesson. Both are optional, so the demo can still be finished
+ * without waiting for a reviewer. Added to a Demo course made before Phase 2 the next time staff press Create.
+ */
+export const DEMO_PRACTICE = {
+  title: 'Module 3: Practice',
+  quiz: {
+    title: 'A short quiz',
+    kind: 'quiz',
+    minutes: 3,
+    required: false,
+    passMark: 50,
+    maxAttempts: 3,
+    timeLimitMinutes: 5,
+    body: '<p>Two questions about this demo. There is a 5 minute timer, and your answers are saved as you choose them. You have 3 attempts; the right answers and explanations show once you pass or use them all.</p>',
+    questions: [
+      { prompt: 'Where do you find the list of every lesson in a course?', options: ['In the Course outline', 'On the AGI Connect home page', 'In your email'], correctIndex: 0, explanation: 'The Course outline is on the left on a computer, and behind the Course outline button on a phone.' },
+      { prompt: 'When does a video lesson count as watched?', options: ['As soon as you open it', 'When you have seen most of the video', 'Only when you watch it twice'], correctIndex: 1, explanation: 'AGI Learn saves where you stopped and counts the lesson once you have seen 80 percent of the video.' },
+    ],
+  },
+  assignment: {
+    title: 'Send a practice assignment',
+    kind: 'assignment',
+    minutes: 5,
+    required: false,
+    submissionTypes: ['text', 'link', 'file'],
+    body: '<p>Write two or three sentences about what you would like to learn next. You can also add a link, or attach a small file (a PDF or a photo is fine).</p><p>Your answer saves as you type. When you send it, the course team can approve it or ask for changes, and you get an email either way.</p>',
+  },
+};
+
+type DemoDb = Pick<PrismaClient, 'course' | 'courseModule' | 'courseLesson' | 'courseQuestion'>;
+
+async function addPractice(prisma: DemoDb, courseId: string, order: number) {
+  const { quiz, assignment } = DEMO_PRACTICE;
+  const mod = await prisma.courseModule.create({ data: { courseId, title: DEMO_PRACTICE.title, order } });
+  const { questions, ...q } = quiz;
+  const ql = await prisma.courseLesson.create({ data: { ...q, courseId, moduleId: mod.id, order: 0 } });
+  for (const [i, x] of questions.entries()) await prisma.courseQuestion.create({ data: { ...x, courseId, lessonId: ql.id, order: i } });
+  await prisma.courseLesson.create({ data: { ...assignment, courseId, moduleId: mod.id, order: 1 } });
+}
+
+/**
+ * Creates the Demo course once. An existing one (even if staff retired it) keeps its content; it only gets the Phase 2
+ * practice module if it has no quiz or assignment lesson yet.
+ */
+export async function createDemoCourse(prisma: DemoDb, createdBy: string | null) {
   const existing = await prisma.course.findUnique({ where: { slug: DEMO_COURSE_SLUG } });
-  if (existing) return { id: existing.id, slug: existing.slug, created: false };
+  if (existing) {
+    const practice = await prisma.courseLesson.count({ where: { courseId: existing.id, kind: { in: ['quiz', 'assignment'] } } });
+    if (practice) return { id: existing.id, slug: existing.slug, created: false, toppedUp: false };
+    await addPractice(prisma, existing.id, await prisma.courseModule.count({ where: { courseId: existing.id } }));
+    return { id: existing.id, slug: existing.slug, created: false, toppedUp: true };
+  }
   const { modules, ...course } = DEMO_COURSE;
   const c = await prisma.course.create({ data: { ...course, slug: DEMO_COURSE_SLUG, isDemo: true, status: 'published', publishedAt: new Date(), createdBy } });
   for (const [mi, m] of modules.entries()) {
     const mod = await prisma.courseModule.create({ data: { courseId: c.id, title: m.title, order: mi } });
     for (const [li, l] of m.lessons.entries()) await prisma.courseLesson.create({ data: { ...l, courseId: c.id, moduleId: mod.id, order: li } });
   }
-  return { id: c.id, slug: c.slug, created: true };
+  await addPractice(prisma, c.id, modules.length);
+  return { id: c.id, slug: c.slug, created: true, toppedUp: false };
 }

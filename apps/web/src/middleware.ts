@@ -25,7 +25,8 @@ export function buildCsp(nonce: string, opts: { dev: boolean; extraSources: stri
     `img-src 'self' data: blob:${extra ? ` ${extra}` : ''}${yt ? ` ${YOUTUBE.img}` : ''}`,
     `media-src 'self'${extra ? ` ${extra}` : ''}`,
     "font-src 'self'",
-    "connect-src 'self'",
+    // AGI Learn sends assignment files straight to object storage, so its pages may also connect there.
+    `connect-src 'self'${yt && extra ? ` ${extra}` : ''}`,
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",

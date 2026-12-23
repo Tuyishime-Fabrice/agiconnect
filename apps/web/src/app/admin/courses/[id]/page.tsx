@@ -1,21 +1,24 @@
 'use client';
-import { use, useState, type ReactNode } from 'react';
+import { lazy, Suspense, use, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { t } from '@/i18n';
 import { call, useApi } from '@/lib/client-api';
 import { ActionButton, AdminHeader, Loading, SpecForm, Table, UploadButton, type Column, type FieldSpec } from '@/components/admin/kit';
-import { courseFields, lessonFields, moduleFields, questionFields } from '@/components/admin/specs';
+import { courseFields, lessonFields, moduleFields, questionFields } from '@/components/admin/course-specs';
 import { Alert, Badge, Button, Card, Section, btn } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { dateTime, fileSize } from '@/lib/format';
 import type { Pillar } from '@/lib/types';
 import { learnUrl } from '@/lib/learn-urls';
+import { learnAdmin } from '@/i18n/en/learn-admin';
 
 const s = t.learn.admin;
+// Only courses with assignments show the review panel, so its code loads only then.
+const Submissions = lazy(() => import('@/components/admin/submissions').then((m) => ({ default: m.Submissions })));
 type Lesson = { id: string; order: number; title: string; body: string; minutes: number; videoUrl: string | null; videoMb: number | null; notesBytes: number | null; moduleId: string | null; kind: string; required: boolean; youtubeId: string | null; youtubeUrl: string; videoStatus: string | null };
 type Module = { id: string; order: number; title: string };
-type Question = { id: string; order: number; prompt: string; options: string[]; correctAnswer: number; explanation: string };
+type Question = { id: string; order: number; prompt: string; options: string[]; correctAnswer: number; explanation: string; lessonId: string | null };
 type Course = Record<string, unknown> & { id: string; slug: string; title: string; status: string; isDemo: boolean; lessons: Lesson[]; modules: Module[]; questions: Question[] };
 type Learner = { id: string; name: string; email: string; startedAt: string; lessonsDone: number; lessonsTotal: number; attempts: number; bestScore: number | null; passedAt: string | null; certificateCode: string | null };
 
@@ -161,7 +164,7 @@ export default function AdminCourse({ params }: { params: Promise<{ id: string }
         intro={s.lessonsIntro}
         rows={c.lessons}
         fields={lessonFields(c.modules)}
-        initial={{ minutes: 5, body: '', kind: 'text', required: true, moduleId: c.modules[0]?.id ?? '', videoSummary: '', keyPoints: [] }}
+        initial={{ minutes: 5, body: '', kind: 'text', required: true, moduleId: c.modules[0]?.id ?? '', videoSummary: '', keyPoints: [], submissionTypes: [] }}
         createPath={`/admin/courses/${id}/lessons`}
         updatePath={(r) => `/admin/course-lessons/${r.id}`}
         onChange={reload}
@@ -190,17 +193,24 @@ export default function AdminCourse({ params }: { params: Promise<{ id: string }
         title={s.questions}
         intro={s.questionsIntro}
         rows={c.questions}
-        fields={questionFields}
-        initial={{ options: [], explanation: '' }}
+        fields={questionFields(c.lessons.filter((l) => l.kind === 'quiz'))}
+        initial={{ options: [], explanation: '', lessonId: '' }}
         createPath={`/admin/courses/${id}/questions`}
         updatePath={(r) => `/admin/course-questions/${r.id}`}
         onChange={reload}
         columns={[
+          { label: s.cols.quiz, render: (r) => (r.lessonId ? (c.lessons.find((l) => l.id === r.lessonId)?.title ?? '') : learnAdmin.f.finalQuiz) },
           { label: s.cols.order, render: (r) => r.order },
           { label: s.cols.prompt, render: (r) => <strong>{r.prompt}</strong> },
           { label: s.cols.answers, render: (r) => r.options.length },
         ]}
       />
+
+      {c.lessons.some((l) => l.kind === 'assignment') && (
+        <Suspense fallback={null}>
+          <Submissions courseId={id} />
+        </Suspense>
+      )}
 
       <Section title={s.learners} className="mt-10" action={<a className={btn('secondary')} href={`/api/admin/courses/${id}/learners.csv`}>{s.exportCsv}</a>}>
         {!learners.data ? (

@@ -42,31 +42,33 @@ model User {
   createdAt           DateTime   @default(now())
   updatedAt           DateTime   @updatedAt
 
-  profile           MemberProfile?
-  identities        AuthIdentity[]
-  sessions          Session[]
-  roles             UserRole[]
-  memberships       Membership[]
-  payments          Payment[]
-  registrations     EventRegistration[]
-  savedItems        SavedItem[]
-  notifications     Notification[]
-  certificates      Certificate[]
-  cpdEntries        CpdEntry[]
-  points            PointsLedger[]
-  outcomes          OpportunityOutcome[]
-  circleMemberships CircleMembership[]
-  introsSent        IntroductionRequest[]    @relation("introRequester")
-  introsReceived    IntroductionRequest[]    @relation("introRecipient")
-  verifications     VerificationRequest[]    @relation("verificationUser")
-  consents          ConsentRecord[]
-  channelConsents   ChannelConsent[]
-  preferences       NotificationPreference[]
-  seats             OrganisationSeat[]
-  courseEnrolments  CourseEnrolment[]
-  courseAttempts    CourseAttempt[]
-  lessonProgress    LessonProgress[]
-  courseTeaching    CourseInstructor[]
+  profile               MemberProfile?
+  identities            AuthIdentity[]
+  sessions              Session[]
+  roles                 UserRole[]
+  memberships           Membership[]
+  payments              Payment[]
+  registrations         EventRegistration[]
+  savedItems            SavedItem[]
+  notifications         Notification[]
+  certificates          Certificate[]
+  cpdEntries            CpdEntry[]
+  points                PointsLedger[]
+  outcomes              OpportunityOutcome[]
+  circleMemberships     CircleMembership[]
+  introsSent            IntroductionRequest[]    @relation("introRequester")
+  introsReceived        IntroductionRequest[]    @relation("introRecipient")
+  verifications         VerificationRequest[]    @relation("verificationUser")
+  consents              ConsentRecord[]
+  channelConsents       ChannelConsent[]
+  preferences           NotificationPreference[]
+  seats                 OrganisationSeat[]
+  courseEnrolments      CourseEnrolment[]
+  courseAttempts        CourseAttempt[]
+  quizAttempts          QuizAttempt[]
+  assignmentSubmissions AssignmentSubmission[]
+  lessonProgress        LessonProgress[]
+  courseTeaching        CourseInstructor[]
 
   @@map("user")
 }
@@ -1340,35 +1342,45 @@ model Course {
 }
 
 model CourseLesson {
-  id             String           @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
-  courseId       String           @db.Uuid
-  order          Int              @default(0)
-  title          String
+  id               String                 @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  courseId         String                 @db.Uuid
+  order            Int                    @default(0)
+  title            String
   /// Cleaned HTML, like articles. Kept under 50 KB for low-data reading.
-  body           String           @default("")
-  minutes        Int              @default(5)
-  videoUrl       String?
-  videoMb        Int?
+  body             String                 @default("")
+  minutes          Int                    @default(5)
+  videoUrl         String?
+  videoMb          Int?
   /// Optional PDF of notes to download and read offline.
-  notesKey       String?
-  notesBytes     Int?
-  moduleId       String?          @db.Uuid
+  notesKey         String?
+  notesBytes       Int?
+  moduleId         String?                @db.Uuid
   /// text, video, quiz or assignment (quiz and assignment arrive in LMS Phase 2).
-  kind           String           @default("text")
+  kind             String                 @default("text")
   /// Required lessons count towards completion and the certificate.
-  required       Boolean          @default(true)
+  required         Boolean                @default(true)
   /// YouTube video ID only (11 characters), never the full link.
-  youtubeId      String?
-  videoSummary   String           @default("")
-  keyPoints      String[]         @default([])
+  youtubeId        String?
+  videoSummary     String                 @default("")
+  keyPoints        String[]               @default([])
   /// Last availability check: ok, unavailable (private or deleted) or unknown.
-  videoStatus    String?
-  videoCheckedAt DateTime?
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
-  course         Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  module         CourseModule?    @relation(fields: [moduleId], references: [id], onDelete: SetNull)
-  progress       LessonProgress[]
+  videoStatus      String?
+  videoCheckedAt   DateTime?
+  /// Quiz lessons (AGI Learn Phase 2): pass mark (empty: the course's), attempts (empty: no limit), time limit in minutes.
+  passMark         Int?
+  maxAttempts      Int?
+  timeLimitMinutes Int?
+  /// Assignment lessons: what a learner may send (file, link, text) and an optional due date.
+  submissionTypes  String[]               @default([])
+  dueAt            DateTime?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  course           Course                 @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  module           CourseModule?          @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  progress         LessonProgress[]
+  questions        CourseQuestion[]
+  attempts         QuizAttempt[]
+  submissions      AssignmentSubmission[]
 
   @@index([courseId, order])
   @@index([moduleId, order])
@@ -1421,17 +1433,21 @@ model CourseInstructor {
 }
 
 model CourseQuestion {
-  id           String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
-  courseId     String   @db.Uuid
-  order        Int      @default(0)
+  id           String        @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  courseId     String        @db.Uuid
+  /// The quiz lesson this question belongs to; empty for the course's final quiz.
+  lessonId     String?       @db.Uuid
+  order        Int           @default(0)
   prompt       String
   options      String[]
   correctIndex Int
-  explanation  String   @default("")
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  explanation  String        @default("")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  course       Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson       CourseLesson? @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
+  @@index([lessonId, order])
   @@index([courseId, order])
   @@map("course_question")
 }
@@ -1467,4 +1483,69 @@ model CourseAttempt {
 
   @@index([courseId, userId])
   @@map("course_attempt")
+}
+
+/// One go at a quiz lesson. Open while submittedAt is empty; answers are saved as the learner goes (questionId to option).
+model QuizAttempt {
+  id            String       @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  lessonId      String       @db.Uuid
+  userId        String       @db.Uuid
+  answers       Json         @default("{}")
+  startedAt     DateTime     @default(now())
+  /// Set when the quiz has a time limit; answers saved after it (and a short grace) are not accepted.
+  deadlineAt    DateTime?
+  submittedAt   DateTime?
+  /// True when time ran out and the server marked the saved answers.
+  autoSubmitted Boolean      @default(false)
+  score         Int?
+  passed        Boolean?
+  lesson        CourseLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId, userId])
+  @@map("quiz_attempt")
+}
+
+/// One version of an assignment. A learner has at most one draft; each submit freezes a version and later changes start a new one.
+model AssignmentSubmission {
+  id          String           @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  lessonId    String           @db.Uuid
+  userId      String           @db.Uuid
+  version     Int
+  /// draft, submitted, needs_changes, approved
+  status      String           @default("draft")
+  text        String           @default("")
+  link        String?
+  submittedAt DateTime?
+  reviewedAt  DateTime?
+  reviewedBy  String?          @db.Uuid
+  feedback    String           @default("")
+  /// Optional mark out of 100 given at review.
+  grade       Int?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  lesson      CourseLesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files       AssignmentFile[]
+
+  @@unique([lessonId, userId, version])
+  @@index([status, submittedAt])
+  @@map("assignment_submission")
+}
+
+/// A private file sent with an assignment. Opened only through short-lived links, by the learner or staff.
+model AssignmentFile {
+  id           String               @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  submissionId String               @db.Uuid
+  /// A file kept in a new version points at the same stored object, so a key can appear on several rows.
+  key          String
+  name         String
+  contentType  String
+  bytes        Int
+  createdAt    DateTime             @default(now())
+  submission   AssignmentSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@index([key])
+  @@index([submissionId])
+  @@map("assignment_file")
 }

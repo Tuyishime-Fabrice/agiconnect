@@ -80,6 +80,7 @@ export function SpecForm({ fields, initial, keep = [], submitLabel, onSubmit, on
             return (
               <fieldset key={f.name} className="mb-4 md:col-span-2">
                 <legend className="mb-1 text-sm font-semibold">{f.label}</legend>
+                {f.hint && <p className="mb-1 text-sm text-sage-700">{f.hint}</p>}
                 <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
                   {(f.options ?? []).map((o) => {
                     const arr = vals[f.name] as string[];
