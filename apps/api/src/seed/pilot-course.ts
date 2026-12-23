@@ -98,7 +98,7 @@ export const PILOT_COURSE = {
 <ul>
 <li>Contact your mobile money provider or bank straight away and ask whether the payment can be stopped.</li>
 <li>Change any password you shared, and turn on two-step sign-in where you can.</li>
-<li>Report it to the authorities. [FOUNDER TO CONFIRM: the right authority and contact details in Rwanda.]</li>
+<li>Report it to the police. Keep the screenshots, phone numbers and any payment receipts: they help an investigation.</li>
 </ul>
 <h2>Help others</h2>
 <p>Share what you learned with friends and classmates. Fake offers spread through the same groups and chats, and so can the warnings.</p>`,
