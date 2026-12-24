@@ -28,7 +28,7 @@ export function LearnTopBar({ me, lowData, current }: { me: Me | null; lowData: 
     <header className="sticky top-0 z-30 border-b border-forest-100 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-3 px-4 sm:px-6">
         <Link href={lp('/')} className="flex shrink-0 items-center gap-2 rounded-lg text-forest-500 no-underline hover:no-underline" aria-label={L.name}>
-          <Mark size={32} />
+          <Mark size={28} tone="light" />
           <span className="font-display text-[1.0625rem] font-extrabold tracking-tight">
             AGI <span className="text-green-600">Learn</span>
           </span>

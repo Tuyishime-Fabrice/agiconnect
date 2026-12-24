@@ -69,7 +69,7 @@ function Logo({ href }: { href: string }) {
       className="flex items-center gap-2 rounded-full text-white no-underline hover:no-underline"
       aria-label={t.common.brand}
     >
-      <Mark size={34} />
+      <Mark size={30} />
       <span className="font-display text-[15px] font-extrabold leading-none tracking-tight">
         AGI<span className="hidden font-semibold text-terracotta-400 min-[380px]:inline"> Community</span>
       </span>
@@ -300,7 +300,7 @@ export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
         <div className="wrap grid gap-10 pb-12 pt-10 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-3">
-              <Mark size={44} />
+              <Mark size={40} tone="terracotta" />
               <span className="font-display text-xl font-extrabold leading-tight">{t.common.brand}</span>
             </div>
             <p className="mt-4 max-w-xs text-sm font-semibold">{t.common.tagline}</p>

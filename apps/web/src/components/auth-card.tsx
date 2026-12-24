@@ -37,7 +37,7 @@ export function AuthCard({ title, intro, children, footer }: { title: string; in
       </aside>
       <div className="p-6 sm:p-10">
         <div className="mb-5 flex justify-center lg:hidden">
-          <Mark size={44} />
+          <Mark size={40} tone="light" />
         </div>
         <h1 className="display text-center text-2xl sm:text-3xl lg:text-left">{title}</h1>
         {intro && <p className="mb-7 mt-2 text-center text-sage-600 lg:text-left">{intro}</p>}

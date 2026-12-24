@@ -1,21 +1,19 @@
-// AGI Community mark: a forest circle with three green bars (white outline) and a terracotta growth line ending in a dot.
-// Redrawn from the founder's original logo (docs/reference/brand/agi-logo.png) in the Forest and Terracotta palette.
-// Used by tools/logo/render.mjs; keep in step with Mark in apps/web/src/components/icons.tsx.
+// AGI Community mark: a stepped "A" (three steps climbing to a peak) with a dot rising beside it.
+// Traced from the founder's logo sheet (docs/reference/brand/agi-logo-2026-12.jpg) on a 178 unit grid.
+// Used by tools/logo/render.mjs and og.mjs; keep in step with Mark in apps/web/src/components/icons.tsx.
 export const C = { forest: '#0F2E25', green: '#1E7F5C', terracotta: '#E8704A', white: '#FFFFFF', cream: '#FAF6F0' };
 
-/** The mark's inner shapes on a 168 x 168 grid. `bg` is the circle colour. */
-export function markShapes(bg = C.forest) {
-  return [
-    `<circle cx="84" cy="84" r="80" fill="${bg}"/>`,
-    `<g fill="${C.green}" stroke="${C.white}" stroke-width="3.5" stroke-linejoin="round">`,
-    `<rect x="42" y="96" width="22" height="40" rx="1.5"/>`,
-    `<rect x="72" y="74" width="22" height="62" rx="1.5"/>`,
-    `<rect x="102" y="50" width="22" height="86" rx="1.5"/>`,
-    `</g>`,
-    `<path d="M38 98 L70 76 L98 62 L126 28" fill="none" stroke="${C.terracotta}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`,
-    `<circle cx="127" cy="27" r="9" fill="${C.terracotta}"/>`,
-  ].join('');
-}
+/** The "A": steps on the left, the peak, and the gap between its legs. */
+export const A_PATH = 'M99 0L177.5 178H130.5L109.5 124L88.5 178H0V130H34V85H69V40Z';
+export const DOT = { cx: 28.5, cy: 33, r: 20 };
 
-export const markSvg = (size = 168) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 168" width="${size}" height="${size}" role="img" aria-label="AGI Community">${markShapes()}</svg>`;
+/** The mark's shapes on its 178 x 178 grid: `shape` is the "A", `dot` the circle. */
+export const markShapes = (shape = C.forest, dot = C.terracotta) =>
+  `<path d="${A_PATH}" fill="${shape}"/><circle cx="${DOT.cx}" cy="${DOT.cy}" r="${DOT.r}" fill="${dot}"/>`;
+
+export const markSvg = (size = 178, shape, dot) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 178 178" width="${size}" height="${size}" role="img" aria-label="AGI Community">${markShapes(shape, dot)}</svg>`;
+
+/** The app icon: the mark centred on a rounded square, 55.6% of its width (as on the logo sheet). */
+export const iconSvg = ({ bg = C.forest, shape = C.cream, dot = C.terracotta, radius = 70, size } = {}) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"${size ? ` width="${size}" height="${size}"` : ''} role="img" aria-label="AGI Community"><rect width="320" height="320" rx="${radius}" fill="${bg}"/><g transform="translate(71 71)">${markShapes(shape, dot)}</g></svg>`;

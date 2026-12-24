@@ -64,7 +64,7 @@ export default async function Certificate({ params }: { params: Promise<{ code: 
         className={`relative mt-6 overflow-hidden rounded-card border-[6px] bg-white p-6 shadow-[inset_0_0_0_4px_var(--color-cream),inset_0_0_0_6px_var(--color-terracotta-500)] sm:p-10 ${c.revoked ? 'border-red-600 opacity-80' : 'border-forest-500'}`}
       >
         <div className="flex items-center gap-3">
-          <Mark size={40} />
+          <Mark size={36} tone="light" />
           <p className="font-display text-lg font-extrabold text-forest-500">AGI Community</p>
         </div>
         <p className="mt-8 text-sm font-semibold uppercase tracking-[0.12em] text-sage-600">{C.awarded}</p>

@@ -16,7 +16,7 @@ const html = `<div id=x style="position:relative;width:1200px;height:630px;overf
   <div style="position:absolute;right:-300px;bottom:-260px;width:620px;height:620px;border-radius:50%;background:${C.terracotta};opacity:.95"></div>
   <div style="position:absolute;right:-10px;bottom:-60px;width:260px;height:300px;border-radius:130px 130px 0 0;background:${C.green}"></div>
   <div style="position:relative;display:flex;align-items:center;gap:24px">
-    ${markSvg(96)}
+    ${markSvg(88, C.cream, C.terracotta)}
     <div style="font:800 44px/1 U;letter-spacing:-0.02em;color:#fff">AGI <span style="color:${C.terracotta};font-weight:700">Community</span></div>
   </div>
   <div style="position:relative;max-width:820px">

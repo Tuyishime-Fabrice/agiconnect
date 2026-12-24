@@ -65,21 +65,23 @@ export function Icon({ name, path, size = 20, ...rest }: { name: string; path?: 
 }
 
 /**
- * The AGI Community mark: a forest circle with three green bars (white outline) and a terracotta growth line
- * ending in a dot. Redrawn from the founder's original logo. Source files and the renderer: tools/logo/,
- * docs/design/logo/ (the previous arched "A" is kept in docs/design/logo/archive/).
+ * The AGI Community mark: a stepped "A" climbing to a peak, with a dot rising beside it. Traced from the
+ * founder's logo sheet (docs/reference/brand/agi-logo-2026-12.jpg); source and renderer in tools/logo/,
+ * files in docs/design/logo/ (earlier marks are kept in docs/design/logo/archive/).
+ * `tone` follows the surface: "dark" (cream on forest or photos), "light" (forest on white or cream),
+ * "terracotta" (forest with a cream dot, for the terracotta footer).
  */
-export function Mark({ size = 36 }: { size?: number }) {
+const MARK_TONES = {
+  dark: ['var(--color-paper)', 'var(--color-terracotta-500)'],
+  light: ['var(--color-forest-500)', 'var(--color-terracotta-500)'],
+  terracotta: ['var(--color-forest-500)', 'var(--color-paper)'],
+} as const;
+export function Mark({ size = 36, tone = 'dark' }: { size?: number; tone?: keyof typeof MARK_TONES }) {
+  const [shape, dot] = MARK_TONES[tone];
   return (
-    <svg width={size} height={size} viewBox="0 0 168 168" aria-hidden="true" className="keep shrink-0">
-      <circle cx="84" cy="84" r="80" fill="var(--color-forest-500)" />
-      <g fill="var(--color-green-500)" stroke="#fff" strokeWidth="3.5" strokeLinejoin="round">
-        <rect x="42" y="96" width="22" height="40" rx="1.5" />
-        <rect x="72" y="74" width="22" height="62" rx="1.5" />
-        <rect x="102" y="50" width="22" height="86" rx="1.5" />
-      </g>
-      <path d="M38 98 L70 76 L98 62 L126 28" fill="none" stroke="var(--color-terracotta-500)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="127" cy="27" r="9" fill="var(--color-terracotta-500)" />
+    <svg width={size} height={size} viewBox="0 0 178 178" aria-hidden="true" className="keep shrink-0">
+      <path d="M99 0L177.5 178H130.5L109.5 124L88.5 178H0V130H34V85H69V40Z" fill={shape} />
+      <circle cx="28.5" cy="33" r="20" fill={dot} />
     </svg>
   );
 }
